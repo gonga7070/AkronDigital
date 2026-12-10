@@ -146,7 +146,7 @@ const SetupGuide = () => (
   <div className="rounded-2xl bg-white border border-[var(--line)] p-6 space-y-3 text-sm h-fit">
     <h3 className="font-semibold text-xl">Setting up an iPad</h3>
     <ol className="list-decimal pl-5 space-y-2">
-      <li>In Safari, open <span className="font-mono-d">{window.location.origin}/device</span></li>
+      <li>In Safari, open <span className="font-mono-d break-all">{window.location.origin}/device</span></li>
       <li>Enter the 6-character pairing code shown here. Codes work once.</li>
       <li>Tap Share → <b>Add to Home Screen</b>, then open it from the home screen for full-screen mode.</li>
       <li>Lock it: Settings → Accessibility → <b>Guided Access</b> → on, set a passcode. Open the app and triple-click the side/home button to start.</li>

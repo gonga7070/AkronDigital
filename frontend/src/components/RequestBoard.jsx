@@ -94,7 +94,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency }) => {
       {scope === "open" ? (
         <div className="grid md:grid-cols-3 gap-5">
           {COLUMNS.map(([s, label]) => (
-            <div key={s} className={`rounded-3xl p-3 min-h-[50vh] ${dark ? "bg-white/[0.03]" : "bg-[#ece7dc]"}`} data-testid={`column-${s}`}>
+            <div key={s} className={`rounded-3xl p-3 min-h-[50vh] ${dark ? "bg-white/[0.03]" : "bg-[#e9e9ec]"}`} data-testid={`column-${s}`}>
               <div className="flex items-center justify-between px-2 py-2">
                 <span className="font-display font-semibold text-lg">{label}</span>
                 <span className={`text-sm font-mono-d ${dark ? "text-stone-400" : "text-[var(--muted)]"}`} data-testid={`column-count-${s}`}>{counts[s]}</span>

@@ -41,7 +41,7 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand }) => {
   return (
     <main className="p-6 min-w-0">
       <div className="flex gap-2 p-1.5 rounded-full bg-white border border-[var(--line)] w-fit">
-        {[["food", "Food"], ["drink", "Drinks"]].map(([k, l]) => (
+        {[["food", "Food"], ["drink", "Drinks"]].filter(([k]) => menu.categories.some((c) => c.kind === k && menu.items.some((i) => i.category_id === c.id))).map(([k, l]) => (
           <button key={k} onClick={() => { setSection(k); setCatId("all"); }} data-testid={`section-${k}`}
             className={`h-12 px-8 rounded-full text-base font-semibold transition-colors ${section === k ? "text-white" : "text-[var(--muted)]"}`}
             style={section === k ? { background: "var(--ink)" } : undefined}>{l}</button>

@@ -1,0 +1,42 @@
+{
+  "summary": "Full backend + frontend E2E of Tableside. Backend: existing regression suite (9 tests) all pass; added 4 edge tests (3 pass, 1 fail = WS session not revoked after password reset). Frontend (desktop 1920 + iPad 1180x820): owner login, create restaurant + credentials dialog, menu category/item CRUD with image upload, availability toggle, tables '1-5', customer/staff iPad registration (dup table rejected), pairing, customer menu/cart/order, all 7 service dialogs + 'Your request has been sent!' overlay, My requests live statuses, restaurant board realtime (no refresh), accept->in progress->complete, cancel, Completed/Cancelled tabs, table & category filters, amber bill card, sound toggle, staff iPad realtime, suspend -> iPad 'Unavailable' + login 403, reactivate -> recovered, New code -> device back to pair screen, reset password UI (old 401/new 200), profile edit + logo upload persisted, restaurant read-only menu/tables, restaurant token 403 on /api/admin/*. All passed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "WS /api/ws", "issue": "Open WebSocket connections are not closed/revalidated when restaurant password is reset, restaurant suspended, or device disabled/new-code. The old socket keeps receiving request.created/updated events (verified in test_ws_revocation_after_reset). Fix: on reset/suspend/new-code/disable, close hub sockets for that restaurant/device, or re-check principal before each broadcast."},
+      {"endpoint": "POST /api/auth/admin/login, /api/devices/pair", "issue": "Lockout keyed only on identifier: anyone can lock the owner out for 15 min with 8 bad attempts on goncaloc007@gmail.com; pairing lockout keyed on first 2 chars of code ('pair:global:XX') lets an attacker block legit pairing for any code prefix. Consider IP+identifier keys."},
+      {"endpoint": "PATCH /api/staff/requests/{id}", "issue": "No transition validation (e.g. in_progress -> accepted allowed, pending -> completed allowed via API). Acceptable but undocumented."},
+      {"endpoint": "startup", "issue": "Backend err log has one 'Storage init failed: 401' from an earlier startup; uploads currently work (lazy re-init), just noting."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DevicePage blocked state", "issue": "Retry effect only fires once: if /device/me still returns 403 on the 15s retry, setState('blocked') is a no-op so no new timeout is scheduled and the iPad stays on 'Unavailable' until manual reload. (In my test reactivation happened before the first retry so it recovered.) Fix: use a retry counter/setInterval while blocked.", "selector": "[data-testid='device-blocked']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Owner > Tables & iPads > 'Setting up an iPad' card", "issues": ["Long /device URL overflows the card's right border (needs break-all)"]},
+      {"screen": "Customer iPad", "issues": ["Food/Drinks tab shown even when a kind has no items (empty Drinks section)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_tableside_api.py", "/app/backend/tests/test_tableside_edge.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Close/revalidate existing WebSocket connections on password reset, restaurant suspend/inactive, device disable and new-code",
+    "DevicePage: keep retrying while blocked (not just once)",
+    "Harden login/pair lockout keys (include client IP) to avoid lock-out DoS of owner account",
+    "Add try/catch + error toasts in MenuTab ItemRow toggle/remove, delCat/renameCat and DevicesTab bulkDevices (currently unhandled promise rejections on API errors)",
+    "Fix setup-guide URL overflow"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 884 lines - consider splitting into routers (auth, admin, staff, device, ws)",
+    "Hub.broadcast trusts scope captured at connect time; no revocation path",
+    "MenuTab/DevicesTab several API calls lack error handling",
+    "Admin per-id endpoints (items/categories/devices/tables) are global - fine for single owner, but no restaurant scoping if multiple admins ever added"
+  ],
+  "updated_files": ["/app/backend/tests/test_tableside_edge.py"],
+  "success_rate": {"backend": "92% (12/13; 1 minor security-ish failure)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "Created TEST_UI Bistro (UI) and TEST_* restaurants (pytest); all deleted by id afterwards. Demo restaurant 100001 untouched (status active, password unchanged). Note: demo Table 1/2/Staff iPads were not paired or regenerated.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && pytest tests/ . test_tableside_edge.py::test_ws_revocation_after_reset is expected to fail until WS revocation is implemented. Avoid running test_admin_login_bad more than ~7 times in 15 minutes (owner lockout). Playwright: use get_by_role('option', name='Active', exact=True) for status select (Inactive also matches)."
+}

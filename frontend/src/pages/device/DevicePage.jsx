@@ -8,6 +8,7 @@ export default function DevicePage() {
   const [state, setState] = useState(getToken("device") ? "loading" : "pair");
   const [info, setInfo] = useState(null);
   const [blocked, setBlocked] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -22,6 +23,7 @@ export default function DevicePage() {
       } else {
         setBlocked(code === 403 ? errMsg(e) : "Can't reach the server. Retrying…");
         setState("blocked");
+        setAttempt((n) => n + 1);
       }
     }
   }, []);
@@ -35,7 +37,7 @@ export default function DevicePage() {
       };
     }
     return undefined;
-  }, [state, load]);
+  }, [state, attempt, load]);
 
   if (state === "pair") return <PairScreen onPaired={() => setState("loading")} />;
   if (state === "blocked") return (

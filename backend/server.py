@@ -12,7 +12,7 @@ import jwt
 import requests
 from dotenv import load_dotenv
 from fastapi import (FastAPI, APIRouter, HTTPException, Depends, UploadFile, File,
-                     WebSocket, WebSocketDisconnect, Response)
+                     WebSocket, WebSocketDisconnect, Response, Request)
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -124,14 +124,24 @@ class Hub:
     def __init__(self):
         self.conns = {}  # restaurant_id -> {ws: scope}
 
-    def add(self, rid, ws, scope):
-        self.conns.setdefault(rid, {})[ws] = scope
+    def add(self, rid, ws, scope, role, device_id=None):
+        self.conns.setdefault(rid, {})[ws] = (scope, role, device_id)
+
+    async def kick(self, rid, role=None, device_id=None):
+        for ws, (_, r, d) in list(self.conns.get(rid, {}).items()):
+            if (role and r != role) or (device_id and d != device_id):
+                continue
+            self.remove(rid, ws)
+            try:
+                await ws.close(code=4401)
+            except Exception:
+                pass
 
     def remove(self, rid, ws):
         self.conns.get(rid, {}).pop(ws, None)
 
     async def broadcast(self, rid, message, table_id=None):
-        for ws, scope in list(self.conns.get(rid, {}).items()):
+        for ws, (scope, _, _) in list(self.conns.get(rid, {}).items()):
             if scope != "staff" and scope != table_id:
                 continue
             try:
@@ -199,6 +209,11 @@ async def require_customer(p=Depends(get_principal)):
     if p["role"] == "device" and p["device"]["kind"] == "customer":
         return p
     raise HTTPException(403, "Customer iPad only")
+
+
+def client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for")
+    return fwd.split(",")[0].strip() if fwd else (request.client.host if request.client else "?")
 
 
 async def check_lockout(identifier: str):
@@ -303,24 +318,26 @@ class StatusIn(BaseModel):
 
 # ---------- Auth routes ----------
 @api.post("/auth/admin/login")
-async def admin_login(body: AdminLogin):
+async def admin_login(body: AdminLogin, request: Request):
     email = body.email.strip().lower()
-    await check_lockout(f"admin:{email}")
+    key = f"admin:{email}:{client_ip(request)}"
+    await check_lockout(key)
     admin = await db.admins.find_one({"email": email})
     if not admin or not verify_pw(body.password, admin["password_hash"]):
-        await record_fail(f"admin:{email}")
+        await record_fail(key)
         raise HTTPException(401, "Incorrect email or password")
     return {"token": make_token({"sub": admin["id"], "role": "admin"}, 7),
             "admin": {"id": admin["id"], "email": admin["email"], "name": admin.get("name", "Owner")}}
 
 
 @api.post("/auth/restaurant/login")
-async def restaurant_login(body: RestaurantLogin):
+async def restaurant_login(body: RestaurantLogin, request: Request):
     code = body.restaurant_code.strip().upper()
-    await check_lockout(f"rest:{code}")
+    key = f"rest:{code}:{client_ip(request)}"
+    await check_lockout(key)
     r = await db.restaurants.find_one({"code": code})
     if not r or not verify_pw(body.password, r["password_hash"]):
-        await record_fail(f"rest:{code}")
+        await record_fail(key)
         raise HTTPException(401, "Incorrect restaurant ID or password")
     if r["status"] != "active":
         raise HTTPException(403, f"This restaurant account is {r['status']}. Contact your platform provider.")
@@ -340,12 +357,13 @@ async def me(p=Depends(get_principal)):
 
 
 @api.post("/devices/pair")
-async def pair_device(body: PairIn):
+async def pair_device(body: PairIn, request: Request):
     code = body.code.strip().upper()
-    await check_lockout("pair:global:" + code[:2])
+    key = f"pair:{client_ip(request)}"
+    await check_lockout(key)
     d = await db.devices.find_one({"pair_code": code})
     if not d:
-        await record_fail("pair:global:" + code[:2])
+        await record_fail(key)
         raise HTTPException(404, "That pairing code is not valid.")
     if d["status"] != "active":
         raise HTTPException(403, "This iPad has been disabled.")
@@ -457,6 +475,8 @@ async def update_restaurant(rid: str, body: RestaurantUpdate, p=Depends(require_
         changes["currency"] = changes["currency"].upper()
     changes["updated_at"] = iso()
     await db.restaurants.update_one({"id": rid}, {"$set": changes})
+    if changes.get("status") in ("inactive", "suspended"):
+        await hub.kick(rid)
     return await get_restaurant_or_404(rid)
 
 
@@ -466,6 +486,7 @@ async def reset_password(rid: str, p=Depends(require_admin)):
     password = gen_password()
     await db.restaurants.update_one({"id": rid}, {"$set": {"password_hash": hash_pw(password), "updated_at": iso()},
                                                   "$inc": {"password_version": 1}})
+    await hub.kick(rid, role="restaurant")
     return {"restaurant_code": r["code"], "password": password}
 
 
@@ -635,6 +656,7 @@ async def update_device(did: str, body: DeviceUpdate, p=Depends(require_admin)):
         changes.pop("table_id")
     if changes:
         await db.devices.update_one({"id": did}, {"$set": changes})
+        await hub.kick(d["restaurant_id"], device_id=did)
     return device_view(await db.devices.find_one({"id": did}, NO_ID), True)
 
 
@@ -644,14 +666,18 @@ async def regenerate_code(did: str, p=Depends(require_admin)):
                                                             "last_seen": None}, "$inc": {"token_version": 1}})
     if not res.matched_count:
         raise HTTPException(404, "Device not found")
-    return device_view(await db.devices.find_one({"id": did}, NO_ID), True)
+    d = await db.devices.find_one({"id": did}, NO_ID)
+    await hub.kick(d["restaurant_id"], device_id=did)
+    return device_view(d, True)
 
 
 @api.delete("/admin/devices/{did}")
 async def delete_device(did: str, p=Depends(require_admin)):
-    res = await db.devices.delete_one({"id": did})
-    if not res.deleted_count:
+    d = await db.devices.find_one({"id": did})
+    if not d:
         raise HTTPException(404, "Device not found")
+    await db.devices.delete_one({"id": did})
+    await hub.kick(d["restaurant_id"], device_id=did)
     return {"ok": True}
 
 
@@ -784,7 +810,7 @@ async def ws_endpoint(ws: WebSocket, token: str = ""):
         return
     await ws.accept()
     rid = p["restaurant_id"]
-    hub.add(rid, ws, p["scope"])
+    hub.add(rid, ws, p["scope"], p["role"], p.get("device", {}).get("id"))
     try:
         while True:
             msg = await ws.receive_text()

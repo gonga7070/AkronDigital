@@ -1,0 +1,28 @@
+# Tableside — Multi-Restaurant iPad Service Request Platform
+
+## Original problem statement
+Build a professional, modern, web-based SaaS platform that allows me, the platform owner, to provide restaurant table-service software to multiple restaurants. (Full brief: master admin dashboard; restaurant management dashboard; customer iPad interface with branded menu + water/condiments/napkins/cutlery/waiter/bill/custom requests and status tracking; staff iPad with real-time requests, audible alerts, filters, highlighted bills; strict multi-tenant isolation; device registration with restaurant ID, device ID, table number; no payments/checkout; restaurants cannot edit menus.)
+User choices: login with ID number + password; owner = goncaloc007@gmail.com; later: "don't want it too fancy, straight up simple" → plain light mode.
+
+## Architecture
+- FastAPI (`/app/backend/server.py`) + MongoDB (collections: admins, restaurants, categories, menu_items, tables, devices, requests, files, login_attempts, meta)
+- Custom JWT + bcrypt auth. Roles: admin (email+password), restaurant (6-digit Restaurant ID + password, password_version revokes tokens), device (paired via single-use 6-char code; token_version revokes)
+- Real-time: WebSocket `/api/ws?token=` with in-process hub (staff scope = all, customer scope = own table) + 15–20s polling fallback; open sockets are closed on password reset / suspension / device changes
+- Images: Emergent object storage, served publicly via `/api/files/...`
+- Frontend React: `/admin`, `/restaurant`, `/device` (pair → customer or staff UI), light theme, Figtree font
+
+## Implemented (2026-12-10)
+- Owner console: restaurants list + stats, create (credentials dialog), edit profile/logo/currency/brand colour, status active/inactive/suspended, reset password, menu categories/items CRUD with image upload + availability, tables (range input), customer/staff iPad registration, pairing codes, new code/disable/delete, online status, Guided Access setup guide
+- Restaurant dashboard: live request board (new/accepted/in progress, completed, cancelled), filters, sound alerts, read-only menu, tables & iPad online status
+- Customer iPad: branded menu, cart + note, service dialogs, "Your request has been sent!" overlay, My requests with status progress
+- Staff iPad: same live board full-screen, bill cards highlighted amber
+- Seeded labeled sample restaurant "Maison Demo (sample)" (ID 100001)
+- Tested end-to-end by testing agent (iteration_1); fixed WS revocation, lockout keys (now IP+identifier), blocked-device retry, minor UI
+
+## Backlog
+- P1: Multi-instance real-time (Redis pub/sub) when scaling beyond one backend process
+- P1: Request transition rules, daily auto-archive of old requests
+- P2: Per-restaurant analytics (response times), multi-language menus, owner 2FA
+
+## Next tasks
+- User review of the simple design and flows
