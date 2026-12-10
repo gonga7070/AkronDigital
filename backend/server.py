@@ -345,6 +345,41 @@ async def restaurant_login(body: RestaurantLogin, request: Request):
             "restaurant": {"id": r["id"], "name": r["name"], "code": r["code"]}}
 
 
+QUICK_ACCESS = os.environ.get("QUICK_ACCESS", "false").lower() == "true"
+
+
+class QuickRestaurant(BaseModel):
+    restaurant_code: str
+
+
+def require_quick():
+    if not QUICK_ACCESS:
+        raise HTTPException(403, "Password-free access is turned off.")
+
+
+@api.get("/auth/quick-access")
+async def quick_access_status():
+    return {"enabled": QUICK_ACCESS}
+
+
+@api.post("/auth/quick/admin")
+async def quick_admin():
+    require_quick()
+    admin = await db.admins.find_one({"email": os.environ["ADMIN_EMAIL"].strip().lower()})
+    return {"token": make_token({"sub": admin["id"], "role": "admin"}, 1)}
+
+
+@api.post("/auth/quick/restaurant")
+async def quick_restaurant(body: QuickRestaurant):
+    require_quick()
+    r = await db.restaurants.find_one({"code": body.restaurant_code.strip().upper()})
+    if not r:
+        raise HTTPException(404, "No restaurant with that ID")
+    if r["status"] != "active":
+        raise HTTPException(403, f"This restaurant account is {r['status']}.")
+    return {"token": make_token({"sub": r["id"], "role": "restaurant", "pv": r["password_version"]}, 1)}
+
+
 @api.get("/auth/me")
 async def me(p=Depends(get_principal)):
     if p["role"] == "admin":

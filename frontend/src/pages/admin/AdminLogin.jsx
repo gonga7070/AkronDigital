@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { LoginShell } from "@/components/LoginShell";
+import { QuickEnter } from "@/components/QuickEnter";
 import { publicApi, setToken, errMsg } from "@/lib/api";
 
 export default function AdminLogin() {
@@ -42,6 +43,7 @@ export default function AdminLogin() {
           {busy ? "Signing in…" : "Sign in"}
         </Button>
       </form>
+      <QuickEnter kind="admin" onDone={() => nav("/admin")} testid="admin-quick-enter-button" />
     </LoginShell>
   );
 }
