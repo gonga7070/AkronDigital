@@ -1,0 +1,31 @@
+{
+  "summary": "Tested the new restaurant-dashboard 'Menu & Table Order' ordering end to end. Backend: 13/13 pytest tests pass for POST /api/staff/requests (works with the restaurant token and the staff iPad token; 403 with a customer iPad token; 400 for another restaurant's table or item, unavailable item, empty order, blank custom request; 422 when table_id is missing) plus regression on POST/GET /api/device/requests. UI on demo restaurant 100001 at iPad 1180x820 and desktop 1920: 'Enter without password' works. Food/Drinks/Other sections, category chips, + buttons and steppers work. The cart shows 3 · €38.00. Ordering with no table shows the toast 'Choose a table first'. After choosing Table 1 and pressing Order, the toast 'Sent to the desk for Table 1' appears and the cart clears. The order shows up in the New column with Table 1, the items, the note and 'placed by staff', and a paired TEST_ staff iPad received it in real time. The Other section's Water (2× Sparkling plus note) and Bill requests for Table 3 were sent and showed on the board. A TEST_ unavailable item was not shown.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Cart (ServicePanel.jsx line 33)", "issue": "The note typed in the Table Order panel is erased even when sending fails (for example the 'Choose a table first' toast or an API error). The code clears the note no matter what onSendOrder returns. Fix: have onSendOrder return true or false and clear the note only on success.", "selector": "[data-testid='cart-note-input']", "priority": "MEDIUM"},
+      {"component": "RestaurantDashboard Tabs / StaffOrder", "issue": "When you switch to Live requests (or Tables & iPads) and come back, the chosen table and the Table Order cart are lost. Radix TabsContent unmounts the inactive tab, so StaffOrder state resets. Staff are likely to check the board in the middle of an order. Fix: move tableId/cart state up into RestaurantDashboard, or use forceMount with hidden on the menu TabsContent.", "selector": "[data-testid='staff-order-table-select']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Menu & Table Order", "issues": ["Plain light design works well. Food images load a little late on first open (lazy fetch) and show grey placeholders for a moment, which is only cosmetic.", "Edge case: the overview reloads every 30s. If an item becomes unavailable while it is in the cart, it silently disappears from the Table Order list but its id stays in cart state, so Order fails with 'One of the items is no longer available.' Consider removing missing ids from the cart."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_staff_order.py", "/app/test_reports/pytest/staff_order.xml"],
+  "action_items": [
+    "Clear the cart note only when the order was sent successfully (Cart onClick in ServicePanel.jsx)",
+    "Keep the staff order table and cart when switching dashboard tabs (move state up or use forceMount)",
+    "Optional: remove items that are no longer available from the cart when the menu refreshes"
+  ],
+  "critical_code_review_comments": [
+    "staff_create_request correctly limits table_id to the caller's restaurant. insert_request checks items against the restaurant and against available=True. Good.",
+    "There is no endpoint to delete a restaurant or a request, so test cleanup had to delete in Mongo by id.",
+    "server.py is 960 lines (over the 700-line guideline). Consider splitting routes into modules."
+  ],
+  "updated_files": ["/app/backend/tests/test_staff_order.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% of the requested flows work; 2 medium UX bugs"},
+  "seed_data_creation": "Temporary only: a TEST_Second Resto restaurant (with tables, a category, items and 2 iPads), a TEST_ staff iPad and a TEST_ unavailable item in the demo restaurant, plus the requests the tests created. All were deleted by id. The demo restaurant's status (active), password_version (1), 3 devices and 10 items are unchanged.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run pytest /app/backend/tests/test_staff_order.py. It builds and cleans up its own TEST_ restaurant. For a real-time staff iPad check, create a TEST_ staff device for the demo restaurant with admin POST /api/admin/restaurants/{rid}/devices, pair it with /api/devices/pair, put the token in localStorage key ts_device_token on /device, then delete the device. Do not regenerate the codes of the demo's existing iPads. The customer iPad UI for the demo was not tested, to avoid unpairing the demo iPads; the backend regression covers it."
+}

@@ -59,7 +59,7 @@ export default function RestaurantDashboard() {
             <TabsTrigger value="devices" className="rounded-full px-5" data-testid="rest-tab-devices">Tables & iPads</TabsTrigger>
           </TabsList>
           <TabsContent value="requests" className="mt-6"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} /></TabsContent>
-          <TabsContent value="menu" className="mt-6">
+          <TabsContent value="menu" forceMount className="mt-6 data-[state=inactive]:hidden">
             <StaffOrder api={restApi} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
           </TabsContent>
           <TabsContent value="devices" className="mt-6"><DevicesReadOnly tables={data.tables} devices={data.devices} /></TabsContent>

@@ -35,8 +35,12 @@ export const StaffOrder = ({ api, menu, currency, tables, brand }) => {
   };
 
   const sendOrder = async (note) => {
-    const items = Object.entries(cart).filter(([, q]) => q > 0).map(([item_id, quantity]) => ({ item_id, quantity }));
-    if (await send({ type: "order", items, note })) setCart({});
+    const items = Object.entries(cart).filter(([id, q]) => q > 0 && available.items.some((i) => i.id === id)).map(([item_id, quantity]) => ({ item_id, quantity }));
+    if (await send({ type: "order", items, note })) {
+      setCart({});
+      return true;
+    }
+    return false;
   };
 
   return (

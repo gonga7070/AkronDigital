@@ -54,7 +54,11 @@ export const CustomerApp = ({ info, onLost }) => {
 
   const sendOrder = async (note) => {
     const items = Object.entries(cart).filter(([, q]) => q > 0).map(([item_id, quantity]) => ({ item_id, quantity }));
-    if (await send({ type: "order", items, note })) setCart({});
+    if (await send({ type: "order", items, note })) {
+      setCart({});
+      return true;
+    }
+    return false;
   };
 
   const active = useMemo(() => reqs.filter((x) => ["pending", "accepted", "in_progress"].includes(x.status)).length, [reqs]);

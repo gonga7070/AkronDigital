@@ -30,7 +30,7 @@ export const Cart = ({ menu, currency, cart, setCart, onSendOrder, busy, brand }
       <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 300))} placeholder="Add a note (allergies, no ice…)"
         className="mt-4 w-full h-12 rounded-xl bg-[var(--paper)] px-4 outline-none" data-testid="cart-note-input" />
       <div className="flex justify-between mt-4 text-sm text-[var(--muted)]"><span>Items</span><span className="font-semibold text-[var(--ink)]" data-testid="cart-total">{lines.reduce((s, l) => s + l.q, 0)} · {money(total, currency)}</span></div>
-      <button onClick={async () => { await onSendOrder(note); setNote(""); }} disabled={busy} data-testid="send-order-button" style={{ background: brand }}
+      <button onClick={async () => { if (await onSendOrder(note)) setNote(""); }} disabled={busy} data-testid="send-order-button" style={{ background: brand }}
         className="mt-4 w-full h-16 rounded-2xl text-white text-lg font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform disabled:opacity-50">
         <Send className="h-5 w-5" /> {busy ? "Sending…" : "Order"}
       </button>
