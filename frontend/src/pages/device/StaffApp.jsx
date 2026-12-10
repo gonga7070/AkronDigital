@@ -18,16 +18,16 @@ export const StaffApp = ({ info, onLost }) => {
   }, 30000);
 
   return (
-    <div className="kiosk min-h-screen bg-[#0f100d] text-stone-100" data-testid="staff-app">
-      <header className="flex items-center gap-4 px-6 py-4 border-b border-white/10">
+    <div className="kiosk min-h-screen bg-[var(--paper)]" data-testid="staff-app">
+      <header className="flex items-center gap-4 px-6 py-4 bg-white border-b border-[var(--line)]">
         <Logo r={r} size="h-11 w-11" />
         <div className="flex-1">
           <div className="font-display font-semibold text-xl">{r.name}</div>
-          <div className="text-xs text-stone-400">Staff iPad · all tables</div>
+          <div className="text-xs text-[var(--muted)]">Staff iPad · all tables</div>
         </div>
         <div className="font-display text-3xl font-semibold tabular-nums">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
       </header>
-      <main className="p-5"><RequestBoard api={deviceApi} kind="device" tables={tables} dark currency={r.currency} /></main>
+      <main className="p-5"><RequestBoard api={deviceApi} kind="device" tables={tables} currency={r.currency} /></main>
     </div>
   );
 };

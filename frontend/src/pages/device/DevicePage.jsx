@@ -39,8 +39,8 @@ export default function DevicePage() {
 
   if (state === "pair") return <PairScreen onPaired={() => setState("loading")} />;
   if (state === "blocked") return (
-    <div className="kiosk min-h-screen grid place-items-center bg-[var(--ink)] text-white p-10 text-center" data-testid="device-blocked">
-      <div><div className="font-display text-3xl font-semibold">Unavailable</div><p className="mt-3 text-stone-400">{blocked}</p></div>
+    <div className="kiosk min-h-screen grid place-items-center bg-[var(--paper)] p-10 text-center" data-testid="device-blocked">
+      <div><div className="text-3xl font-semibold">Unavailable</div><p className="mt-3 text-[var(--muted)]">{blocked}</p></div>
     </div>
   );
   if (state !== "ready") return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
