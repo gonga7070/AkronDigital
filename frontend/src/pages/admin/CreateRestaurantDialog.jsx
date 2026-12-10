@@ -1,0 +1,65 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
+import { CredentialsDialog } from "@/components/CredentialsDialog";
+
+const empty = { name: "", tagline: "", currency: "EUR", brand_color: "#B4532A" };
+
+export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
+  const [form, setForm] = useState(empty);
+  const [busy, setBusy] = useState(false);
+  const [creds, setCreds] = useState(null);
+  const [created, setCreated] = useState(null);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target ? e.target.value : e });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const { data } = await adminApi.post("/admin/restaurants", form);
+      setCreated(data.restaurant);
+      setCreds(data.credentials);
+      setForm(empty);
+      onOpenChange(false);
+    } catch (err) {
+      toast.error(errMsg(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-display text-2xl">New restaurant</DialogTitle>
+            <DialogDescription>A unique Restaurant ID and password are generated for you.</DialogDescription>
+          </DialogHeader>
+          <form onSubmit={submit} className="space-y-4" data-testid="create-restaurant-form">
+            <div className="space-y-2"><Label>Restaurant name</Label><Input required value={form.name} onChange={set("name")} data-testid="create-restaurant-name-input" /></div>
+            <div className="space-y-2"><Label>Tagline</Label><Input value={form.tagline} onChange={set("tagline")} placeholder="e.g. Coastal kitchen & bar" data-testid="create-restaurant-tagline-input" /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2"><Label>Currency</Label>
+                <Select value={form.currency} onValueChange={set("currency")}>
+                  <SelectTrigger data-testid="create-restaurant-currency-select"><SelectValue /></SelectTrigger>
+                  <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2"><Label>Brand colour</Label><Input type="color" value={form.brand_color} onChange={set("brand_color")} className="h-10 p-1" data-testid="create-restaurant-color-input" /></div>
+            </div>
+            <Button type="submit" disabled={busy} className="w-full rounded-full h-11 bg-[var(--ink)] hover:bg-black" data-testid="create-restaurant-submit-button">
+              {busy ? "Creating…" : "Create restaurant"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <CredentialsDialog creds={creds} onClose={() => { setCreds(null); if (created) onCreated(created); }} title="Restaurant created" />
+    </>
+  );
+};

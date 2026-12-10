@@ -1,0 +1,60 @@
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Store, LogOut } from "lucide-react";
+import { adminApi, clearToken, getToken } from "@/lib/api";
+
+export default function AdminLayout() {
+  const nav = useNavigate();
+  const [admin, setAdmin] = useState(null);
+
+  useEffect(() => {
+    if (!getToken("admin")) {
+      nav("/admin/login", { replace: true });
+      return;
+    }
+    adminApi.get("/auth/me").then(({ data }) => {
+      if (data.role !== "admin") throw new Error("not admin");
+      setAdmin(data.admin);
+    }).catch(() => {
+      clearToken("admin");
+      nav("/admin/login", { replace: true });
+    });
+  }, [nav]);
+
+  const logout = () => {
+    clearToken("admin");
+    nav("/admin/login");
+  };
+
+  if (!admin) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
+
+  return (
+    <div className="min-h-screen flex bg-[var(--paper)]">
+      <aside className="hidden md:flex w-60 shrink-0 flex-col bg-[var(--ink)] text-stone-300 p-5 sticky top-0 h-screen">
+        <div className="flex items-center gap-2 text-white">
+          <div className="h-7 w-7 rounded-full bg-[var(--accent)] grid place-items-center font-display font-bold text-xs">T</div>
+          <span className="font-display font-semibold">Tableside</span>
+        </div>
+        <div className="text-[10px] uppercase tracking-[0.2em] text-stone-500 mt-10 mb-3">Platform</div>
+        <NavLink to="/admin" end data-testid="admin-nav-restaurants"
+          className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-white/10 text-white" : "hover:bg-white/5"}`}>
+          <Store className="h-4 w-4" /> Restaurants
+        </NavLink>
+        <div className="mt-auto border-t border-white/10 pt-4">
+          <div className="text-xs text-stone-500">Signed in as</div>
+          <div className="text-sm text-white truncate" data-testid="admin-email">{admin.email}</div>
+          <button onClick={logout} data-testid="admin-logout-button" className="mt-3 flex items-center gap-2 text-sm hover:text-white transition-colors">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+        </div>
+      </aside>
+      <div className="flex-1 min-w-0">
+        <div className="md:hidden flex items-center justify-between px-5 py-4 bg-[var(--ink)] text-white">
+          <span className="font-display font-semibold">Tableside</span>
+          <button onClick={logout} data-testid="admin-logout-mobile-button"><LogOut className="h-4 w-4" /></button>
+        </div>
+        <main className="p-5 sm:p-8 lg:p-10 max-w-[1400px]"><Outlet /></main>
+      </div>
+    </div>
+  );
+}

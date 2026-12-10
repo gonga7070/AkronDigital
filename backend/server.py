@@ -1,116 +1,883 @@
+import os
+import uuid
+import secrets
+import logging
 import asyncio
-from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
+from pathlib import Path
+from datetime import datetime, timezone, timedelta
+from typing import Optional, List, Literal
+
+import bcrypt
+import jwt
+import requests
 from dotenv import load_dotenv
+from fastapi import (FastAPI, APIRouter, HTTPException, Depends, UploadFile, File,
+                     WebSocket, WebSocketDisconnect, Response)
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, DESCENDING, IndexModel
-import os
-import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
-import uuid
-from datetime import datetime, timezone
-
+from pydantic import BaseModel, Field
 
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(ROOT_DIR / ".env")
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+client = AsyncIOMotorClient(os.environ["MONGO_URL"])
+db = client[os.environ["DB_NAME"]]
+JWT_SECRET = os.environ["JWT_SECRET"]
+APP_NAME = os.environ.get("APP_NAME", "tableside")
+STORAGE_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
+STORAGE_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
 
-# One entry per collection: every field a route filters, sorts or dedupes on. Add the index in the same edit as the query.
-INDEXES: dict[str, list[IndexModel]] = {
-    "status_checks": [
-        IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
-    ],
-}
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("tableside")
+
+app = FastAPI(title="Tableside")
+api = APIRouter(prefix="/api")
+bearer = HTTPBearer(auto_error=False)
+
+OPEN_STATUSES = ["pending", "accepted", "in_progress"]
+ONLINE_WINDOW = 70
+CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 
-async def ensure_indexes() -> None:
-    for collection, models in INDEXES.items():
-        for model in models:  # one at a time so a bad spec skips only itself
+def now():
+    return datetime.now(timezone.utc)
+
+
+def iso(dt=None):
+    return (dt or now()).isoformat()
+
+
+def new_id():
+    return str(uuid.uuid4())
+
+
+def hash_pw(pw: str) -> str:
+    return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
+
+
+def verify_pw(pw: str, hashed: str) -> bool:
+    try:
+        return bcrypt.checkpw(pw.encode(), hashed.encode())
+    except ValueError:
+        return False
+
+
+def make_token(payload: dict, days: int) -> str:
+    return jwt.encode({**payload, "exp": now() + timedelta(days=days)}, JWT_SECRET, algorithm="HS256")
+
+
+def gen_password() -> str:
+    return "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(10))
+
+
+def gen_pair_code() -> str:
+    return "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
+
+
+def is_online(last_seen: Optional[str]) -> bool:
+    if not last_seen:
+        return False
+    return (now() - datetime.fromisoformat(last_seen)).total_seconds() < ONLINE_WINDOW
+
+
+NO_ID = {"_id": 0}
+RESTAURANT_PUBLIC = {"_id": 0, "password_hash": 0, "password_version": 0}
+
+
+# ---------- Object storage ----------
+_storage_key = None
+
+
+def init_storage(force=False):
+    global _storage_key
+    if _storage_key and not force:
+        return _storage_key
+    resp = requests.post(f"{STORAGE_URL}/init", json={"emergent_key": os.environ.get("EMERGENT_LLM_KEY")}, timeout=30)
+    resp.raise_for_status()
+    _storage_key = resp.json()["storage_key"]
+    return _storage_key
+
+
+def put_object(path, data, content_type):
+    resp = requests.put(f"{STORAGE_URL}/objects/{path}",
+                        headers={"X-Storage-Key": init_storage(), "Content-Type": content_type},
+                        data=data, timeout=120)
+    if resp.status_code == 404:
+        resp = requests.put(f"{STORAGE_URL}/objects/{path}",
+                            headers={"X-Storage-Key": init_storage(True), "Content-Type": content_type},
+                            data=data, timeout=120)
+    resp.raise_for_status()
+    return resp.json()
+
+
+def get_object(path):
+    resp = requests.get(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": init_storage()}, timeout=60)
+    if resp.status_code == 404:
+        resp = requests.get(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": init_storage(True)}, timeout=60)
+    resp.raise_for_status()
+    return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
+
+
+# ---------- Realtime hub ----------
+class Hub:
+    def __init__(self):
+        self.conns = {}  # restaurant_id -> {ws: scope}
+
+    def add(self, rid, ws, scope):
+        self.conns.setdefault(rid, {})[ws] = scope
+
+    def remove(self, rid, ws):
+        self.conns.get(rid, {}).pop(ws, None)
+
+    async def broadcast(self, rid, message, table_id=None):
+        for ws, scope in list(self.conns.get(rid, {}).items()):
+            if scope != "staff" and scope != table_id:
+                continue
             try:
-                await db[collection].create_indexes([model])
-            except Exception as exc:  # never block boot on an index; the log line names what to fix
-                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
-
-# Create the main app without a prefix
-app = FastAPI()
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+                await ws.send_json(message)
+            except Exception:
+                self.remove(rid, ws)
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+hub = Hub()
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
+# ---------- Auth / principals ----------
+async def principal_from_token(token: str) -> dict:
+    try:
+        data = jwt.decode(token, JWT_SECRET, algorithms=["HS256"])
+    except jwt.PyJWTError:
+        raise HTTPException(401, "Session expired. Please sign in again.")
+    role = data.get("role")
+    if role == "admin":
+        admin = await db.admins.find_one({"id": data["sub"]}, {"_id": 0, "password_hash": 0})
+        if not admin:
+            raise HTTPException(401, "Invalid session")
+        return {"role": "admin", "admin": admin}
+    if role == "restaurant":
+        r = await db.restaurants.find_one({"id": data["sub"]}, {"_id": 0})
+        if not r or r.get("password_version") != data.get("pv"):
+            raise HTTPException(401, "Invalid session")
+        if r["status"] != "active":
+            raise HTTPException(403, "This restaurant account is not active.")
+        return {"role": "restaurant", "restaurant_id": r["id"], "scope": "staff"}
+    if role == "device":
+        d = await db.devices.find_one({"id": data["sub"]}, {"_id": 0})
+        if not d or d.get("token_version") != data.get("ver"):
+            raise HTTPException(401, "This iPad is no longer paired.")
+        if d["status"] != "active":
+            raise HTTPException(403, "This iPad has been disabled.")
+        r = await db.restaurants.find_one({"id": d["restaurant_id"]}, {"status": 1})
+        if not r or r["status"] != "active":
+            raise HTTPException(403, "This restaurant account is not active.")
+        await db.devices.update_one({"id": d["id"]}, {"$set": {"last_seen": iso()}})
+        return {"role": "device", "device": d, "restaurant_id": d["restaurant_id"],
+                "scope": "staff" if d["kind"] == "staff" else d["table_id"]}
+    raise HTTPException(401, "Invalid session")
+
+
+async def get_principal(creds: HTTPAuthorizationCredentials = Depends(bearer)) -> dict:
+    if not creds:
+        raise HTTPException(401, "Not authenticated")
+    return await principal_from_token(creds.credentials)
+
+
+async def require_admin(p=Depends(get_principal)):
+    if p["role"] != "admin":
+        raise HTTPException(403, "Owner access only")
+    return p
+
+
+async def require_staff(p=Depends(get_principal)):
+    if p["role"] == "restaurant" or (p["role"] == "device" and p["device"]["kind"] == "staff"):
+        return p
+    raise HTTPException(403, "Staff access only")
+
+
+async def require_customer(p=Depends(get_principal)):
+    if p["role"] == "device" and p["device"]["kind"] == "customer":
+        return p
+    raise HTTPException(403, "Customer iPad only")
+
+
+async def check_lockout(identifier: str):
+    since = iso(now() - timedelta(minutes=15))
+    fails = await db.login_attempts.count_documents({"identifier": identifier, "at": {"$gte": since}})
+    if fails >= 8:
+        raise HTTPException(429, "Too many failed attempts. Try again in 15 minutes.")
+
+
+async def record_fail(identifier: str):
+    await db.login_attempts.insert_one({"identifier": identifier, "at": iso()})
+
+
+# ---------- Models ----------
+class AdminLogin(BaseModel):
+    email: str
+    password: str
+
+
+class RestaurantLogin(BaseModel):
+    restaurant_code: str
+    password: str
+
+
+class PairIn(BaseModel):
+    code: str
+
+
+class RestaurantIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    tagline: str = ""
+    address: str = ""
+    phone: str = ""
+    contact_email: str = ""
+    currency: str = "EUR"
+    brand_color: str = "#C2410C"
+    logo_url: str = ""
+
+
+class RestaurantUpdate(BaseModel):
+    name: Optional[str] = None
+    tagline: Optional[str] = None
+    address: Optional[str] = None
+    phone: Optional[str] = None
+    contact_email: Optional[str] = None
+    currency: Optional[str] = None
+    brand_color: Optional[str] = None
+    logo_url: Optional[str] = None
+    status: Optional[Literal["active", "inactive", "suspended"]] = None
+
+
+class CategoryIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    kind: Literal["food", "drink"]
+    sort_order: int = 0
+
+
+class ItemIn(BaseModel):
+    category_id: str
+    name: str = Field(min_length=1, max_length=120)
+    description: str = ""
+    price: float = Field(ge=0)
+    image_url: str = ""
+    available: bool = True
+    sort_order: int = 0
+
+
+class TablesIn(BaseModel):
+    numbers: List[str] = Field(min_length=1, max_length=200)
+
+
+class DeviceIn(BaseModel):
+    kind: Literal["customer", "staff"]
+    table_id: Optional[str] = None
+    label: str = ""
+
+
+class DeviceUpdate(BaseModel):
+    table_id: Optional[str] = None
+    label: Optional[str] = None
+    status: Optional[Literal["active", "disabled"]] = None
+
+
+class OrderLine(BaseModel):
+    item_id: str
+    quantity: int = Field(ge=1, le=50)
+
+
+RequestType = Literal["order", "water", "condiments", "napkins", "cutlery", "waiter", "bill", "custom"]
+
+
+class ServiceRequestIn(BaseModel):
+    type: RequestType
+    items: List[OrderLine] = []
+    details: str = Field("", max_length=300)
+    note: str = Field("", max_length=300)
+
+
+class StatusIn(BaseModel):
+    status: Literal["accepted", "in_progress", "completed", "cancelled"]
+
+
+# ---------- Auth routes ----------
+@api.post("/auth/admin/login")
+async def admin_login(body: AdminLogin):
+    email = body.email.strip().lower()
+    await check_lockout(f"admin:{email}")
+    admin = await db.admins.find_one({"email": email})
+    if not admin or not verify_pw(body.password, admin["password_hash"]):
+        await record_fail(f"admin:{email}")
+        raise HTTPException(401, "Incorrect email or password")
+    return {"token": make_token({"sub": admin["id"], "role": "admin"}, 7),
+            "admin": {"id": admin["id"], "email": admin["email"], "name": admin.get("name", "Owner")}}
+
+
+@api.post("/auth/restaurant/login")
+async def restaurant_login(body: RestaurantLogin):
+    code = body.restaurant_code.strip().upper()
+    await check_lockout(f"rest:{code}")
+    r = await db.restaurants.find_one({"code": code})
+    if not r or not verify_pw(body.password, r["password_hash"]):
+        await record_fail(f"rest:{code}")
+        raise HTTPException(401, "Incorrect restaurant ID or password")
+    if r["status"] != "active":
+        raise HTTPException(403, f"This restaurant account is {r['status']}. Contact your platform provider.")
+    return {"token": make_token({"sub": r["id"], "role": "restaurant", "pv": r["password_version"]}, 14),
+            "restaurant": {"id": r["id"], "name": r["name"], "code": r["code"]}}
+
+
+@api.get("/auth/me")
+async def me(p=Depends(get_principal)):
+    if p["role"] == "admin":
+        return {"role": "admin", "admin": p["admin"]}
+    r = await db.restaurants.find_one({"id": p["restaurant_id"]}, RESTAURANT_PUBLIC)
+    out = {"role": p["role"], "restaurant": r}
+    if p["role"] == "device":
+        out["device"] = {k: p["device"].get(k) for k in ("id", "kind", "table_id", "label")}
+    return out
+
+
+@api.post("/devices/pair")
+async def pair_device(body: PairIn):
+    code = body.code.strip().upper()
+    await check_lockout("pair:global:" + code[:2])
+    d = await db.devices.find_one({"pair_code": code})
+    if not d:
+        await record_fail("pair:global:" + code[:2])
+        raise HTTPException(404, "That pairing code is not valid.")
+    if d["status"] != "active":
+        raise HTTPException(403, "This iPad has been disabled.")
+    r = await db.restaurants.find_one({"id": d["restaurant_id"]}, {"status": 1})
+    if not r or r["status"] != "active":
+        raise HTTPException(403, "This restaurant account is not active.")
+    ver = d.get("token_version", 0) + 1
+    await db.devices.update_one({"id": d["id"]}, {"$set": {
+        "pair_code": None, "token_version": ver, "paired": True, "paired_at": iso(), "last_seen": iso()}})
+    return {"token": make_token({"sub": d["id"], "role": "device", "ver": ver}, 3650), "kind": d["kind"]}
+
+
+# ---------- Files ----------
+MIME = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp", "gif": "image/gif", "svg": "image/svg+xml"}
+
+
+@api.post("/admin/upload")
+async def upload(file: UploadFile = File(...), p=Depends(require_admin)):
+    ext = (file.filename.rsplit(".", 1)[-1] if "." in file.filename else "").lower()
+    if ext not in MIME:
+        raise HTTPException(400, "Please upload a JPG, PNG, WEBP, GIF or SVG image.")
+    data = await file.read()
+    if len(data) > 8 * 1024 * 1024:
+        raise HTTPException(400, "Image must be under 8 MB.")
+    path = f"{APP_NAME}/uploads/{uuid.uuid4()}.{ext}"
+    result = await asyncio.to_thread(put_object, path, data, MIME[ext])
+    await db.files.insert_one({"id": new_id(), "storage_path": result["path"], "original_filename": file.filename,
+                               "content_type": MIME[ext], "size": result.get("size"), "is_deleted": False,
+                               "created_at": iso()})
+    return {"url": f"/api/files/{result['path']}"}
+
+
+@api.get("/files/{path:path}")
+async def get_file(path: str):
+    record = await db.files.find_one({"storage_path": path, "is_deleted": False})
+    if not record:
+        raise HTTPException(404, "File not found")
+    data, ctype = await asyncio.to_thread(get_object, path)
+    return Response(content=data, media_type=record.get("content_type", ctype),
+                    headers={"Cache-Control": "public, max-age=86400"})
+
+
+# ---------- Admin: restaurants ----------
+async def unique_code() -> str:
+    while True:
+        code = str(secrets.randbelow(900000) + 100000)
+        if not await db.restaurants.find_one({"code": code}):
+            return code
+
+
+async def get_restaurant_or_404(rid: str) -> dict:
+    r = await db.restaurants.find_one({"id": rid}, RESTAURANT_PUBLIC)
+    if not r:
+        raise HTTPException(404, "Restaurant not found")
+    return r
+
+
+async def counts_by_restaurant(coll, match=None):
+    pipeline = ([{"$match": match}] if match else []) + [{"$group": {"_id": "$restaurant_id", "n": {"$sum": 1}}}]
+    return {d["_id"]: d["n"] async for d in db[coll].aggregate(pipeline)}
+
+
+@api.get("/admin/stats")
+async def admin_stats(p=Depends(require_admin)):
+    since = iso(now() - timedelta(seconds=ONLINE_WINDOW))
+    return {
+        "restaurants": await db.restaurants.count_documents({}),
+        "active_restaurants": await db.restaurants.count_documents({"status": "active"}),
+        "devices": await db.devices.count_documents({}),
+        "online_devices": await db.devices.count_documents({"last_seen": {"$gte": since}}),
+        "open_requests": await db.requests.count_documents({"status": {"$in": OPEN_STATUSES}}),
+    }
+
+
+@api.get("/admin/restaurants")
+async def list_restaurants(p=Depends(require_admin)):
+    items = await db.restaurants.find({}, RESTAURANT_PUBLIC).sort("created_at", -1).to_list(5000)
+    tables = await counts_by_restaurant("tables")
+    devices = await counts_by_restaurant("devices")
+    menu = await counts_by_restaurant("menu_items")
+    open_req = await counts_by_restaurant("requests", {"status": {"$in": OPEN_STATUSES}})
+    for r in items:
+        r.update(tables=tables.get(r["id"], 0), devices=devices.get(r["id"], 0),
+                 menu_items=menu.get(r["id"], 0), open_requests=open_req.get(r["id"], 0))
+    return items
+
+
+@api.post("/admin/restaurants")
+async def create_restaurant(body: RestaurantIn, p=Depends(require_admin)):
+    password = gen_password()
+    doc = {**body.model_dump(), "id": new_id(), "code": await unique_code(), "status": "active",
+           "password_hash": hash_pw(password), "password_version": 1, "created_at": iso(), "updated_at": iso()}
+    doc["currency"] = doc["currency"].upper()
+    await db.restaurants.insert_one(doc)
+    r = await get_restaurant_or_404(doc["id"])
+    return {"restaurant": r, "credentials": {"restaurant_code": doc["code"], "password": password}}
+
+
+@api.get("/admin/restaurants/{rid}")
+async def get_restaurant(rid: str, p=Depends(require_admin)):
+    return await get_restaurant_or_404(rid)
+
+
+@api.put("/admin/restaurants/{rid}")
+async def update_restaurant(rid: str, body: RestaurantUpdate, p=Depends(require_admin)):
+    await get_restaurant_or_404(rid)
+    changes = {k: v for k, v in body.model_dump().items() if v is not None}
+    if "currency" in changes:
+        changes["currency"] = changes["currency"].upper()
+    changes["updated_at"] = iso()
+    await db.restaurants.update_one({"id": rid}, {"$set": changes})
+    return await get_restaurant_or_404(rid)
+
+
+@api.post("/admin/restaurants/{rid}/reset-password")
+async def reset_password(rid: str, p=Depends(require_admin)):
+    r = await get_restaurant_or_404(rid)
+    password = gen_password()
+    await db.restaurants.update_one({"id": rid}, {"$set": {"password_hash": hash_pw(password), "updated_at": iso()},
+                                                  "$inc": {"password_version": 1}})
+    return {"restaurant_code": r["code"], "password": password}
+
+
+# ---------- Admin: menu ----------
+@api.get("/admin/restaurants/{rid}/menu")
+async def admin_menu(rid: str, p=Depends(require_admin)):
+    await get_restaurant_or_404(rid)
+    return await load_menu(rid, only_available=False)
+
+
+async def load_menu(rid: str, only_available: bool):
+    cats = await db.categories.find({"restaurant_id": rid}, NO_ID).sort([("sort_order", 1), ("created_at", 1)]).to_list(500)
+    q = {"restaurant_id": rid}
+    if only_available:
+        q["available"] = True
+    items = await db.menu_items.find(q, NO_ID).sort([("sort_order", 1), ("created_at", 1)]).to_list(5000)
+    return {"categories": cats, "items": items}
+
+
+@api.post("/admin/restaurants/{rid}/categories")
+async def create_category(rid: str, body: CategoryIn, p=Depends(require_admin)):
+    await get_restaurant_or_404(rid)
+    doc = {**body.model_dump(), "id": new_id(), "restaurant_id": rid, "created_at": iso()}
+    await db.categories.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.put("/admin/categories/{cid}")
+async def update_category(cid: str, body: CategoryIn, p=Depends(require_admin)):
+    res = await db.categories.update_one({"id": cid}, {"$set": body.model_dump()})
+    if not res.matched_count:
+        raise HTTPException(404, "Category not found")
+    return await db.categories.find_one({"id": cid}, NO_ID)
+
+
+@api.delete("/admin/categories/{cid}")
+async def delete_category(cid: str, p=Depends(require_admin)):
+    res = await db.categories.delete_one({"id": cid})
+    if not res.deleted_count:
+        raise HTTPException(404, "Category not found")
+    await db.menu_items.delete_many({"category_id": cid})
+    return {"ok": True}
+
+
+async def check_category(rid: str, cid: str):
+    if not await db.categories.find_one({"id": cid, "restaurant_id": rid}):
+        raise HTTPException(400, "Category does not belong to this restaurant")
+
+
+@api.post("/admin/restaurants/{rid}/items")
+async def create_item(rid: str, body: ItemIn, p=Depends(require_admin)):
+    await check_category(rid, body.category_id)
+    doc = {**body.model_dump(), "id": new_id(), "restaurant_id": rid, "created_at": iso()}
+    await db.menu_items.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.put("/admin/items/{iid}")
+async def update_item(iid: str, body: ItemIn, p=Depends(require_admin)):
+    item = await db.menu_items.find_one({"id": iid})
+    if not item:
+        raise HTTPException(404, "Item not found")
+    await check_category(item["restaurant_id"], body.category_id)
+    await db.menu_items.update_one({"id": iid}, {"$set": body.model_dump()})
+    return await db.menu_items.find_one({"id": iid}, NO_ID)
+
+
+@api.delete("/admin/items/{iid}")
+async def delete_item(iid: str, p=Depends(require_admin)):
+    res = await db.menu_items.delete_one({"id": iid})
+    if not res.deleted_count:
+        raise HTTPException(404, "Item not found")
+    return {"ok": True}
+
+
+# ---------- Admin: tables & devices ----------
+def device_view(d: dict, include_code: bool) -> dict:
+    out = {k: d.get(k) for k in ("id", "restaurant_id", "kind", "table_id", "label", "status", "paired",
+                                  "paired_at", "last_seen", "created_at")}
+    out["online"] = is_online(d.get("last_seen")) and d.get("paired", False)
+    if include_code:
+        out["pair_code"] = d.get("pair_code")
+    return out
+
+
+async def tables_and_devices(rid: str, include_code: bool):
+    tables = await db.tables.find({"restaurant_id": rid}, NO_ID).to_list(2000)
+    tables.sort(key=lambda t: (len(t["number"]), t["number"]))
+    devices = await db.devices.find({"restaurant_id": rid}, NO_ID).sort("created_at", 1).to_list(2000)
+    return {"tables": tables, "devices": [device_view(d, include_code) for d in devices]}
+
+
+@api.get("/admin/restaurants/{rid}/setup")
+async def admin_setup(rid: str, p=Depends(require_admin)):
+    await get_restaurant_or_404(rid)
+    return await tables_and_devices(rid, include_code=True)
+
+
+@api.post("/admin/restaurants/{rid}/tables")
+async def create_tables(rid: str, body: TablesIn, p=Depends(require_admin)):
+    await get_restaurant_or_404(rid)
+    existing = {t["number"] async for t in db.tables.find({"restaurant_id": rid}, {"number": 1})}
+    created = []
+    for n in body.numbers:
+        n = n.strip()
+        if not n or n in existing:
+            continue
+        existing.add(n)
+        doc = {"id": new_id(), "restaurant_id": rid, "number": n, "created_at": iso()}
+        await db.tables.insert_one(doc)
+        created.append(n)
+    return {"created": created}
+
+
+@api.delete("/admin/tables/{tid}")
+async def delete_table(tid: str, p=Depends(require_admin)):
+    if await db.devices.find_one({"table_id": tid}):
+        raise HTTPException(400, "Remove or reassign the iPad on this table first.")
+    res = await db.tables.delete_one({"id": tid})
+    if not res.deleted_count:
+        raise HTTPException(404, "Table not found")
+    return {"ok": True}
+
+
+async def check_table(rid: str, table_id: Optional[str], exclude_device: Optional[str] = None):
+    if not table_id or not await db.tables.find_one({"id": table_id, "restaurant_id": rid}):
+        raise HTTPException(400, "Choose a table of this restaurant for the customer iPad.")
+    q = {"table_id": table_id}
+    if exclude_device:
+        q["id"] = {"$ne": exclude_device}
+    if await db.devices.find_one(q):
+        raise HTTPException(400, "This table already has an iPad assigned.")
+
+
+async def unique_pair_code() -> str:
+    while True:
+        c = gen_pair_code()
+        if not await db.devices.find_one({"pair_code": c}):
+            return c
+
+
+@api.post("/admin/restaurants/{rid}/devices")
+async def create_device(rid: str, body: DeviceIn, p=Depends(require_admin)):
+    await get_restaurant_or_404(rid)
+    if body.kind == "customer":
+        await check_table(rid, body.table_id)
+    doc = {"id": new_id(), "restaurant_id": rid, "kind": body.kind,
+           "table_id": body.table_id if body.kind == "customer" else None,
+           "label": body.label or ("Staff iPad" if body.kind == "staff" else "Table iPad"),
+           "status": "active", "paired": False, "pair_code": await unique_pair_code(), "token_version": 0,
+           "last_seen": None, "created_at": iso()}
+    await db.devices.insert_one(doc)
+    return device_view(doc, True)
+
+
+@api.put("/admin/devices/{did}")
+async def update_device(did: str, body: DeviceUpdate, p=Depends(require_admin)):
+    d = await db.devices.find_one({"id": did}, NO_ID)
+    if not d:
+        raise HTTPException(404, "Device not found")
+    changes = {k: v for k, v in body.model_dump().items() if v is not None}
+    if "table_id" in changes and d["kind"] == "customer":
+        await check_table(d["restaurant_id"], changes["table_id"], exclude_device=did)
+    elif "table_id" in changes:
+        changes.pop("table_id")
+    if changes:
+        await db.devices.update_one({"id": did}, {"$set": changes})
+    return device_view(await db.devices.find_one({"id": did}, NO_ID), True)
+
+
+@api.post("/admin/devices/{did}/new-code")
+async def regenerate_code(did: str, p=Depends(require_admin)):
+    res = await db.devices.update_one({"id": did}, {"$set": {"pair_code": await unique_pair_code(), "paired": False,
+                                                            "last_seen": None}, "$inc": {"token_version": 1}})
+    if not res.matched_count:
+        raise HTTPException(404, "Device not found")
+    return device_view(await db.devices.find_one({"id": did}, NO_ID), True)
+
+
+@api.delete("/admin/devices/{did}")
+async def delete_device(did: str, p=Depends(require_admin)):
+    res = await db.devices.delete_one({"id": did})
+    if not res.deleted_count:
+        raise HTTPException(404, "Device not found")
+    return {"ok": True}
+
+
+# ---------- Restaurant staff (dashboard + staff iPad) ----------
+@api.get("/staff/overview")
+async def staff_overview(p=Depends(require_staff)):
+    rid = p["restaurant_id"]
+    r = await db.restaurants.find_one({"id": rid}, RESTAURANT_PUBLIC)
+    return {"restaurant": r, "menu": await load_menu(rid, only_available=False),
+            **(await tables_and_devices(rid, include_code=False))}
+
+
+@api.get("/staff/requests")
+async def staff_requests(scope: Literal["open", "completed", "cancelled", "all"] = "open",
+                         table_id: Optional[str] = None, category: Optional[str] = None,
+                         p=Depends(require_staff)):
+    q = {"restaurant_id": p["restaurant_id"]}
+    if scope == "open":
+        q["status"] = {"$in": OPEN_STATUSES}
+    elif scope != "all":
+        q["status"] = scope
+    if table_id:
+        q["table_id"] = table_id
+    if category:
+        q["category"] = category
+    sort_dir = 1 if scope == "open" else -1
+    return await db.requests.find(q, NO_ID).sort("created_at", sort_dir).to_list(300)
+
+
+@api.patch("/staff/requests/{req_id}")
+async def update_request_status(req_id: str, body: StatusIn, p=Depends(require_staff)):
+    req = await db.requests.find_one({"id": req_id, "restaurant_id": p["restaurant_id"]}, NO_ID)
+    if not req:
+        raise HTTPException(404, "Request not found")
+    if req["status"] in ("completed", "cancelled"):
+        raise HTTPException(400, "This request is already closed.")
+    t = iso()
+    await db.requests.update_one({"id": req_id}, {"$set": {"status": body.status, "updated_at": t},
+                                                  "$push": {"history": {"status": body.status, "at": t}}})
+    req = await db.requests.find_one({"id": req_id}, NO_ID)
+    await hub.broadcast(req["restaurant_id"], {"type": "request.updated", "request": req}, req["table_id"])
+    return req
+
+
+# ---------- Devices (customer + staff iPad) ----------
+@api.get("/device/me")
+async def device_me(p=Depends(get_principal)):
+    if p["role"] != "device":
+        raise HTTPException(403, "Device only")
+    d = p["device"]
+    r = await db.restaurants.find_one({"id": d["restaurant_id"]}, RESTAURANT_PUBLIC)
+    out = {"kind": d["kind"], "device_id": d["id"], "label": d["label"], "restaurant": r}
+    if d["kind"] == "customer":
+        out["table"] = await db.tables.find_one({"id": d["table_id"]}, NO_ID)
+        out["menu"] = await load_menu(d["restaurant_id"], only_available=True)
+    return out
+
+
+@api.post("/device/heartbeat")
+async def heartbeat(p=Depends(get_principal)):
+    return {"ok": True}
+
+
+REQUEST_LABELS = {"water": "Water", "condiments": "Condiments", "napkins": "Napkins", "cutlery": "Cutlery",
+                  "waiter": "Call waiter", "bill": "Bill requested", "custom": "Custom request"}
+
+
+@api.post("/device/requests")
+async def create_request(body: ServiceRequestIn, p=Depends(require_customer)):
+    d = p["device"]
+    rid = d["restaurant_id"]
+    table = await db.tables.find_one({"id": d["table_id"]}, NO_ID)
+    if not table:
+        raise HTTPException(400, "This iPad is not assigned to a table.")
+    lines, category = [], body.type
+    if body.type == "order":
+        if not body.items:
+            raise HTTPException(400, "Add at least one item.")
+        ids = [i.item_id for i in body.items]
+        menu = {m["id"]: m async for m in db.menu_items.find({"id": {"$in": ids}, "restaurant_id": rid, "available": True})}
+        cats = {c["id"]: c["kind"] async for c in db.categories.find({"restaurant_id": rid})}
+        for line in body.items:
+            m = menu.get(line.item_id)
+            if not m:
+                raise HTTPException(400, "One of the items is no longer available.")
+            lines.append({"item_id": m["id"], "name": m["name"], "price": m["price"], "quantity": line.quantity,
+                          "kind": cats.get(m["category_id"], "food")})
+        category = "food" if any(li["kind"] == "food" for li in lines) else "drinks"
+        title = ", ".join(f"{li['quantity']}× {li['name']}" for li in lines)
+    elif body.type == "custom":
+        if not body.details.strip():
+            raise HTTPException(400, "Please describe your request.")
+        title = body.details.strip()
+    else:
+        title = REQUEST_LABELS[body.type] + (f" — {body.details.strip()}" if body.details.strip() else "")
+    t = iso()
+    doc = {"id": new_id(), "restaurant_id": rid, "table_id": table["id"], "table_number": table["number"],
+           "device_id": d["id"], "type": body.type, "category": category, "title": title, "items": lines,
+           "details": body.details.strip(), "note": body.note.strip(), "status": "pending",
+           "created_at": t, "updated_at": t, "history": [{"status": "pending", "at": t}]}
+    await db.requests.insert_one(doc)
+    doc.pop("_id", None)
+    await hub.broadcast(rid, {"type": "request.created", "request": doc}, table["id"])
+    return doc
+
+
+@api.get("/device/requests")
+async def my_table_requests(p=Depends(require_customer)):
+    d = p["device"]
+    since = iso(now() - timedelta(hours=4))
+    return await db.requests.find({"restaurant_id": d["restaurant_id"], "table_id": d["table_id"],
+                                   "created_at": {"$gte": since}}, NO_ID).sort("created_at", -1).to_list(50)
+
+
+@api.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"service": "tableside", "ok": True}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
-    
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
-    
-    return status_checks
+# ---------- WebSocket ----------
+@app.websocket("/api/ws")
+async def ws_endpoint(ws: WebSocket, token: str = ""):
+    try:
+        p = await principal_from_token(token)
+    except HTTPException:
+        await ws.close(code=4401)
+        return
+    if p["role"] == "admin":
+        await ws.close(code=4403)
+        return
+    await ws.accept()
+    rid = p["restaurant_id"]
+    hub.add(rid, ws, p["scope"])
+    try:
+        while True:
+            msg = await ws.receive_text()
+            if msg == "ping":
+                if p["role"] == "device":
+                    await db.devices.update_one({"id": p["device"]["id"]}, {"$set": {"last_seen": iso()}})
+                await ws.send_json({"type": "pong"})
+    except WebSocketDisconnect:
+        pass
+    except Exception as e:
+        logger.info(f"ws closed: {e}")
+    finally:
+        hub.remove(rid, ws)
 
-# Include the router in the main app
-app.include_router(api_router)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# ---------- Startup / seed ----------
+async def seed_admin():
+    email = os.environ["ADMIN_EMAIL"].strip().lower()
+    if not await db.admins.find_one({"email": email}):
+        await db.admins.insert_one({"id": new_id(), "email": email, "name": "Platform Owner",
+                                    "password_hash": hash_pw(os.environ["ADMIN_PASSWORD"]), "created_at": iso()})
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
+
+async def seed_demo():
+    if await db.meta.find_one({"_id": "demo_seed"}) or await db.restaurants.count_documents({}) > 0:
+        return
+    rid = new_id()
+    await db.restaurants.insert_one({
+        "id": rid, "code": "100001", "name": "Maison Demo (sample)", "tagline": "Seasonal kitchen & bar",
+        "address": "[Sample address]", "phone": "", "contact_email": "", "currency": "EUR",
+        "brand_color": "#B4532A", "logo_url": "", "status": "active",
+        "password_hash": hash_pw(os.environ["DEMO_RESTAURANT_PASSWORD"]), "password_version": 1,
+        "created_at": iso(), "updated_at": iso()})
+    cats = [("Starters", "food"), ("Mains", "food"), ("Desserts", "food"), ("Cocktails", "drink"), ("Soft drinks", "drink")]
+    cat_ids = {}
+    for i, (name, kind) in enumerate(cats):
+        cat_ids[name] = new_id()
+        await db.categories.insert_one({"id": cat_ids[name], "restaurant_id": rid, "name": name, "kind": kind,
+                                        "sort_order": i, "created_at": iso()})
+    items = [
+        ("Starters", "Garden plate", "Charred greens, hazelnut, black garlic", 12.5, "/seed/starter.jpg"),
+        ("Starters", "Market crudo", "Daily catch, citrus, herb oil", 14.0, "/seed/dish1.jpg"),
+        ("Mains", "Sea bass", "Crisp skin, fennel, beurre blanc", 26.0, "/seed/fish.jpg"),
+        ("Mains", "Aged sirloin", "Pommes purée, jus, glazed carrot", 32.0, "/seed/steak.jpg"),
+        ("Mains", "House burger", "Brioche, aged cheddar, fries", 18.5, "/seed/burger.jpg"),
+        ("Desserts", "Hazelnut choux", "Praline cream, sea salt", 9.0, "/seed/pastry.jpg"),
+        ("Cocktails", "Smoked Negroni", "Gin, vermouth, bitter, orange", 13.0, "/seed/negroni.jpg"),
+        ("Cocktails", "Dry Martini", "Gin, dry vermouth, olive", 12.0, "/seed/martini.jpg"),
+        ("Cocktails", "Strawberry spritz", "Aperitivo, strawberry, soda", 11.0, "/seed/pink.jpg"),
+        ("Soft drinks", "House iced tea", "Black tea, peach, mint", 5.0, "/seed/spritz.jpg"),
+    ]
+    for i, (cat, name, desc, price, img) in enumerate(items):
+        await db.menu_items.insert_one({"id": new_id(), "restaurant_id": rid, "category_id": cat_ids[cat], "name": name,
+                                        "description": desc, "price": price, "image_url": img, "available": True,
+                                        "sort_order": i, "created_at": iso()})
+    table_ids = []
+    for n in range(1, 9):
+        tid = new_id()
+        table_ids.append(tid)
+        await db.tables.insert_one({"id": tid, "restaurant_id": rid, "number": str(n), "created_at": iso()})
+    for kind, tid, label in [("customer", table_ids[0], "Table 1 iPad"), ("customer", table_ids[1], "Table 2 iPad"),
+                             ("staff", None, "Staff iPad")]:
+        await db.devices.insert_one({"id": new_id(), "restaurant_id": rid, "kind": kind, "table_id": tid, "label": label,
+                                     "status": "active", "paired": False, "pair_code": await unique_pair_code(),
+                                     "token_version": 0, "last_seen": None, "created_at": iso()})
+    await db.meta.insert_one({"_id": "demo_seed", "at": iso()})
+
 
 @app.on_event("startup")
-async def start_index_build():
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
+async def startup():
+    await db.restaurants.create_index("code", unique=True)
+    await db.restaurants.create_index("id", unique=True)
+    for coll in ("categories", "menu_items", "tables", "devices"):
+        await db[coll].create_index("id", unique=True)
+        await db[coll].create_index("restaurant_id")
+    await db.devices.create_index("pair_code")
+    await db.requests.create_index([("restaurant_id", 1), ("status", 1), ("created_at", 1)])
+    await db.requests.create_index([("restaurant_id", 1), ("table_id", 1), ("created_at", -1)])
+    await db.login_attempts.create_index([("identifier", 1), ("at", 1)])
+    await db.files.create_index("storage_path")
+    await seed_admin()
+    await seed_demo()
+    try:
+        await asyncio.to_thread(init_storage)
+    except Exception as e:
+        logger.error(f"Storage init failed: {e}")
+
+
+app.include_router(api)
+app.add_middleware(CORSMiddleware, allow_credentials=True, allow_origins=os.environ.get("CORS_ORIGINS", "*").split(","),
+                   allow_methods=["*"], allow_headers=["*"])
+
 
 @app.on_event("shutdown")
-async def shutdown_db_client():
-    app.state.index_task.cancel()  # stop a build still running before its client closes
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
+async def shutdown():
     client.close()

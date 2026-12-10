@@ -1,0 +1,72 @@
+import { useState } from "react";
+import { Minus, Plus } from "lucide-react";
+import { imgSrc, money } from "@/lib/api";
+
+export const Stepper = ({ qty, onChange, id }) => (
+  <div className="flex items-center gap-1 rounded-full bg-[var(--ink)] text-white p-1">
+    <button onClick={() => onChange(qty - 1)} className="h-10 w-10 rounded-full grid place-items-center active:bg-white/20" data-testid={`${id}-minus`}><Minus className="h-4 w-4" /></button>
+    <span className="w-6 text-center font-semibold" data-testid={`${id}-qty`}>{qty}</span>
+    <button onClick={() => onChange(qty + 1)} className="h-10 w-10 rounded-full grid place-items-center active:bg-white/20" data-testid={`${id}-plus`}><Plus className="h-4 w-4" /></button>
+  </div>
+);
+
+const ItemCard = ({ item, currency, qty, setQty, brand }) => (
+  <div className="rise rounded-3xl bg-white border border-[var(--line)] overflow-hidden flex flex-col" data-testid={`customer-item-${item.id}`}>
+    <div className="aspect-[4/3] bg-[var(--paper)] overflow-hidden">
+      {item.image_url && <img src={imgSrc(item.image_url)} alt={item.name} className="h-full w-full object-cover" />}
+    </div>
+    <div className="p-5 flex flex-col flex-1">
+      <div className="font-serif-d text-xl leading-tight">{item.name}</div>
+      <p className="text-sm text-[var(--muted)] mt-1.5 flex-1">{item.description}</p>
+      <div className="flex items-center justify-between mt-4">
+        <span className="font-semibold text-lg">{money(item.price, currency)}</span>
+        {qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (
+          <button onClick={() => setQty(1)} data-testid={`add-item-${item.id}`} style={{ background: brand }}
+            className="h-12 px-5 rounded-full text-white font-semibold flex items-center gap-1.5 active:scale-95 transition-transform">
+            <Plus className="h-4 w-4" /> Add
+          </button>
+        )}
+      </div>
+    </div>
+  </div>
+);
+
+export const MenuGrid = ({ menu, currency, cart, setCart, brand }) => {
+  const [section, setSection] = useState(menu.categories.some((c) => c.kind === "food") ? "food" : "drink");
+  const cats = menu.categories.filter((c) => c.kind === section);
+  const [catId, setCatId] = useState("all");
+  const shown = cats.filter((c) => catId === "all" || c.id === catId);
+  const setQty = (id) => (q) => setCart({ ...cart, [id]: Math.max(0, Math.min(50, q)) });
+
+  return (
+    <main className="p-6 min-w-0">
+      <div className="flex gap-2 p-1.5 rounded-full bg-white border border-[var(--line)] w-fit">
+        {[["food", "Food"], ["drink", "Drinks"]].map(([k, l]) => (
+          <button key={k} onClick={() => { setSection(k); setCatId("all"); }} data-testid={`section-${k}`}
+            className={`h-12 px-8 rounded-full text-base font-semibold transition-colors ${section === k ? "text-white" : "text-[var(--muted)]"}`}
+            style={section === k ? { background: "var(--ink)" } : undefined}>{l}</button>
+        ))}
+      </div>
+      <div className="flex gap-2 mt-5 overflow-x-auto no-scrollbar">
+        {[{ id: "all", name: "All" }, ...cats].map((c) => (
+          <button key={c.id} onClick={() => setCatId(c.id)} data-testid={`customer-category-${c.id}`}
+            className={`shrink-0 h-11 px-5 rounded-full border text-sm font-semibold transition-colors ${catId === c.id ? "border-transparent text-white" : "border-[var(--line)] bg-white"}`}
+            style={catId === c.id ? { background: brand } : undefined}>{c.name}</button>
+        ))}
+      </div>
+      {shown.map((c) => {
+        const items = menu.items.filter((i) => i.category_id === c.id);
+        if (!items.length) return null;
+        return (
+          <section key={c.id} className="mt-8">
+            <h2 className="font-serif-d text-3xl mb-4">{c.name}</h2>
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {items.map((i) => <ItemCard key={i.id} item={i} currency={currency} qty={cart[i.id] || 0} setQty={setQty(i.id)} brand={brand} />)}
+            </div>
+          </section>
+        );
+      })}
+      {!cats.length && <p className="mt-10 text-[var(--muted)]">Nothing here yet.</p>}
+    </main>
+  );
+};
