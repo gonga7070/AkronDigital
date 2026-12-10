@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut, Lock } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
-import { MenuReadOnly } from "@/components/MenuReadOnly";
+import { StaffOrder } from "@/components/StaffOrder";
 import { DevicesReadOnly } from "@/components/DevicesReadOnly";
 import { Logo } from "@/pages/admin/AdminHome";
 
@@ -55,13 +55,12 @@ export default function RestaurantDashboard() {
         <Tabs defaultValue="requests">
           <TabsList className="bg-white border border-[var(--line)] h-11 p-1 rounded-full">
             <TabsTrigger value="requests" className="rounded-full px-5" data-testid="rest-tab-requests">Live requests</TabsTrigger>
-            <TabsTrigger value="menu" className="rounded-full px-5" data-testid="rest-tab-menu">Menu</TabsTrigger>
+            <TabsTrigger value="menu" className="rounded-full px-5" data-testid="rest-tab-menu">Menu & Table Order</TabsTrigger>
             <TabsTrigger value="devices" className="rounded-full px-5" data-testid="rest-tab-devices">Tables & iPads</TabsTrigger>
           </TabsList>
           <TabsContent value="requests" className="mt-6"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} /></TabsContent>
           <TabsContent value="menu" className="mt-6">
-            <div className="flex items-center gap-2 text-sm text-[var(--muted)] mb-5"><Lock className="h-4 w-4" /> Menu, prices and branding are managed by your platform provider.</div>
-            <MenuReadOnly menu={data.menu} currency={r.currency} />
+            <StaffOrder api={restApi} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
           </TabsContent>
           <TabsContent value="devices" className="mt-6"><DevicesReadOnly tables={data.tables} devices={data.devices} /></TabsContent>
         </Tabs>

@@ -783,10 +783,26 @@ REQUEST_LABELS = {"water": "Water", "condiments": "Condiments", "napkins": "Napk
 @api.post("/device/requests")
 async def create_request(body: ServiceRequestIn, p=Depends(require_customer)):
     d = p["device"]
-    rid = d["restaurant_id"]
     table = await db.tables.find_one({"id": d["table_id"]}, NO_ID)
     if not table:
         raise HTTPException(400, "This iPad is not assigned to a table.")
+    return await insert_request(d["restaurant_id"], table, d["id"], body, "table")
+
+
+class StaffRequestIn(ServiceRequestIn):
+    table_id: str
+
+
+@api.post("/staff/requests")
+async def staff_create_request(body: StaffRequestIn, p=Depends(require_staff)):
+    rid = p["restaurant_id"]
+    table = await db.tables.find_one({"id": body.table_id, "restaurant_id": rid}, NO_ID)
+    if not table:
+        raise HTTPException(400, "Choose a table of this restaurant.")
+    return await insert_request(rid, table, p.get("device", {}).get("id"), body, "staff")
+
+
+async def insert_request(rid: str, table: dict, device_id, body: ServiceRequestIn, source: str):
     lines, category = [], body.type
     if body.type == "order":
         if not body.items:
@@ -810,7 +826,7 @@ async def create_request(body: ServiceRequestIn, p=Depends(require_customer)):
         title = REQUEST_LABELS[body.type] + (f" — {body.details.strip()}" if body.details.strip() else "")
     t = iso()
     doc = {"id": new_id(), "restaurant_id": rid, "table_id": table["id"], "table_number": table["number"],
-           "device_id": d["id"], "type": body.type, "category": category, "title": title, "items": lines,
+           "device_id": device_id, "source": source, "type": body.type, "category": category, "title": title, "items": lines,
            "details": body.details.strip(), "note": body.note.strip(), "status": "pending",
            "created_at": t, "updated_at": t, "history": [{"status": "pending", "at": t}]}
     await db.requests.insert_one(doc)

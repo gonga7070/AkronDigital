@@ -6,7 +6,7 @@ import { Stepper } from "./MenuGrid";
 
 const TILES = ["water", "napkins", "cutlery", "condiments", "waiter", "custom"];
 
-const Cart = ({ menu, currency, cart, setCart, onSendOrder, busy, brand }) => {
+export const Cart = ({ menu, currency, cart, setCart, onSendOrder, busy, brand }) => {
   const [note, setNote] = useState("");
   const lines = Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => ({ item: menu.items.find((i) => i.id === id), q })).filter((l) => l.item);
   const total = lines.reduce((s, l) => s + l.item.price * l.q, 0);

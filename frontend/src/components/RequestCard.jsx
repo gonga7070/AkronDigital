@@ -26,7 +26,7 @@ export const RequestCard = ({ req, onStatus, dark, currency }) => {
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 text-xs uppercase tracking-[0.12em] opacity-75">
-            {bill ? <Receipt className="h-3.5 w-3.5" /> : <meta.icon className="h-3.5 w-3.5" />}{bill ? "Bill request" : meta.label}
+            {bill ? <Receipt className="h-3.5 w-3.5" /> : <meta.icon className="h-3.5 w-3.5" />}{bill ? "Bill request" : meta.label}{req.source === "staff" && " · placed by staff"}
           </div>
           <div className="font-semibold leading-snug mt-1" data-testid={`request-title-${req.id}`}>{req.title}</div>
           {req.note && <div className="text-sm italic opacity-80 mt-1">“{req.note}”</div>}
