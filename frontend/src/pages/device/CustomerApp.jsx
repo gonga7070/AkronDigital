@@ -80,7 +80,7 @@ export const CustomerApp = ({ info, onLost }) => {
         </div>
       </header>
       <div className="grid md:grid-cols-[1fr_300px] lg:grid-cols-[1fr_370px]">
-        <MenuGrid menu={info.menu} currency={r.currency} cart={cart} setCart={setCart} brand={brand} />
+        <MenuGrid menu={info.menu} currency={r.currency} cart={cart} setCart={setCart} brand={brand} onService={setService} />
         <ServicePanel menu={info.menu} currency={r.currency} cart={cart} setCart={setCart} onSendOrder={sendOrder} onService={setService} busy={busy} brand={brand} />
       </div>
       <ServiceDialog type={service} onClose={() => setService(null)} onSend={send} busy={busy} brand={brand} />

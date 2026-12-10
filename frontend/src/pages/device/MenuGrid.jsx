@@ -1,6 +1,27 @@
 import { useState } from "react";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Receipt } from "lucide-react";
 import { imgSrc, money } from "@/lib/api";
+import { CATEGORIES } from "@/lib/requestMeta";
+
+const OTHER = ["water", "napkins", "cutlery", "condiments", "waiter", "custom", "bill"];
+
+const OtherSection = ({ onService }) => (
+  <section className="mt-8">
+    <h2 className="font-serif-d text-3xl mb-4">Other requests</h2>
+    <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
+      {OTHER.map((t) => {
+        const Icon = t === "bill" ? Receipt : CATEGORIES[t].icon;
+        const label = t === "waiter" ? "Call waiter" : t === "bill" ? "Request the bill" : CATEGORIES[t].label;
+        return (
+          <button key={t} onClick={() => onService(t)} data-testid={`other-${t}-button`}
+            className={`h-32 rounded-2xl border flex flex-col items-center justify-center gap-2 text-lg font-semibold active:scale-95 transition-transform ${t === "bill" ? "bg-[var(--ink)] text-white border-transparent" : "bg-white border-[var(--line)]"}`}>
+            <Icon className="h-7 w-7" strokeWidth={1.7} />{label}
+          </button>
+        );
+      })}
+    </div>
+  </section>
+);
 
 export const Stepper = ({ qty, onChange, id }) => (
   <div className="flex items-center gap-1 rounded-full bg-[var(--ink)] text-white p-1">
@@ -21,9 +42,9 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
       <div className="flex items-center justify-between mt-4">
         <span className="font-semibold text-lg">{money(item.price, currency)}</span>
         {qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (
-          <button onClick={() => setQty(1)} data-testid={`add-item-${item.id}`} style={{ background: brand }}
-            className="h-12 px-5 rounded-full text-white font-semibold flex items-center gap-1.5 active:scale-95 transition-transform">
-            <Plus className="h-4 w-4" /> Add
+          <button onClick={() => setQty(1)} data-testid={`add-item-${item.id}`} style={{ background: brand }} aria-label={`Add ${item.name}`}
+            className="h-12 w-12 rounded-full text-white grid place-items-center active:scale-95 transition-transform">
+            <Plus className="h-6 w-6" />
           </button>
         )}
       </div>
@@ -31,7 +52,7 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
   </div>
 );
 
-export const MenuGrid = ({ menu, currency, cart, setCart, brand }) => {
+export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) => {
   const [section, setSection] = useState(menu.categories.some((c) => c.kind === "food") ? "food" : "drink");
   const cats = menu.categories.filter((c) => c.kind === section);
   const [catId, setCatId] = useState("all");
@@ -41,20 +62,21 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand }) => {
   return (
     <main className="p-6 min-w-0">
       <div className="flex gap-2 p-1.5 rounded-full bg-white border border-[var(--line)] w-fit">
-        {[["food", "Food"], ["drink", "Drinks"]].filter(([k]) => menu.categories.some((c) => c.kind === k && menu.items.some((i) => i.category_id === c.id))).map(([k, l]) => (
+        {[["food", "Food"], ["drink", "Drinks"]].filter(([k]) => menu.categories.some((c) => c.kind === k && menu.items.some((i) => i.category_id === c.id))).concat([["other", "Other"]]).map(([k, l]) => (
           <button key={k} onClick={() => { setSection(k); setCatId("all"); }} data-testid={`section-${k}`}
             className={`h-12 px-8 rounded-full text-base font-semibold transition-colors ${section === k ? "text-white" : "text-[var(--muted)]"}`}
             style={section === k ? { background: "var(--ink)" } : undefined}>{l}</button>
         ))}
       </div>
-      <div className="flex gap-2 mt-5 overflow-x-auto no-scrollbar">
+      {section !== "other" && <div className="flex gap-2 mt-5 overflow-x-auto no-scrollbar">
         {[{ id: "all", name: "All" }, ...cats].map((c) => (
           <button key={c.id} onClick={() => setCatId(c.id)} data-testid={`customer-category-${c.id}`}
             className={`shrink-0 h-11 px-5 rounded-full border text-sm font-semibold transition-colors ${catId === c.id ? "border-transparent text-white" : "border-[var(--line)] bg-white"}`}
             style={catId === c.id ? { background: brand } : undefined}>{c.name}</button>
         ))}
-      </div>
-      {shown.map((c) => {
+      </div>}
+      {section === "other" && <OtherSection onService={onService} />}
+      {section !== "other" && shown.map((c) => {
         const items = menu.items.filter((i) => i.category_id === c.id);
         if (!items.length) return null;
         return (
@@ -66,7 +88,7 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand }) => {
           </section>
         );
       })}
-      {!cats.length && <p className="mt-10 text-[var(--muted)]">Nothing here yet.</p>}
+      {section !== "other" && !cats.length && <p className="mt-10 text-[var(--muted)]">Nothing here yet.</p>}
     </main>
   );
 };
