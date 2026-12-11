@@ -3,7 +3,7 @@ import { Minus, Plus, Receipt } from "lucide-react";
 import { imgSrc, money } from "@/lib/api";
 import { CATEGORIES } from "@/lib/requestMeta";
 
-const OTHER = ["water", "napkins", "cutlery", "condiments", "waiter", "custom", "bill"];
+const OTHER = ["bill", "napkins", "cutlery", "condiments", "custom"];
 
 const OtherSection = ({ onService }) => (
   <section className="mt-8">

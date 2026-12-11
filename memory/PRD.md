@@ -28,6 +28,8 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: New-restaurant dialog: preset + custom menu categories, Number of tables (creates 1..N). Menu page table chosen from a grid of the restaurant's tables after Restaurant ID. Order Desk Menu tab with per-item "Sold out" switch (PATCH /api/staff/items/{id}); sold-out items show greyed with SOLD OUT badge on customer menus and can't be ordered; live via WS "menu.updated". Tested (iteration_6).
 - 2026-12-11: Owner restaurants list: removed stat boxes and iPads column; shows ID number and the restaurant password (stored encrypted with PASSWORD_ENC_KEY, shown to owner only, eye toggle + copy). Restaurants created before this show "Reset password to see it".
 - 2026-12-11: Order Desk shows the Restaurant ID as plain text ("ID: 100001") beside the Orders | Menu tabs.
+- 2026-12-11: Menu "Other" tab: removed Water and Call waiter (Request waiter button is above); Request the bill is now first.
+
 
 - 2026-12-10: Temporary password-free entry ("Enter without password" on /admin/login and /restaurant/login), controlled by QUICK_ACCESS="true" in backend/.env (endpoints /api/auth/quick-access, /api/auth/quick/admin, /api/auth/quick/restaurant). Turn off before going live.
 
