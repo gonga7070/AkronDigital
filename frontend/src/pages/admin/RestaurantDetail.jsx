@@ -45,7 +45,10 @@ export default function RestaurantDetail() {
         </div>
         <StatusToggle r={r} onSaved={setR} />
         <a href="/restaurant/login" target="_blank" rel="noreferrer" className="text-sm inline-flex items-center gap-1 hover:text-[var(--accent)]" data-testid="open-restaurant-login-link">
-          Restaurant login <ExternalLink className="h-3.5 w-3.5" />
+          Restaurant Menu Login <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+        <a href="/restaurant/login?next=/desk" target="_blank" rel="noreferrer" className="text-sm inline-flex items-center gap-1 hover:text-[var(--accent)]" data-testid="open-dashboard-login-link">
+          Dashboard Login <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
       {r.status !== "active" && (
