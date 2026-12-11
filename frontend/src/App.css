@@ -57,14 +57,14 @@ body {
 }
 .glass {
   background-color: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 2px rgba(24, 24, 27, 0.05), 0 4px 16px -6px rgba(24, 24, 27, 0.14);
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95);
 }
 .glass-tint, .glass-ink {
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.28);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0) 100%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 8px 22px -8px color-mix(in srgb, var(--tint, #18181b) 70%, transparent);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
 }
 .glass-tint { color: var(--btn-fg); background-color: color-mix(in srgb, var(--tint, #18181b) 92%, transparent); }
 .glass-ink { --tint: #18181b; background-color: rgba(24, 24, 27, 0.92); }
@@ -86,7 +86,7 @@ body {
 @media (prefers-reduced-motion: reduce) { .glass, .glass-tint, .glass-ink, .lift, .pop, .rise-in { animation: none; transition: none; } }
 
 body.menu-dark .glass-panel { background: rgba(30, 30, 34, 0.7); border-color: rgba(255, 255, 255, 0.08); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 10px 40px -12px rgba(0, 0, 0, 0.5); }
-body.menu-dark .glass { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), 0 4px 16px -6px rgba(0, 0, 0, 0.5); }
+body.menu-dark .glass { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14); }
 body.menu-dark .glass:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.14); }
 body.menu-dark .glass-ink { background-color: rgba(244, 244, 245, 0.16); }
 body.menu-dark .glass-scene { background: radial-gradient(900px 500px at 8% -10%, color-mix(in srgb, var(--tint, #b4532a) 14%, transparent), transparent 70%), #111113; background-attachment: fixed; }
@@ -94,15 +94,15 @@ body.menu-dark .glass-scene { background: radial-gradient(900px 500px at 8% -10%
 body:not(.menu-dark) .add-btn {
   background-color: rgba(255, 255, 255, 0.92);
   color: #18181b;
-  border-color: rgba(24, 24, 27, 0.1);
-  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 2px rgba(24, 24, 27, 0.06), 0 6px 16px -6px rgba(24, 24, 27, 0.25);
+  border-color: rgba(24, 24, 27, 0.14);
+  box-shadow: inset 0 1px 1px #fff;
 }
 
 body.menu-dark .add-btn {
   background-color: rgba(9, 9, 11, 0.92);
   color: #f4f4f5;
   border-color: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
 }
 
 body.menu-dark {
