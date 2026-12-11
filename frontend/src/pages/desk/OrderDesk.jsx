@@ -70,11 +70,14 @@ export default function OrderDesk() {
         </button>
       </header>
       <main className="p-5">
-        <div className="flex gap-1 mb-5 p-1 rounded-full border border-[var(--line)] w-fit">
-          {[["orders", "Orders"], ["menu", "Menu"]].map(([k, l]) => (
-            <button key={k} onClick={() => setView(k)} data-testid={`desk-view-${k}`}
-              className={`h-10 px-6 rounded-full text-sm font-semibold transition-colors ${view === k ? (theme === "dark" ? "bg-[#f4f4f5] text-[#18181b]" : "bg-[#18181b] text-white") : "opacity-60"}`}>{l}</button>
-          ))}
+        <div className="flex items-center gap-5 mb-5">
+          <div className="flex gap-1 p-1 rounded-full border border-[var(--line)] w-fit">
+            {[["orders", "Orders"], ["menu", "Menu"]].map(([k, l]) => (
+              <button key={k} onClick={() => setView(k)} data-testid={`desk-view-${k}`}
+                className={`h-10 px-6 rounded-full text-sm font-semibold transition-colors ${view === k ? (theme === "dark" ? "bg-[#f4f4f5] text-[#18181b]" : "bg-[#18181b] text-white") : "opacity-60"}`}>{l}</button>
+            ))}
+          </div>
+          <span className="text-sm text-[var(--muted)]" data-testid="desk-restaurant-id">ID: <span className="font-semibold tabular-nums">{r.code}</span></span>
         </div>
         <div className={view === "orders" ? "" : "hidden"}>
           <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
