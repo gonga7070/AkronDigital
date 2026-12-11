@@ -5,12 +5,14 @@ import { useMenuTheme } from "@/lib/theme";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
+import { StaffMenu } from "@/components/StaffMenu";
 import { Logo } from "@/pages/admin/AdminHome";
 
 export default function OrderDesk() {
   const nav = useNavigate();
   const [data, setData] = useState(null);
   const [now, setNow] = useState(new Date());
+  const [view, setView] = useState("orders");
   const [theme, setTheme] = useState(() => localStorage.getItem("ts_desk_theme") || "light");
   useMenuTheme(theme);
   const toggleTheme = () => {
@@ -67,7 +69,18 @@ export default function OrderDesk() {
           <LogOut className="h-4 w-4" /> Sign out
         </button>
       </header>
-      <main className="p-5"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} dark={theme === "dark"} onAuthLost={authLost} /></main>
+      <main className="p-5">
+        <div className="flex gap-1 mb-5 p-1 rounded-full border border-[var(--line)] w-fit">
+          {[["orders", "Orders"], ["menu", "Menu"]].map(([k, l]) => (
+            <button key={k} onClick={() => setView(k)} data-testid={`desk-view-${k}`}
+              className={`h-10 px-6 rounded-full text-sm font-semibold transition-colors ${view === k ? (theme === "dark" ? "bg-[#f4f4f5] text-[#18181b]" : "bg-[#18181b] text-white") : "opacity-60"}`}>{l}</button>
+          ))}
+        </div>
+        <div className={view === "orders" ? "" : "hidden"}>
+          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} dark={theme === "dark"} onAuthLost={authLost} />
+        </div>
+        {view === "menu" && <StaffMenu api={restApi} menu={data.menu} currency={r.currency} onChanged={load} dark={theme === "dark"} />}
+      </main>
     </div>
   );
 }

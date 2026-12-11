@@ -10,7 +10,7 @@ import { MyRequests } from "./MyRequests";
 import { SentOverlay } from "./SentOverlay";
 import { useMenuTheme } from "@/lib/theme";
 
-export const CustomerApp = ({ info, onLost }) => {
+export const CustomerApp = ({ info, onLost, onRefresh }) => {
   const r = info.restaurant;
   const brand = r.brand_color || "#B4532A";
   useMenuTheme(r.menu_theme);
@@ -34,7 +34,7 @@ export const CustomerApp = ({ info, onLost }) => {
     loadReqs();
   }, [loadReqs]);
   useInterval(loadReqs, 15000);
-  useRealtime("device", loadReqs);
+  useRealtime("device", useCallback((m) => (m.type === "menu.updated" ? onRefresh() : loadReqs()), [onRefresh, loadReqs]));
 
   const send = async (body) => {
     setBusy(true);
@@ -55,7 +55,7 @@ export const CustomerApp = ({ info, onLost }) => {
   };
 
   const sendOrder = async (note) => {
-    const items = Object.entries(cart).filter(([, q]) => q > 0).map(([item_id, quantity]) => ({ item_id, quantity }));
+    const items = Object.entries(cart).filter(([id, q]) => q > 0 && info.menu.items.some((i) => i.id === id && !i.sold_out)).map(([item_id, quantity]) => ({ item_id, quantity }));
     if (await send({ type: "order", items, note })) {
       setCart({});
       return true;

@@ -32,7 +32,7 @@ export const Stepper = ({ qty, onChange, id }) => (
 );
 
 const ItemCard = ({ item, currency, qty, setQty, brand }) => (
-  <div className="rise rounded-3xl bg-white border border-[var(--line)] overflow-hidden flex flex-col" data-testid={`customer-item-${item.id}`}>
+  <div className={`rounded-3xl bg-white border border-[var(--line)] overflow-hidden flex flex-col ${item.sold_out ? "opacity-60" : ""}`} data-testid={`customer-item-${item.id}`}>
     {item.image_url && (
       <div className="aspect-[4/3] bg-[var(--paper)] overflow-hidden">
         <img src={imgSrc(item.image_url)} alt={item.name} className="h-full w-full object-cover" />
@@ -43,7 +43,9 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
       <p className="text-sm text-[var(--muted)] mt-1.5 flex-1">{item.description}</p>
       <div className="flex items-center justify-between mt-4">
         <span className="font-semibold text-lg">{money(item.price, currency)}</span>
-        {qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (
+        {item.sold_out ? (
+          <span className="h-10 px-4 rounded-full bg-red-600 text-white text-sm font-bold uppercase grid place-items-center" data-testid={`sold-out-${item.id}`}>Sold out</span>
+        ) : qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (
           <button onClick={() => setQty(1)} data-testid={`add-item-${item.id}`} style={{ background: brand }} aria-label={`Add ${item.name}`}
             className="h-12 w-12 rounded-full text-white grid place-items-center active:scale-95 transition-transform">
             <Plus className="h-6 w-6" />

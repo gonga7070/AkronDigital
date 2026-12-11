@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LockedSignOut } from "@/components/LockedSignOut";
 import { restApi, clearToken, getToken } from "@/lib/api";
-import { useInterval } from "@/lib/realtime";
+import { useInterval, useRealtime } from "@/lib/realtime";
 import { StaffOrder } from "@/components/StaffOrder";
 import { Logo } from "@/pages/admin/AdminHome";
 import { useMenuTheme } from "@/lib/theme";
@@ -32,6 +32,9 @@ export default function RestaurantDashboard() {
     load();
   }, [load, nav]);
   useInterval(load, 30000);
+  useRealtime("restaurant", useCallback((m) => {
+    if (m.type === "menu.updated") load();
+  }, [load]), !!data);
 
   if (!data) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
   const r = data.restaurant;

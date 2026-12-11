@@ -52,5 +52,5 @@ export default function DevicePage() {
   );
   if (state !== "ready") return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
   if (info.kind === "staff") return <StaffApp info={info} onLost={() => setState("loading")} />;
-  return <CustomerApp info={info} onLost={() => setState("loading")} />;
+  return <CustomerApp info={info} onLost={() => setState("loading")} onRefresh={load} />;
 }

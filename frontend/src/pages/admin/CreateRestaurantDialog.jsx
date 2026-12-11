@@ -7,11 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 import { CredentialsDialog } from "@/components/CredentialsDialog";
+import { CategoryPicker, PRESET_CATEGORIES } from "./CategoryPicker";
 
 const empty = { name: "", tagline: "", currency: "CAD", brand_color: "#B4532A" };
 
 export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
   const [form, setForm] = useState(empty);
+  const [cats, setCats] = useState(PRESET_CATEGORIES);
   const [busy, setBusy] = useState(false);
   const [creds, setCreds] = useState(null);
   const [created, setCreated] = useState(null);
@@ -21,10 +23,12 @@ export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
     e.preventDefault();
     setBusy(true);
     try {
-      const { data } = await adminApi.post("/admin/restaurants", form);
+      const categories = cats.filter((c) => c.on).map(({ name, kind }) => ({ name, kind }));
+      const { data } = await adminApi.post("/admin/restaurants", { ...form, categories });
       setCreated(data.restaurant);
       setCreds(data.credentials);
       setForm(empty);
+      setCats(PRESET_CATEGORIES);
       onOpenChange(false);
     } catch (err) {
       toast.error(errMsg(err));
@@ -36,7 +40,7 @@ export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-display text-2xl">New restaurant</DialogTitle>
             <DialogDescription>A unique Restaurant ID and password are generated for you.</DialogDescription>
@@ -53,6 +57,7 @@ export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
               </div>
               <div className="space-y-2"><Label>Brand colour</Label><Input type="color" value={form.brand_color} onChange={set("brand_color")} className="h-10 p-1" data-testid="create-restaurant-color-input" /></div>
             </div>
+            <CategoryPicker cats={cats} setCats={setCats} />
             <Button type="submit" disabled={busy} className="w-full rounded-full h-11 bg-[var(--ink)] hover:bg-black" data-testid="create-restaurant-submit-button">
               {busy ? "Creating…" : "Create restaurant"}
             </Button>

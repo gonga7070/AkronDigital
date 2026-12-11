@@ -8,7 +8,7 @@ const TILES = ["water", "napkins", "cutlery", "condiments", "waiter", "custom"];
 
 export const Cart = ({ menu, currency, cart, setCart, onSendOrder, busy, brand }) => {
   const [note, setNote] = useState("");
-  const lines = Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => ({ item: menu.items.find((i) => i.id === id), q })).filter((l) => l.item);
+  const lines = Object.entries(cart).filter(([, q]) => q > 0).map(([id, q]) => ({ item: menu.items.find((i) => i.id === id), q })).filter((l) => l.item && !l.item.sold_out);
   const total = lines.reduce((s, l) => s + l.item.price * l.q, 0);
   if (!lines.length) return (
     <div className="rounded-3xl bg-white border border-[var(--line)] p-5" data-testid="customer-cart">

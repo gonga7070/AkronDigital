@@ -157,7 +157,7 @@ class Hub:
 
     async def broadcast(self, rid, message, table_id=None):
         for ws, (scope, _, _) in list(self.conns.get(rid, {}).items()):
-            if scope != "staff" and scope != table_id:
+            if scope != "staff" and table_id != "*" and scope != table_id:
                 continue
             try:
                 await ws.send_json(message)
@@ -531,13 +531,25 @@ async def list_restaurants(p=Depends(require_admin)):
     return items
 
 
+class NewRestaurantIn(RestaurantIn):
+    categories: List[CategoryIn] = Field(default=[], max_length=50)
+
+
 @api.post("/admin/restaurants")
-async def create_restaurant(body: RestaurantIn, p=Depends(require_admin)):
+async def create_restaurant(body: NewRestaurantIn, p=Depends(require_admin)):
     password = gen_password()
-    doc = {**body.model_dump(), "id": new_id(), "code": await unique_code(), "status": "active",
+    doc = {**body.model_dump(exclude={"categories"}), "id": new_id(), "code": await unique_code(), "status": "active",
            "password_hash": hash_pw(password), "password_enc": enc_pw(password), "password_version": 1, "created_at": iso(), "updated_at": iso()}
     doc["currency"] = doc["currency"].upper()
     await db.restaurants.insert_one(doc)
+    seen = set()
+    for i, c in enumerate(body.categories):
+        name = c.name.strip()
+        if not name or name.lower() in seen:
+            continue
+        seen.add(name.lower())
+        await db.categories.insert_one({"id": new_id(), "restaurant_id": doc["id"], "name": name, "kind": c.kind,
+                                        "sort_order": i, "created_at": iso()})
     r = await get_restaurant_or_404(doc["id"])
     return {"restaurant": r, "credentials": {"restaurant_code": doc["code"], "password": password}}
 
@@ -818,6 +830,20 @@ async def verify_code(body: VerifyCodeIn, request: Request, p=Depends(require_st
     return {"ok": True}
 
 
+class SoldOutIn(BaseModel):
+    sold_out: bool
+
+
+@api.patch("/staff/items/{iid}")
+async def set_sold_out(iid: str, body: SoldOutIn, p=Depends(require_staff)):
+    res = await db.menu_items.update_one({"id": iid, "restaurant_id": p["restaurant_id"]}, {"$set": {"sold_out": body.sold_out}})
+    if not res.matched_count:
+        raise HTTPException(404, "Item not found")
+    item = await db.menu_items.find_one({"id": iid}, NO_ID)
+    await hub.broadcast(p["restaurant_id"], {"type": "menu.updated", "item": item}, "*")
+    return item
+
+
 @api.patch("/staff/requests/{req_id}")
 async def update_request_status(req_id: str, body: StatusIn, p=Depends(require_staff)):
     req = await db.requests.find_one({"id": req_id, "restaurant_id": p["restaurant_id"]}, NO_ID)
@@ -890,6 +916,8 @@ async def insert_request(rid: str, table: dict, device_id, body: ServiceRequestI
             m = menu.get(line.item_id)
             if not m:
                 raise HTTPException(400, "One of the items is no longer available.")
+            if m.get("sold_out"):
+                raise HTTPException(400, f"Sorry, {m['name']} is sold out.")
             lines.append({"item_id": m["id"], "name": m["name"], "price": m["price"], "quantity": line.quantity,
                           "kind": cats.get(m["category_id"], "food")})
         category = "food" if any(li["kind"] == "food" for li in lines) else "drinks"
