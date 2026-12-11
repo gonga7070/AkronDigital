@@ -49,11 +49,10 @@ export default function AdminHome() {
           <Plus className="h-4 w-4 mr-1" /> New restaurant
         </Button>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-3 gap-4">
         <Stat label="Restaurants" value={stats?.restaurants} id="stat-restaurants" />
         <Stat label="Active" value={stats?.active_restaurants} id="stat-active" />
         <Stat label="iPads online" value={stats && `${stats.online_devices}/${stats.devices}`} id="stat-devices" />
-        <Stat label="Open requests" value={stats?.open_requests} id="stat-open-requests" />
       </div>
       <div className="rounded-2xl border border-[var(--line)] bg-white overflow-hidden">
         <div className="p-4 border-b border-[var(--line)] flex items-center gap-2">
@@ -63,7 +62,7 @@ export default function AdminHome() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase tracking-wider text-[var(--muted)]">
-              <tr>{["Restaurant", "ID", "Status", "Tables", "iPads", "Menu items", "Open requests"].map((h) => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr>
+              <tr>{["Restaurant", "ID", "Status", "Tables", "iPads", "Menu items"].map((h) => <th key={h} className="px-5 py-3 font-medium">{h}</th>)}</tr>
             </thead>
             <tbody>
               {filtered.map((r) => (
@@ -75,10 +74,9 @@ export default function AdminHome() {
                   <td className="px-5 py-4">{r.tables}</td>
                   <td className="px-5 py-4">{r.devices}</td>
                   <td className="px-5 py-4">{r.menu_items}</td>
-                  <td className="px-5 py-4">{r.open_requests}</td>
                 </tr>
               ))}
-              {!filtered.length && <tr><td colSpan={7} className="px-5 py-14 text-center text-[var(--muted)]">No restaurants yet.</td></tr>}
+              {!filtered.length && <tr><td colSpan={6} className="px-5 py-14 text-center text-[var(--muted)]">No restaurants yet.</td></tr>}
             </tbody>
           </table>
         </div>
