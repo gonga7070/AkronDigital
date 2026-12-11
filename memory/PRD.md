@@ -33,6 +33,9 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Menu dish cards are now compact rows: photo on the left, name/description/price on the right; dishes without a photo show a soft plate/glass placeholder so rows line up.
 - 2026-12-11: Menu restyled with glass buttons (glass / glass-tint / glass-ink in App.css), soft tinted background, press/hover spring feedback, entrance animations; light + dark. Tested (iteration_7).
 - 2026-12-11: Tapping Order opens a receipt titled "Request" (items, qty, prices, note, total) with Back / Request; Request sends it to the desk.
+- 2026-12-11: Kids section on menu (category kind `kids`; tabs Food, Kids, Drinks, Other); kids items count as Food on the desk. Dishes without a photo show no image box. Tested (iteration_8).
+- 2026-12-11: Cart button renamed Order -> Request; menu opens on first tab with items; new categories go to the end of the list.
+
 
 
 

@@ -58,8 +58,11 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
   </div>
 );
 
+const SECTIONS = [["food", "Food"], ["kids", "Kids"], ["drink", "Drinks"]];
+
 export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) => {
-  const [section, setSection] = useState(menu.categories.some((c) => c.kind === "food") ? "food" : "drink");
+  const tabs = SECTIONS.filter(([k]) => menu.categories.some((c) => c.kind === k && menu.items.some((i) => i.category_id === c.id))).concat([["other", "Other"]]);
+  const [section, setSection] = useState(tabs[0][0]);
   const cats = menu.categories.filter((c) => c.kind === section && menu.items.some((i) => i.category_id === c.id));
   const [catId, setCatId] = useState("all");
   const shown = cats.filter((c) => catId === "all" || c.id === catId);
@@ -68,7 +71,7 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) =>
   return (
     <main className="p-6 min-w-0">
       <div className="flex gap-1 p-1.5 rounded-full glass w-fit max-w-full overflow-x-auto no-scrollbar">
-        {[["food", "Food"], ["kids", "Kids"], ["drink", "Drinks"]].filter(([k]) => menu.categories.some((c) => c.kind === k && menu.items.some((i) => i.category_id === c.id))).concat([["other", "Other"]]).map(([k, l]) => (
+        {tabs.map(([k, l]) => (
           <button key={k} onClick={() => { setSection(k); setCatId("all"); }} data-testid={`section-${k}`}
             className={`h-12 px-4 sm:px-8 shrink-0 rounded-full text-base font-semibold transition-[background-color,color,transform] duration-300 active:scale-95 ${section === k ? "glass-ink" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>{l}</button>
         ))}

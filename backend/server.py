@@ -622,6 +622,9 @@ async def load_menu(rid: str, only_available: bool):
 async def create_category(rid: str, body: CategoryIn, p=Depends(require_admin)):
     await get_restaurant_or_404(rid)
     doc = {**body.model_dump(), "id": new_id(), "restaurant_id": rid, "created_at": iso()}
+    if "sort_order" not in body.model_fields_set:
+        last = await db.categories.find_one({"restaurant_id": rid}, sort=[("sort_order", -1)])
+        doc["sort_order"] = (last.get("sort_order", 0) + 1) if last else 0
     await db.categories.insert_one(doc)
     doc.pop("_id", None)
     return doc
@@ -1050,7 +1053,7 @@ async def startup():
     await db.devices.create_index("pair_code")
     await db.requests.create_index([("restaurant_id", 1), ("status", 1), ("created_at", 1)])
     await db.requests.create_index([("restaurant_id", 1), ("table_id", 1), ("created_at", -1)])
-    await db.categories.update_many({"kind": "food", "name": {"$regex": "^kids", "$options": "i"}}, {"$set": {"kind": "kids"}})
+    await db.categories.update_many({"kind": "food", "name": {"$regex": "^kids( menu)?$", "$options": "i"}}, {"$set": {"kind": "kids"}})
     await db.login_attempts.create_index([("identifier", 1), ("at", 1)])
     await db.files.create_index("storage_path")
     await seed_admin()

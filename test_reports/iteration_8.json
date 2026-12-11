@@ -1,0 +1,33 @@
+{
+  "summary": "Tested Kids section, Request receipt dialog, no-image cards, Order Desk, owner CategoryPicker/MenuTab kids kind, and mobile at 390px. Backend: 5/5 new pytest pass. Frontend: every requested flow passes. Tab order is Food, Kids, Drinks, Other. The Kids tab shows 'Mini cheeseburger' and 'Buttered pasta' with no item-thumb element and text at the card's left edge (pl-5). The Food tab shows 6 thumbs for items that have images. Receipt dialog: title 'Request', receipt-line-* shows quantity x name and price, total CA$22.00, note shown. With no table set, Request shows the 'No table set. Please ask a member of staff.' toast and the dialog stays open. Back closes the dialog without sending and keeps the cart. After setting Table 3 with code 100001, Request shows the toast 'Sent to the desk for Table 3', closes the dialog and empties the cart. The Desk shows the order (Mini cheeseburger + Garden plate) labelled 'Food · staff' and it stays under the Food filter. Owner console: picker rows are Food / Kids (Kids preset) / Drinks; custom-category-kind offers Food/Kids/Drink, and a custom kids category landed in the Kids row. category-kind-select offers Food/Kids/Drink, and kids categories were created and shown with a 'kids' badge. Mobile 390px: no page overflow (scrollWidth 390), the tab bar scrolls inside itself, and the receipt dialog fits.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "startup migration (server.py:1053)", "issue": "db.categories.update_many({kind:'food', name:/^kids/i}) runs on every startup across ALL restaurants. It silently changes the kind of any user category whose name starts with 'kids' (e.g. 'Kidsize sides'), including other restaurants such as Horta Billiard. Scope it to the demo restaurant or run it once behind a meta flag."},
+      {"endpoint": "POST /api/admin/restaurants/{rid}/categories", "issue": "New categories default to sort_order 0, so a category added from the Menu tab appears near the top (after Starters) instead of at the end. Seen with TEST_Junior. This bug existed before this change."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MenuGrid initial section", "issue": "The default section is 'food' if a food category exists, otherwise 'drink'. A menu with only Kids + Drinks categories therefore opens on Drinks rather than Kids. Also, the default checks only for categories, not for categories with items, so a restaurant with an empty food category opens on 'Nothing here yet.' with the Food tab hidden.", "selector": "[data-testid=section-kids]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_kids_category_order.py", "/app/test_reports/pytest/pytest_kids.xml"],
+  "action_items": [
+    "Optional: scope or one-shot the startup kids-kind migration so it cannot change other restaurants' data",
+    "Optional: when no category with items exists for the default section, fall back in MenuGrid to the first available section (food -> kids -> drink)",
+    "Optional: new categories should get sort_order = max+1"
+  ],
+  "critical_code_review_comments": [
+    "server.py is 1075 lines; consider splitting it into routers",
+    "OrderReceipt renders inside Cart, so a sold-out push while the dialog is open drops the line from it. That is fine, but the dialog has no 'empty' guard if all its lines disappear"
+  ],
+  "updated_files": ["/app/backend/tests/test_kids_category_order.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "None kept. Created TEST_KidsResto (API) and TEST_KidsUI (UI, code 693234) and deleted both; no TEST_ restaurants or categories remain. Created orders on demo tables 1 and 3, all cancelled afterwards. Two other open requests on demo Table 15 (created 12:34:35-40 by staff) were NOT created by this run and were left untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run tests/test_kids_category_order.py without -p no:xdist (pytest.ini adds -n). The customer iPad path (CustomerApp uses the same Cart/OrderReceipt) was not tested via device pairing, because pairing codes are single-use. The staff dashboard path (/restaurant) was fully tested."
+}
