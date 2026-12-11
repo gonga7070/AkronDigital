@@ -533,16 +533,20 @@ async def list_restaurants(p=Depends(require_admin)):
 
 class NewRestaurantIn(RestaurantIn):
     categories: List[CategoryIn] = Field(default=[], max_length=50)
+    table_count: int = Field(default=0, ge=0, le=300)
 
 
 @api.post("/admin/restaurants")
 async def create_restaurant(body: NewRestaurantIn, p=Depends(require_admin)):
     password = gen_password()
-    doc = {**body.model_dump(exclude={"categories"}), "id": new_id(), "code": await unique_code(), "status": "active",
+    doc = {**body.model_dump(exclude={"categories", "table_count"}), "id": new_id(), "code": await unique_code(), "status": "active",
            "password_hash": hash_pw(password), "password_enc": enc_pw(password), "password_version": 1, "created_at": iso(), "updated_at": iso()}
     doc["currency"] = doc["currency"].upper()
     await db.restaurants.insert_one(doc)
     seen = set()
+    if body.table_count:
+        await db.tables.insert_many([{"id": new_id(), "restaurant_id": doc["id"], "number": str(n), "created_at": iso()}
+                                     for n in range(1, body.table_count + 1)])
     for i, c in enumerate(body.categories):
         name = c.name.strip()
         if not name or name.lower() in seen:

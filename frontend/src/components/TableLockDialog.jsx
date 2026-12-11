@@ -9,24 +9,16 @@ export const TableLockDialog = ({ open, onOpenChange, api, tables, onPicked }) =
   const [code, setCode] = useState("");
   const [unlocked, setUnlocked] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [num, setNum] = useState("");
+  const sorted = [...tables].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0) || a.number.localeCompare(b.number));
 
   useEffect(() => {
     if (open) {
       setCode("");
-      setNum("");
       setUnlocked(false);
     }
   }, [open]);
 
-  const pick = (e) => {
-    e.preventDefault();
-    const t = tables.find((x) => x.number.toLowerCase() === num.trim().toLowerCase());
-    if (!t) {
-      toast.error(`There is no table ${num.trim()}`);
-      return;
-    }
-    toast.dismiss();
+  const pick = (t) => {
     onPicked(t.id);
     onOpenChange(false);
   };
@@ -49,8 +41,8 @@ export const TableLockDialog = ({ open, onOpenChange, api, tables, onPicked }) =
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="kiosk sm:max-w-md" data-testid="table-lock-dialog">
         <DialogHeader>
-          <DialogTitle className="text-2xl">{unlocked ? "Enter the table number" : "Staff only"}</DialogTitle>
-          <DialogDescription>{unlocked ? "Orders from this menu will go to the table you type." : "Enter the Restaurant ID to set or change the table."}</DialogDescription>
+          <DialogTitle className="text-2xl">{unlocked ? "Choose the table" : "Staff only"}</DialogTitle>
+          <DialogDescription>{unlocked ? "Orders from this menu will go to the table you choose." : "Enter the Restaurant ID to set or change the table."}</DialogDescription>
         </DialogHeader>
         {!unlocked ? (
           <form onSubmit={verify} className="space-y-4">
@@ -59,11 +51,15 @@ export const TableLockDialog = ({ open, onOpenChange, api, tables, onPicked }) =
             <Button type="submit" disabled={busy || !code} className="w-full h-12 rounded-full bg-[var(--accent)] hover:bg-[#9a4523] text-white" data-testid="table-lock-submit-button">Unlock</Button>
           </form>
         ) : (
-          <form onSubmit={pick} className="space-y-4">
-            <Input autoFocus inputMode="numeric" autoComplete="off" value={num} onChange={(e) => setNum(e.target.value)} placeholder="Table number"
-              className="h-14 text-center text-2xl font-semibold" data-testid="table-number-input" />
-            <Button type="submit" disabled={!num.trim()} className="w-full h-12 rounded-full bg-[var(--accent)] hover:bg-[#9a4523] text-white" data-testid="table-number-submit-button">Set table</Button>
-          </form>
+          <div className="grid grid-cols-4 gap-3 max-h-[55vh] overflow-y-auto">
+            {sorted.map((t) => (
+              <button key={t.id} onClick={() => pick(t)} data-testid={`pick-table-${t.number}`}
+                className="h-16 rounded-xl border border-[var(--line)] bg-white text-xl font-semibold active:scale-95 transition-transform hover:border-[var(--accent)]">
+                {t.number}
+              </button>
+            ))}
+            {!sorted.length && <p className="col-span-4 text-sm text-[var(--muted)]">No tables yet. Ask your platform provider to add them.</p>}
+          </div>
         )}
       </DialogContent>
     </Dialog>

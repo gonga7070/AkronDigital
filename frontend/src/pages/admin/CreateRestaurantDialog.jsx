@@ -9,7 +9,7 @@ import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 import { CredentialsDialog } from "@/components/CredentialsDialog";
 import { CategoryPicker, PRESET_CATEGORIES } from "./CategoryPicker";
 
-const empty = { name: "", tagline: "", currency: "CAD", brand_color: "#B4532A" };
+const empty = { name: "", tagline: "", currency: "CAD", brand_color: "#B4532A", table_count: "10" };
 
 export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
   const [form, setForm] = useState(empty);
@@ -24,7 +24,7 @@ export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
     setBusy(true);
     try {
       const categories = cats.filter((c) => c.on).map(({ name, kind }) => ({ name, kind }));
-      const { data } = await adminApi.post("/admin/restaurants", { ...form, categories });
+      const { data } = await adminApi.post("/admin/restaurants", { ...form, table_count: Number(form.table_count) || 0, categories });
       setCreated(data.restaurant);
       setCreds(data.credentials);
       setForm(empty);
@@ -56,6 +56,10 @@ export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
                 </Select>
               </div>
               <div className="space-y-2"><Label>Brand colour</Label><Input type="color" value={form.brand_color} onChange={set("brand_color")} className="h-10 p-1" data-testid="create-restaurant-color-input" /></div>
+            </div>
+            <div className="space-y-2"><Label>Number of tables</Label>
+              <Input type="number" min="0" max="300" required value={form.table_count} onChange={set("table_count")} data-testid="create-restaurant-tables-input" />
+              <p className="text-xs text-[var(--muted)]">Tables 1 to this number are created. Staff pick from them on the menu.</p>
             </div>
             <CategoryPicker cats={cats} setCats={setCats} />
             <Button type="submit" disabled={busy} className="w-full rounded-full h-11 bg-[var(--ink)] hover:bg-black" data-testid="create-restaurant-submit-button">
