@@ -1,0 +1,24 @@
+{
+  "summary": "Frontend-only test of add-dish (+) buttons on /restaurant menu. Login 100001 works. The restaurant's SAVED theme is already dark (body has class 'menu-dark' on load). Dark-mode requirement is NOT met: add-item buttons stay light/white (computed bg color(srgb 0.957 0.957 0.961 / 0.92) = #f4f4f5 @92%, icon rgb(24,24,27)). Cause: App.css has NO 'body.menu-dark .add-btn' rule; only 'body:not(.menu-dark) .add-btn' exists (confirmed in served stylesheet via document.styleSheets). Functionally, tapping + adds the item (qty=1) in both modes; stepper/Request look fine; mobile 390 dark renders OK (but + still white).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "MenuGrid ItemCard add button (App.css)", "issue": "In dark mode (body.menu-dark) add buttons are white/#f4f4f5 with dark icon instead of near-black rgba(9,9,11,0.92) with white icon. The 'body.menu-dark .add-btn' rule was never added to App.css (grep finds only 'body:not(.menu-dark) .add-btn' at line 94). In dark mode .glass-tint resolves --tint=brand=var(--btn)=#f4f4f5 and color=--btn-fg=#18181b.", "selector": "[data-testid^=add-item-]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Menu light mode", "issues": ["Computed add-btn bg in light mode reported as oklab(0.967 ... / 0.92) (~#f4f4f5) rather than rgba(255,255,255,0.92), though visually white on white cards with light border - acceptable, minor; verify the light rule actually wins over .glass-tint."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Add to App.css after the light rule: body.menu-dark .add-btn { background-color: rgba(9,9,11,0.92); color: #fafafa; border-color: rgba(255,255,255,0.18); background-image: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0) 60%); box-shadow: inset 0 1px 1px rgba(255,255,255,0.12), 0 6px 16px -6px rgba(0,0,0,0.6); } (and a matching :hover so it doesn't flip). Then retest with the saved dark theme."
+  ],
+  "critical_code_review_comments": ["Dark-mode .add-btn override missing entirely - the change described in the review request was not saved to App.css."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "60% (login, add-to-cart both modes, stepper, mobile layout pass; dark-mode black button fails)"},
+  "seed_data_creation": "None. No orders created, no settings changed (only client-side cart and body class toggled in browser).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Demo restaurant 100001 saved theme is dark so /restaurant loads with body.menu-dark already. To test light, remove the class via JS. Check computed style of [data-testid^=add-item-] and look up rules via document.styleSheets for 'add-btn'."
+}

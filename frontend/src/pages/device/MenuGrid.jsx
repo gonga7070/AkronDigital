@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Minus, Plus, Receipt } from "lucide-react";
+import { Leaf, Minus, Plus, Receipt } from "lucide-react";
 import { imgSrc, money } from "@/lib/api";
 import { CATEGORIES } from "@/lib/requestMeta";
 
@@ -41,7 +41,7 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
   <div className={`rounded-2xl glass-panel lift p-3 flex gap-4 ${item.image_url ? "" : "pl-5"}`} data-testid={`customer-item-${item.id}`}>
     {item.image_url && <Thumb item={item} />}
     <div className={`flex flex-col flex-1 min-w-0 py-1 ${item.sold_out ? "text-[var(--muted)]" : ""}`}>
-      <div className="font-serif-d text-lg leading-tight">{item.name}</div>
+      <div className="font-serif-d text-lg leading-tight">{item.name}{item.vegan && <Leaf className="inline-block h-4 w-4 ml-1.5 -mt-0.5 text-green-600" aria-label="Vegan" data-testid={`vegan-icon-${item.id}`} />}</div>
       <p className="text-sm text-[var(--muted)] mt-1 flex-1 line-clamp-2">{item.description}</p>
       <div className="flex items-center justify-between gap-2 mt-2">
         <span className="font-semibold text-lg">{money(item.price, currency)}</span>

@@ -295,6 +295,7 @@ class ItemIn(BaseModel):
     price: float = Field(ge=0)
     image_url: str = ""
     available: bool = True
+    vegan: bool = False
     sort_order: int = 0
 
 

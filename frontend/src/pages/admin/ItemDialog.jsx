@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Leaf } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ImageUpload } from "@/components/ImageUpload";
 import { adminApi, errMsg } from "@/lib/api";
 
-const blank = { name: "", description: "", price: "", image_url: "", available: true, sort_order: 0 };
+const blank = { name: "", description: "", price: "", image_url: "", available: true, vegan: false, sort_order: 0 };
 
 export const ItemDialog = ({ rid, item, categories, onClose, onSaved }) => {
   const [form, setForm] = useState(blank);
@@ -26,7 +27,7 @@ export const ItemDialog = ({ rid, item, categories, onClose, onSaved }) => {
     e.preventDefault();
     setBusy(true);
     const body = { category_id: form.category_id, name: form.name, description: form.description, price: Number(form.price),
-      image_url: form.image_url, available: form.available, sort_order: Number(form.sort_order) || 0 };
+      image_url: form.image_url, available: form.available, vegan: !!form.vegan, sort_order: Number(form.sort_order) || 0 };
     try {
       if (item.id) await adminApi.put(`/admin/items/${item.id}`, body);
       else await adminApi.post(`/admin/restaurants/${rid}/items`, body);
@@ -65,6 +66,7 @@ export const ItemDialog = ({ rid, item, categories, onClose, onSaved }) => {
             </div>
             <label className="flex items-center gap-3 h-10"><Switch checked={form.available} onCheckedChange={set("available")} data-testid="item-available-switch" /> Available</label>
           </div>
+          <label className="flex items-center gap-3"><Switch checked={!!form.vegan} onCheckedChange={set("vegan")} data-testid="item-vegan-switch" /> <Leaf className="h-4 w-4 text-green-600" /> Vegan</label>
           <Button type="submit" disabled={busy} className="w-full rounded-full h-11 bg-[var(--ink)] hover:bg-black" data-testid="item-save-button">{busy ? "Saving…" : "Save item"}</Button>
         </form>
       </DialogContent>

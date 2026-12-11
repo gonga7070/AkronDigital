@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Leaf } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -48,7 +48,7 @@ const ItemRow = ({ item, currency, onEdit, onChanged }) => {
     <div className="flex items-center gap-4 p-4 border-t border-[var(--line)] first:border-t-0" data-testid={`menu-item-row-${item.id}`}>
       {item.image_url ? <img src={imgSrc(item.image_url)} alt="" className="h-14 w-14 rounded-lg object-cover" /> : <div className="h-14 w-14 rounded-lg bg-[var(--paper)]" />}
       <div className="flex-1 min-w-0">
-        <div className="font-semibold truncate">{item.name}</div>
+        <div className="font-semibold truncate">{item.name}{item.vegan && <Leaf className="inline-block h-4 w-4 ml-1.5 -mt-0.5 text-green-600" aria-label="Vegan" />}</div>
         <div className="text-xs text-[var(--muted)] truncate">{item.description}</div>
       </div>
       <div className="font-mono-d text-sm w-24 text-right">{money(item.price, currency)}</div>
