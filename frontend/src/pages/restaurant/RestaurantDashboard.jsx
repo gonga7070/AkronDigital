@@ -78,9 +78,11 @@ export default function RestaurantDashboard() {
         </div>
       </header>
       <main className="max-w-[1500px] mx-auto px-5 sm:px-8 py-8">
-        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand="var(--btn)" reqVersion={reqVersion} onTable={setMenuTable} onTurnOff={() => setOff(true)} />
+        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand="var(--btn)" reqVersion={reqVersion} onTable={setMenuTable} />
       </main>
-      <footer className="max-w-[1500px] mx-auto px-5 sm:px-8 pb-8 flex justify-center">
+      <footer className="max-w-[1500px] mx-auto px-5 sm:px-8 pb-8 flex justify-center items-center gap-6">
+        <LockedSignOut api={restApi} onSignOut={() => setOff(true)} label="Turn off" Icon={Power} testid="menu-off-button"
+          description="Enter the Restaurant ID to turn this menu off." />
         <LockedSignOut api={restApi} onSignOut={signOut} />
       </footer>
     </div>
