@@ -50,8 +50,8 @@ export const ServiceDialog = ({ type, onClose, onSend, busy, brand }) => {
           <div className="flex flex-wrap gap-2">
             {cfg.options.map((o) => (
               <button key={o} onClick={() => toggle(o)} data-testid={`service-option-${o.replace(/\W+/g, "-").toLowerCase()}`}
-                className={`h-12 px-5 rounded-full border font-semibold transition-colors ${picked.includes(o) ? "text-white border-transparent" : "bg-white border-[var(--line)]"}`}
-                style={picked.includes(o) ? { background: brand } : undefined}>{o}</button>
+                className={`h-12 px-5 rounded-full font-semibold ${picked.includes(o) ? "glass-tint" : "glass"}`}
+                style={{ "--tint": brand }}>{o}</button>
             ))}
           </div>
         )}
@@ -61,8 +61,8 @@ export const ServiceDialog = ({ type, onClose, onSend, busy, brand }) => {
             placeholder={type === "custom" ? "e.g. Could we have a high chair?" : "Anything else? (optional)"}
             className="w-full rounded-2xl bg-[var(--paper)] p-4 outline-none text-base" data-testid="service-note-input" />
         )}
-        <button onClick={submit} disabled={disabled} data-testid="service-send-button" style={{ background: type === "bill" ? "var(--ink)" : brand }}
-          className="w-full h-16 rounded-2xl text-white text-lg font-semibold active:scale-[0.98] transition-transform disabled:opacity-40">
+        <button onClick={submit} disabled={disabled} data-testid="service-send-button" style={{ "--tint": type === "bill" ? "#18181b" : brand }}
+          className="w-full h-16 rounded-2xl glass-tint text-lg font-semibold disabled:opacity-40">
           {busy ? "Sending…" : type === "bill" ? "Yes, bring the bill" : "Send request"}
         </button>
       </DialogContent>

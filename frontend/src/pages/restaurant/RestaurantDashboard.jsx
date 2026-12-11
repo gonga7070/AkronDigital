@@ -40,8 +40,8 @@ export default function RestaurantDashboard() {
   const r = data.restaurant;
 
   return (
-    <div className="min-h-screen bg-[var(--paper)]">
-      <header className="bg-white border-b border-[var(--line)]">
+    <div className="min-h-screen glass-scene" style={{ "--tint": r.brand_color || "#B4532A" }}>
+      <header className="glass-panel !border-x-0 !border-t-0 sticky top-0 z-20">
         <div className="max-w-[1500px] mx-auto px-5 sm:px-8 py-4 flex items-center gap-4">
           <Logo r={r} size="h-11 w-11" />
           <div className="flex-1 min-w-0">

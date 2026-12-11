@@ -50,17 +50,17 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand })
   };
 
   return (
-    <div className="rounded-2xl bg-white border border-[var(--line)]" data-testid="staff-order">
+    <div className="rounded-3xl glass-panel rise-in" data-testid="staff-order">
       <div className="flex flex-wrap items-center gap-3 px-6 pt-5">
-        <span className="h-11 px-5 rounded-full bg-[var(--paper)] font-semibold text-lg grid place-items-center" data-testid="current-table">
+        <span className="h-11 px-5 rounded-full glass font-semibold text-lg grid place-items-center" data-testid="current-table">
           {table ? `Table ${table.number}` : "No table set"}
         </span>
         <button onClick={() => setLockOpen(true)} data-testid="change-table-button"
-          className="h-11 px-4 rounded-full border border-[var(--line)] text-sm flex items-center gap-2">
+          className="h-11 px-4 rounded-full glass text-sm font-medium flex items-center gap-2">
           <KeyRound className="h-4 w-4" /> {table ? "Change table" : "Set table"}
         </button>
         <button onClick={() => send({ type: "waiter" })} disabled={busy} data-testid="request-waiter-button"
-          className="h-11 px-5 rounded-full bg-[var(--ink)] text-white font-semibold flex items-center gap-2 active:scale-95 transition-transform disabled:opacity-50">
+          className="h-11 px-5 rounded-full glass-ink font-semibold flex items-center gap-2 disabled:opacity-50">
           <BellRing className="h-4 w-4" /> Request waiter
         </button>
         <span className="flex items-center gap-1.5 text-xs text-[var(--muted)] ml-auto"><Lock className="h-3.5 w-3.5" /> Menu and prices are managed by your platform provider</span>
