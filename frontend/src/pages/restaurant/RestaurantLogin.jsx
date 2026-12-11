@@ -31,7 +31,7 @@ export default function RestaurantLogin() {
   };
 
   return (
-    <LoginShell eyebrow={next === "/desk" ? "Order Desk" : "Restaurant dashboard"} title="Sign in" subtitle="Use the Restaurant ID and password from your platform provider.">
+    <LoginShell eyebrow={next === "/desk" ? "Order Desk" : "Restaurant Menu"} title="Sign in" subtitle="Use the Restaurant ID and password from your platform provider.">
       <form onSubmit={submit} className="space-y-5" data-testid="restaurant-login-form">
         <div className="space-y-2">
           <Label htmlFor="rid">Restaurant ID</Label>
