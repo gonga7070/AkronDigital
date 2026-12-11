@@ -75,7 +75,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuth
     chime();
   };
 
-  const tabCls = (on) => on ? (dark ? "bg-white text-[var(--ink)]" : "bg-[var(--ink)] text-white") : (dark ? "text-stone-400 hover:text-white" : "text-[var(--muted)] hover:text-[var(--ink)]");
+  const tabCls = (on) => on ? (dark ? "bg-[#f4f4f5] text-[#18181b]" : "bg-[var(--ink)] text-white") : (dark ? "text-stone-400 hover:text-white" : "text-[var(--muted)] hover:text-[var(--ink)]");
 
   return (
     <div className="space-y-5" data-testid="request-board">

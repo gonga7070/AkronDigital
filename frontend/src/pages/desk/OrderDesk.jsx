@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { LogOut, Home } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { LogOut, Sun, Moon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useMenuTheme } from "@/lib/theme";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
@@ -10,6 +11,13 @@ export default function OrderDesk() {
   const nav = useNavigate();
   const [data, setData] = useState(null);
   const [now, setNow] = useState(new Date());
+  const [theme, setTheme] = useState(() => localStorage.getItem("ts_desk_theme") || "light");
+  useMenuTheme(theme);
+  const toggleTheme = () => {
+    const t = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("ts_desk_theme", t);
+    setTheme(t);
+  };
 
   const authLost = useCallback(() => {
     clearToken("restaurant");
@@ -52,12 +60,14 @@ export default function OrderDesk() {
           <div className="text-xs text-[var(--muted)]">Order Desk · all tables</div>
         </div>
         <div className="text-3xl font-semibold tabular-nums">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
-        <Link to="/" className="ml-4 flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="home-button"><Home className="h-4 w-4" /> Home</Link>
+        <button onClick={toggleTheme} className="ml-4 h-10 w-10 rounded-full border border-[var(--line)] grid place-items-center hover:text-[var(--accent)]" data-testid="desk-theme-toggle" aria-label="Switch light or dark mode">
+          {theme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+        </button>
         <button onClick={authLost} className="ml-4 flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="order-desk-logout-button">
           <LogOut className="h-4 w-4" /> Sign out
         </button>
       </header>
-      <main className="p-5"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} onAuthLost={authLost} /></main>
+      <main className="p-5"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} dark={theme === "dark"} onAuthLost={authLost} /></main>
     </div>
   );
 }
