@@ -7,13 +7,13 @@ const TableChips = ({ tables, picked, owners, mine, onToggle, dark, wid }) => {
   const free = tables.filter((t) => !owners[t.id] || mine.includes(t.id));
   if (!free.length) return <p className="text-sm opacity-60" data-testid={`waiter-${wid}-no-tables`}>All tables already have a waiter.</p>;
   return (
-  <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain snap-x pb-1 -mx-1 px-1" style={{ WebkitOverflowScrolling: "touch" }} data-testid={`waiter-${wid}-table-strip`}>
+  <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain snap-x py-1" style={{ WebkitOverflowScrolling: "touch" }} data-testid={`waiter-${wid}-table-strip`}>
     {free.map((t) => {
       const on = picked.includes(t.id);
       return (
-        <button key={t.id} onClick={() => onToggle(t.id)} data-testid={`waiter-${wid}-table-${t.number}`}
-          className={`shrink-0 snap-start h-11 min-w-11 px-3 rounded-lg border text-sm font-semibold tabular-nums transition-[background-color,color,transform] active:scale-95 ${on
-            ? (dark ? "bg-[#3a3a40] text-white border-white/70 ring-1 ring-white/70" : "bg-[#ececee] text-[#18181b] border-[#18181b] ring-1 ring-[#18181b]")
+        <button key={t.id} onClick={() => onToggle(t.id)} aria-pressed={on} data-testid={`waiter-${wid}-table-${t.number}`}
+          className={`shrink-0 snap-start h-11 min-w-11 px-3 rounded-lg border text-sm font-semibold tabular-nums transition-[background-color,color,border-color,transform] active:scale-95 ${on
+            ? (dark ? "bg-white text-[#18181b] border-white" : "bg-[#18181b] text-white border-[#18181b]")
             : (dark ? "border-white/10 text-stone-400" : "border-[var(--line)] text-[var(--muted)]")}`}>
           {t.number}
         </button>
