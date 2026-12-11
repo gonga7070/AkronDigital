@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,17 @@ export const CredentialsEditor = ({ r, onSaved }) => {
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
-  const codeOk = /^\d{4,12}$/.test(code);
+  const [taken, setTaken] = useState(false);
+  const codeOk = /^\d{6,12}$/.test(code);
+  useEffect(() => {
+    setTaken(false);
+    if (!codeOk || code === r.code) return;
+    const t = setTimeout(() => {
+      adminApi.get(`/admin/restaurants/${r.id}/code-available`, { params: { code } })
+        .then(({ data }) => setTaken(!data.available)).catch(() => {});
+    }, 300);
+    return () => clearTimeout(t);
+  }, [code, codeOk, r.id, r.code]);
   const pwOk = pw === "" || pw.length >= 10;
   const changed = code !== r.code || pw !== "";
   const save = async () => {
@@ -34,7 +44,8 @@ export const CredentialsEditor = ({ r, onSaved }) => {
       <div className="space-y-2">
         <Label htmlFor="cred-code">ID number</Label>
         <Input id="cred-code" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} maxLength={12} className="font-mono-d" data-testid="cred-code-input" />
-        {!codeOk && <p className="text-xs text-red-600" data-testid="cred-code-error">Use 4 to 12 digits.</p>}
+        {!codeOk && <p className="text-xs text-red-600" data-testid="cred-code-error">Use 6 to 12 digits.</p>}
+        {codeOk && taken && <p className="text-xs text-red-600" data-testid="cred-code-taken">That ID number is already used by another restaurant.</p>}
       </div>
       <div className="space-y-2">
         <Label htmlFor="cred-pw">New password</Label>
@@ -46,7 +57,7 @@ export const CredentialsEditor = ({ r, onSaved }) => {
         </div>
         <p className={`text-xs ${pwOk ? "text-[var(--muted)]" : "text-red-600"}`} data-testid="cred-password-hint">At least 10 characters{pw ? ` (${pw.length}/10)` : ""}.</p>
       </div>
-      <Button className="w-full rounded-full" disabled={!changed || !codeOk || !pwOk || busy} onClick={save} data-testid="cred-save-button">
+      <Button className="w-full rounded-full" disabled={!changed || !codeOk || taken || !pwOk || busy} onClick={save} data-testid="cred-save-button">
         {busy ? "Saving…" : "Save sign-in details"}
       </Button>
     </div>

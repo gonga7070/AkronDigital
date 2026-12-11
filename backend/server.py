@@ -556,8 +556,13 @@ async def reset_password(rid: str, p=Depends(require_admin)):
 
 
 class CredentialsIn(BaseModel):
-    code: Optional[str] = Field(default=None, pattern=r"^\d{4,12}$")
+    code: Optional[str] = Field(default=None, pattern=r"^\d{6,12}$")
     password: Optional[str] = Field(default=None, min_length=10, max_length=128)
+
+
+@api.get("/admin/restaurants/{rid}/code-available")
+async def code_available(rid: str, code: str, p=Depends(require_admin)):
+    return {"available": not await db.restaurants.find_one({"code": code, "id": {"$ne": rid}}, {"_id": 1})}
 
 
 @api.put("/admin/restaurants/{rid}/credentials")
