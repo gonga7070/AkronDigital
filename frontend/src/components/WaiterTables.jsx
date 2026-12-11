@@ -138,16 +138,20 @@ export const WaiterTables = ({ api, waiters, tables, activeIds = [], onChanged, 
   const [editing, setEditing] = useState(null);
   const owners = {};
   waiters.forEach((w) => w.table_ids.forEach((t) => { owners[t] = w.name; }));
+  const intro = "Type your name and tap the tables you're serving. New orders from those tables will show your name. Tap the pencil to change it later.";
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] gap-4 items-start max-w-[1400px]" data-testid="waiter-tables">
+    <div className="space-y-3 max-w-[1400px]">
+    <p className="hidden lg:block text-sm opacity-70">{intro}</p>
+    <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] gap-4 items-start" data-testid="waiter-tables">
       <div className="lg:order-2"><TableStatus tables={tables} activeIds={activeIds} owners={owners} dark={dark} /></div>
-      <div className="space-y-3 min-w-0 lg:order-1">
-        <p className="text-sm opacity-70">Type your name and tap the tables you're serving. New orders from those tables will show your name. Tap the pencil to change it later.</p>
+      <div className="flex flex-col gap-3 min-w-0 lg:order-1">
+        <p className="lg:hidden text-sm opacity-70">{intro}</p>
         {waiters.map((w) => editing === w.id
           ? <WaiterEditor key={w.id} api={api} waiter={w} tables={tables} owners={owners} onChanged={onChanged} onDone={() => setEditing(null)} dark={dark} />
           : <WaiterSummary key={w.id} waiter={w} tables={tables} onEdit={() => setEditing(w.id)} dark={dark} />)}
         <WaiterEditor api={api} tables={tables} owners={owners} onChanged={onChanged} dark={dark} />
       </div>
+    </div>
     </div>
   );
 };
