@@ -31,6 +31,9 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Menu "Other" tab: removed Water and Call waiter (Request waiter button is above); Request the bill is now first.
 - 2026-12-11: Added "Takeout container" request (type `container`, with How many?) to the menu Other tab.
 - 2026-12-11: Menu dish cards are now compact rows: photo on the left, name/description/price on the right; dishes without a photo show a soft plate/glass placeholder so rows line up.
+- 2026-12-11: Menu restyled with glass buttons (glass / glass-tint / glass-ink in App.css), soft tinted background, press/hover spring feedback, entrance animations; light + dark. Tested (iteration_7).
+- 2026-12-11: Tapping Order opens a receipt titled "Request" (items, qty, prices, note, total) with Back / Request; Request sends it to the desk.
+
 
 
 

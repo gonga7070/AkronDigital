@@ -78,7 +78,7 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) =>
             className={`h-12 px-6 sm:px-8 rounded-full text-base font-semibold transition-[background-color,color,transform] duration-300 active:scale-95 ${section === k ? "glass-ink" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>{l}</button>
         ))}
       </div>
-      {section !== "other" && <div className="flex gap-2 mt-5 overflow-x-auto no-scrollbar">
+      {section !== "other" && <div className="flex gap-2 mt-5 py-1 pb-2 overflow-x-auto no-scrollbar">
         {[{ id: "all", name: "All" }, ...cats].map((c) => (
           <button key={c.id} onClick={() => setCatId(c.id)} data-testid={`customer-category-${c.id}`}
             className={`shrink-0 h-11 px-5 rounded-full text-sm font-semibold ${catId === c.id ? "glass-tint" : "glass"}`}
