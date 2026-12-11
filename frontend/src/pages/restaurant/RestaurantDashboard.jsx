@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { LockedSignOut } from "@/components/LockedSignOut";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { StaffOrder } from "@/components/StaffOrder";
@@ -51,9 +51,7 @@ export default function RestaurantDashboard() {
         <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
       </main>
       <footer className="max-w-[1500px] mx-auto px-5 sm:px-8 pb-8 flex justify-center">
-        <button onClick={() => { clearToken("restaurant"); nav("/restaurant/login"); }} className="flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--accent)]" data-testid="restaurant-logout-button">
-          <LogOut className="h-3.5 w-3.5" /> Sign out
-        </button>
+        <LockedSignOut api={restApi} onSignOut={() => { clearToken("restaurant"); nav("/restaurant/login"); }} />
       </footer>
     </div>
   );
