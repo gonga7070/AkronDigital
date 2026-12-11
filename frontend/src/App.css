@@ -2,6 +2,8 @@
 
 :root {
   --ink: #18181b;
+  --btn: #18181b;
+  --btn-fg: #ffffff;
   --paper: #f4f4f5;
   --line: #e4e4e7;
   --muted: #71717a;
@@ -64,7 +66,7 @@ body {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0) 100%);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.55), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 8px 22px -8px color-mix(in srgb, var(--tint, #18181b) 70%, transparent);
 }
-.glass-tint { background-color: color-mix(in srgb, var(--tint, #b4532a) 88%, transparent); }
+.glass-tint { color: var(--btn-fg); background-color: color-mix(in srgb, var(--tint, #18181b) 92%, transparent); }
 .glass-ink { --tint: #18181b; background-color: rgba(24, 24, 27, 0.92); }
 @media (hover: hover) {
   .glass:hover:not(:disabled), .glass-tint:hover:not(:disabled), .glass-ink:hover:not(:disabled) { transform: translateY(-1px) scale(1.02); }
@@ -90,6 +92,8 @@ body.menu-dark .glass-ink { background-color: rgba(244, 244, 245, 0.16); }
 body.menu-dark .glass-scene { background: radial-gradient(900px 500px at 8% -10%, color-mix(in srgb, var(--tint, #b4532a) 14%, transparent), transparent 70%), #111113; background-attachment: fixed; }
 
 body.menu-dark {
+  --btn: #f4f4f5;
+  --btn-fg: #18181b;
   --ink: #3f3f46;
   --paper: #232327;
   --line: #34343a;

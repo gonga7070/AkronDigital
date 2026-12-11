@@ -11,7 +11,7 @@ import { CreateRestaurantDialog } from "./CreateRestaurantDialog";
 
 export const Logo = ({ r, size = "h-10 w-10" }) => r.logo_url
   ? <img src={imgSrc(r.logo_url)} alt="" className={`${size} rounded-lg object-cover bg-white border border-[var(--line)]`} />
-  : <div className={`${size} rounded-lg grid place-items-center text-white font-display font-semibold`} style={{ background: r.brand_color || "#B4532A" }}>{r.name?.[0]}</div>;
+  : <div className={`${size} rounded-lg grid place-items-center bg-[var(--btn)] text-[var(--btn-fg)] font-display font-semibold`}>{r.name?.[0]}</div>;
 
 const PasswordCell = ({ r }) => {
   const [show, setShow] = useState(false);

@@ -12,7 +12,7 @@ import { useMenuTheme } from "@/lib/theme";
 
 export const CustomerApp = ({ info, onLost, onRefresh }) => {
   const r = info.restaurant;
-  const brand = r.brand_color || "#B4532A";
+  const brand = "var(--btn)";
   useMenuTheme(r.menu_theme);
   const [cart, setCart] = useState({});
   const [service, setService] = useState(null);

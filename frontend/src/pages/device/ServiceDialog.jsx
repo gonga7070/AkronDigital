@@ -42,7 +42,7 @@ export const ServiceDialog = ({ type, onClose, onSend, busy, brand }) => {
     <Dialog open={!!type} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="kiosk sm:max-w-lg rounded-3xl p-8" data-testid="service-dialog">
         <DialogHeader>
-          <div className="h-14 w-14 rounded-2xl grid place-items-center text-white mb-2" style={{ background: type === "bill" ? "var(--ink)" : brand }}><Icon className="h-7 w-7" /></div>
+          <div className="h-14 w-14 rounded-2xl grid place-items-center text-[var(--btn-fg)] mb-2" style={{ background: brand }}><Icon className="h-7 w-7" /></div>
           <DialogTitle className="font-serif-d text-3xl font-normal">{cfg.title}</DialogTitle>
           <DialogDescription className="text-base">{cfg.desc}</DialogDescription>
         </DialogHeader>
@@ -61,7 +61,7 @@ export const ServiceDialog = ({ type, onClose, onSend, busy, brand }) => {
             placeholder={type === "custom" ? "e.g. Could we have a high chair?" : "Anything else? (optional)"}
             className="w-full rounded-2xl bg-[var(--paper)] p-4 outline-none text-base" data-testid="service-note-input" />
         )}
-        <button onClick={submit} disabled={disabled} data-testid="service-send-button" style={{ "--tint": type === "bill" ? "#18181b" : brand }}
+        <button onClick={submit} disabled={disabled} data-testid="service-send-button" style={{ "--tint": brand }}
           className="w-full h-16 rounded-2xl glass-tint text-lg font-semibold disabled:opacity-40">
           {busy ? "Sending…" : type === "bill" ? "Yes, bring the bill" : "Send request"}
         </button>

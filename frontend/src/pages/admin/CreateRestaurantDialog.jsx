@@ -55,7 +55,6 @@ export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
                   <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2"><Label>Brand colour</Label><Input type="color" value={form.brand_color} onChange={set("brand_color")} className="h-10 p-1" data-testid="create-restaurant-color-input" /></div>
             </div>
             <div className="space-y-2"><Label>Number of tables</Label>
               <Input type="number" min="0" max="300" required value={form.table_count} onChange={set("table_count")} data-testid="create-restaurant-tables-input" />

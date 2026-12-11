@@ -35,6 +35,8 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Tapping Order opens a receipt titled "Request" (items, qty, prices, note, total) with Back / Request; Request sends it to the desk.
 - 2026-12-11: Kids section on menu (category kind `kids`; tabs Food, Kids, Drinks, Other); kids items count as Food on the desk. Dishes without a photo show no image box. Tested (iteration_8).
 - 2026-12-11: Cart button renamed Order -> Request; menu opens on first tab with items; new categories go to the end of the list.
+- 2026-12-11: Removed brand colours. Buttons/logo follow the theme only (--btn/--btn-fg: black in light mode, white in dark mode). Brand colour inputs removed from New restaurant and Profile; red kept only for SOLD OUT.
+
 
 
 

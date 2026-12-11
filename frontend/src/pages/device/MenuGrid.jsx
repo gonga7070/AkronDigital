@@ -46,7 +46,7 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
       <div className="flex items-center justify-between gap-2 mt-2">
         <span className="font-semibold text-lg">{money(item.price, currency)}</span>
         {item.sold_out ? (
-          <span className="h-10 px-4 rounded-full glass-tint text-sm font-bold uppercase grid place-items-center whitespace-nowrap" style={{ "--tint": "#dc2626" }} data-testid={`sold-out-${item.id}`}>Sold out</span>
+          <span className="h-10 px-4 rounded-full glass-tint !text-white text-sm font-bold uppercase grid place-items-center whitespace-nowrap" style={{ "--tint": "#dc2626" }} data-testid={`sold-out-${item.id}`}>Sold out</span>
         ) : qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (
           <button onClick={() => setQty(1)} data-testid={`add-item-${item.id}`} style={{ "--tint": brand }} aria-label={`Add ${item.name}`}
             className="h-11 w-11 rounded-full glass-tint grid place-items-center">

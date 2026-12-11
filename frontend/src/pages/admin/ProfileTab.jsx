@@ -114,7 +114,6 @@ export const ProfileTab = ({ r, onSaved }) => {
               <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div className="space-y-2"><Label>Brand colour</Label><Input type="color" value={form.brand_color} onChange={set("brand_color")} className="h-10 p-1" data-testid="profile-color-input" /></div>
         </div>
         <Button type="submit" disabled={busy} className="rounded-full px-6 bg-[var(--ink)] hover:bg-black" data-testid="profile-save-button">{busy ? "Saving…" : "Save changes"}</Button>
       </form>

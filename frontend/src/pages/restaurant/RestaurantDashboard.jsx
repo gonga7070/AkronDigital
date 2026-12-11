@@ -40,7 +40,7 @@ export default function RestaurantDashboard() {
   const r = data.restaurant;
 
   return (
-    <div className="min-h-screen glass-scene" style={{ "--tint": r.brand_color || "#B4532A" }}>
+    <div className="min-h-screen glass-scene" style={{ "--tint": "var(--btn)" }}>
       <header className="glass-panel !border-x-0 !border-t-0 sticky top-0 z-20">
         <div className="max-w-[1500px] mx-auto px-5 sm:px-8 py-4 flex items-center gap-4">
           <Logo r={r} size="h-11 w-11" />
@@ -51,7 +51,7 @@ export default function RestaurantDashboard() {
         </div>
       </header>
       <main className="max-w-[1500px] mx-auto px-5 sm:px-8 py-8">
-        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
+        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand="var(--btn)" />
       </main>
       <footer className="max-w-[1500px] mx-auto px-5 sm:px-8 pb-8 flex justify-center">
         <LockedSignOut api={restApi} onSignOut={() => { clearToken("restaurant"); nav("/restaurant/login"); }} />
