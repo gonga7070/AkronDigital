@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { LoginShell } from "@/components/LoginShell";
-import { QuickEnter } from "@/components/QuickEnter";
 import { publicApi, setToken, errMsg } from "@/lib/api";
 
 export default function RestaurantLogin() {
@@ -45,8 +44,6 @@ export default function RestaurantLogin() {
           {busy ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-      <QuickEnter kind="restaurant" body={{ restaurant_code: code || "100001" }} onDone={() => nav(next)} testid="restaurant-quick-enter-button"
-        hint="Opens the Restaurant ID typed above, or the sample restaurant (100001) if empty." />
     </LoginShell>
   );
 }
