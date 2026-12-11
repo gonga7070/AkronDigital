@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { deviceApi, getToken, clearToken, errMsg } from "@/lib/api";
+import { useInterval } from "@/lib/realtime";
 import { PairScreen } from "./PairScreen";
 import { CustomerApp } from "./CustomerApp";
 import { StaffApp } from "./StaffApp";
@@ -38,6 +39,10 @@ export default function DevicePage() {
     }
     return undefined;
   }, [state, attempt, load]);
+
+  useInterval(() => {
+    if (state === "ready") load();
+  }, 60000);
 
   if (state === "pair") return <PairScreen onPaired={() => setState("loading")} />;
   if (state === "blocked") return (

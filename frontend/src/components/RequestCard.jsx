@@ -1,4 +1,4 @@
-import { Check, Play, CheckCheck, X, Receipt } from "lucide-react";
+import { CheckCheck, X, Receipt } from "lucide-react";
 import { clock, minutesAgo, money } from "@/lib/api";
 import { CATEGORIES, STATUS } from "@/lib/requestMeta";
 
@@ -19,7 +19,7 @@ export const RequestCard = ({ req, onStatus, dark, currency }) => {
   const total = req.items?.reduce((s, i) => s + i.price * i.quantity, 0);
   return (
     <div data-testid={`request-card-${req.id}`}
-      className={`rise rounded-2xl border p-4 space-y-3 ${bill ? "bg-amber-400 text-[var(--ink)] border-amber-500" : base} ${req.status === "pending" ? "ring-pulse" : ""}`}>
+      className={`rise rounded-2xl border p-4 space-y-3 ${bill ? "bg-amber-400 text-[var(--ink)] border-amber-500" : base} ${open ? "ring-pulse" : ""}`}>
       <div className="flex items-start gap-3">
         <div className={`h-14 w-14 shrink-0 rounded-xl grid place-items-center ${bill ? "bg-[var(--ink)] text-amber-300" : dark ? "bg-white/10" : "bg-[var(--paper)]"}`}>
           <div className="text-center leading-none"><div className="text-[9px] uppercase tracking-widest opacity-70">Table</div><div className="font-display font-bold text-xl" data-testid={`request-table-${req.id}`}>{req.table_number}</div></div>
@@ -39,9 +39,7 @@ export const RequestCard = ({ req, onStatus, dark, currency }) => {
       </div>
       {open && (
         <div className="flex gap-2">
-          {req.status === "pending" && <ActionBtn primary dark={dark} onClick={() => onStatus(req, "accepted")} id={`accept-${req.id}`}><Check className="h-4 w-4" />Accept</ActionBtn>}
-          {req.status !== "in_progress" && <ActionBtn dark={dark} onClick={() => onStatus(req, "in_progress")} id={`progress-${req.id}`}><Play className="h-4 w-4" />In progress</ActionBtn>}
-          {req.status !== "pending" && <ActionBtn primary dark={dark} onClick={() => onStatus(req, "completed")} id={`complete-${req.id}`}><CheckCheck className="h-4 w-4" />Complete</ActionBtn>}
+          <ActionBtn primary dark={dark} onClick={() => onStatus(req, "completed")} id={`complete-${req.id}`}><CheckCheck className="h-5 w-5" />Delivered</ActionBtn>
           <button onClick={() => window.confirm("Cancel this request?") && onStatus(req, "cancelled")} data-testid={`cancel-${req.id}`}
             className="h-11 w-11 shrink-0 rounded-xl grid place-items-center opacity-60 hover:opacity-100"><X className="h-4 w-4" /></button>
         </div>

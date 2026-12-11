@@ -31,3 +31,27 @@ body {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+
+body.menu-dark {
+  --ink: #3f3f46;
+  --paper: #232327;
+  --line: #34343a;
+  --muted: #a1a1aa;
+  --background: 240 6% 10%;
+  --foreground: 0 0% 96%;
+  --popover: 240 6% 12%;
+  --popover-foreground: 0 0% 96%;
+  --accent-foreground: 0 0% 96%;
+  --border: 240 4% 22%;
+  --input: 240 4% 22%;
+  --muted-foreground: 240 5% 65%;
+  background: #111113;
+  color: #f4f4f5;
+}
+body.menu-dark .bg-white { background-color: #1b1b1f; }
+body.menu-dark .bg-\[\#faf8f3\] { background-color: #111113; }
+body.menu-dark .bg-\[\#faf8f3\]\/90 { background-color: rgba(17, 17, 19, 0.9); }
+body.menu-dark .bg-\[var\(--paper\)\] { background-color: #232327; }
+body.menu-dark .text-\[var\(--ink\)\] { color: #f4f4f5; }
+body.menu-dark input, body.menu-dark textarea { color: inherit; }
+body.menu-dark input::placeholder, body.menu-dark textarea::placeholder { color: #71717a; }

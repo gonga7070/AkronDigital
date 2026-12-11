@@ -8,8 +8,7 @@ import { chime, unlockAudio, audioReady } from "@/lib/sound";
 import { CATEGORIES } from "@/lib/requestMeta";
 import { RequestCard } from "./RequestCard";
 
-const COLUMNS = [["pending", "New"], ["accepted", "Accepted"], ["in_progress", "In progress"]];
-const SCOPES = [["open", "Outstanding"], ["completed", "Completed"], ["cancelled", "Cancelled"]];
+const SCOPES = [["open", "Waiting"], ["completed", "Delivered"], ["cancelled", "Cancelled"]];
 
 const Filters = ({ tables, table, setTable, category, setCategory, dark }) => {
   const cls = dark ? "bg-white/5 border-white/10 text-white" : "bg-white";
@@ -72,14 +71,13 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency }) => {
     chime();
   };
 
-  const counts = Object.fromEntries(COLUMNS.map(([s]) => [s, reqs.filter((r) => r.status === s).length]));
   const tabCls = (on) => on ? (dark ? "bg-white text-[var(--ink)]" : "bg-[var(--ink)] text-white") : (dark ? "text-stone-400 hover:text-white" : "text-[var(--muted)] hover:text-[var(--ink)]");
 
   return (
     <div className="space-y-5" data-testid="request-board">
       <div className="flex flex-wrap items-center gap-3">
         <div className={`flex rounded-full p-1 border ${dark ? "border-white/10" : "border-[var(--line)] bg-white"}`}>
-          {SCOPES.map(([k, l]) => <button key={k} onClick={() => setScope(k)} data-testid={`scope-${k}`} className={`px-4 h-9 rounded-full text-sm font-medium transition-colors ${tabCls(scope === k)}`}>{l}</button>)}
+          {SCOPES.map(([k, l]) => <button key={k} onClick={() => setScope(k)} data-testid={`scope-${k}`} className={`px-4 h-9 rounded-full text-sm font-medium transition-colors ${tabCls(scope === k)}`}>{l}{k === "open" && scope === "open" ? ` (${reqs.length})` : ""}</button>)}
         </div>
         <Filters tables={tables} table={table} setTable={setTable} category={category} setCategory={setCategory} dark={dark} />
         <div className="flex-1" />
@@ -91,26 +89,10 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency }) => {
           {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}{sound ? "Sound on" : "Tap to enable sound"}
         </button>
       </div>
-      {scope === "open" ? (
-        <div className="grid md:grid-cols-3 gap-5">
-          {COLUMNS.map(([s, label]) => (
-            <div key={s} className={`rounded-3xl p-3 min-h-[50vh] ${dark ? "bg-white/[0.03]" : "bg-[#e9e9ec]"}`} data-testid={`column-${s}`}>
-              <div className="flex items-center justify-between px-2 py-2">
-                <span className="font-display font-semibold text-lg">{label}</span>
-                <span className={`text-sm font-mono-d ${dark ? "text-stone-400" : "text-[var(--muted)]"}`} data-testid={`column-count-${s}`}>{counts[s]}</span>
-              </div>
-              <div className="space-y-3">
-                {reqs.filter((r) => r.status === s).map((r) => <RequestCard key={r.id} req={r} onStatus={setStatus} dark={dark} currency={currency} />)}
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {reqs.map((r) => <RequestCard key={r.id} req={r} onStatus={setStatus} dark={dark} currency={currency} />)}
-          {!reqs.length && <div className="text-sm opacity-60 py-10">Nothing here yet.</div>}
-        </div>
-      )}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" data-testid={`list-${scope}`}>
+        {reqs.map((r) => <RequestCard key={r.id} req={r} onStatus={setStatus} dark={dark} currency={currency} />)}
+        {!reqs.length && <div className="text-sm opacity-60 py-10">{scope === "open" ? "Nothing waiting. All delivered." : "Nothing here yet."}</div>}
+      </div>
     </div>
   );
 };

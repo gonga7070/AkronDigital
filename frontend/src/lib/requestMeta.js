@@ -13,10 +13,10 @@ export const CATEGORIES = {
 };
 
 export const STATUS = {
-  pending: { label: "Pending", dot: "bg-amber-500", chip: "bg-amber-100 text-amber-900 border-amber-200" },
-  accepted: { label: "Accepted", dot: "bg-sky-500", chip: "bg-sky-100 text-sky-900 border-sky-200" },
-  in_progress: { label: "In progress", dot: "bg-indigo-500", chip: "bg-indigo-100 text-indigo-900 border-indigo-200" },
-  completed: { label: "Completed", dot: "bg-emerald-600", chip: "bg-emerald-100 text-emerald-900 border-emerald-200" },
+  pending: { label: "Waiting", dot: "bg-amber-500", chip: "bg-amber-100 text-amber-900 border-amber-200" },
+  accepted: { label: "Waiting", dot: "bg-amber-500", chip: "bg-amber-100 text-amber-900 border-amber-200" },
+  in_progress: { label: "Waiting", dot: "bg-amber-500", chip: "bg-amber-100 text-amber-900 border-amber-200" },
+  completed: { label: "Delivered", dot: "bg-emerald-600", chip: "bg-emerald-100 text-emerald-900 border-emerald-200" },
   cancelled: { label: "Cancelled", dot: "bg-stone-400", chip: "bg-stone-100 text-stone-600 border-stone-200" },
 };
 

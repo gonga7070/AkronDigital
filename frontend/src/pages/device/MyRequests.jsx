@@ -2,18 +2,16 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "
 import { clock } from "@/lib/api";
 import { CATEGORIES, STATUS } from "@/lib/requestMeta";
 
-const STEPS = ["pending", "accepted", "completed"];
-const stepIndex = (s) => (s === "in_progress" ? 1 : STEPS.indexOf(s));
 
 const Progress = ({ status }) => {
   if (status === "cancelled") return <div className="text-sm text-[var(--muted)]">This request was cancelled.</div>;
-  const idx = stepIndex(status);
+  const done = status === "completed";
   return (
     <div className="flex gap-1.5 mt-3">
-      {["Sent", status === "in_progress" ? "On its way" : "Accepted", "Completed"].map((l, i) => (
+      {["Waiting", "Delivered"].map((l, i) => (
         <div key={l} className="flex-1">
-          <div className={`h-1.5 rounded-full ${i <= idx ? "bg-[var(--ink)]" : "bg-[var(--line)]"}`} />
-          <div className={`text-[11px] mt-1.5 ${i <= idx ? "text-[var(--ink)] font-semibold" : "text-[var(--muted)]"}`}>{l}</div>
+          <div className={`h-1.5 rounded-full ${i === 0 || done ? "bg-[var(--ink)]" : "bg-[var(--line)]"}`} />
+          <div className={`text-[11px] mt-1.5 ${i === 0 || done ? "text-[var(--ink)] font-semibold" : "text-[var(--muted)]"}`}>{l}</div>
         </div>
       ))}
     </div>

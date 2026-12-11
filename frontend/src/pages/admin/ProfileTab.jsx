@@ -21,6 +21,15 @@ const AccountCard = ({ r, onSaved }) => {
       toast.error(errMsg(err));
     }
   };
+  const setTheme = async (menu_theme) => {
+    try {
+      const { data } = await adminApi.put(`/admin/restaurants/${r.id}`, { menu_theme });
+      onSaved(data);
+      toast.success(menu_theme === "dark" ? "Menu set to dark mode" : "Menu set to light mode");
+    } catch (err) {
+      toast.error(errMsg(err));
+    }
+  };
   const reset = async () => {
     if (!window.confirm("Generate a new password? The old one stops working and the restaurant is signed out.")) return;
     try {
@@ -44,6 +53,17 @@ const AccountCard = ({ r, onSaved }) => {
           </SelectContent>
         </Select>
         <p className="text-xs text-[var(--muted)]">Inactive or suspended accounts can't sign in and their iPads stop working.</p>
+      </div>
+      <div className="space-y-2">
+        <Label>Menu appearance</Label>
+        <Select value={r.menu_theme || "light"} onValueChange={setTheme}>
+          <SelectTrigger data-testid="menu-theme-select"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="light">Light mode</SelectItem>
+            <SelectItem value="dark">Dark mode</SelectItem>
+          </SelectContent>
+        </Select>
+        <p className="text-xs text-[var(--muted)]">Used on the table iPads and the restaurant dashboard menu.</p>
       </div>
       <div className="space-y-2">
         <Label>Password</Label>

@@ -5,10 +5,12 @@ import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { StaffOrder } from "@/components/StaffOrder";
 import { Logo } from "@/pages/admin/AdminHome";
+import { useMenuTheme } from "@/lib/theme";
 
 export default function RestaurantDashboard() {
   const nav = useNavigate();
   const [data, setData] = useState(null);
+  useMenuTheme(data?.restaurant?.menu_theme);
 
   const load = useCallback(async () => {
     try {

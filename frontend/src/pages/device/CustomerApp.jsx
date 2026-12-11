@@ -8,10 +8,12 @@ import { ServicePanel } from "./ServicePanel";
 import { ServiceDialog } from "./ServiceDialog";
 import { MyRequests } from "./MyRequests";
 import { SentOverlay } from "./SentOverlay";
+import { useMenuTheme } from "@/lib/theme";
 
 export const CustomerApp = ({ info, onLost }) => {
   const r = info.restaurant;
   const brand = r.brand_color || "#B4532A";
+  useMenuTheme(r.menu_theme);
   const [cart, setCart] = useState({});
   const [service, setService] = useState(null);
   const [sent, setSent] = useState(false);

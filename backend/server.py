@@ -251,6 +251,7 @@ class RestaurantIn(BaseModel):
     currency: str = "EUR"
     brand_color: str = "#C2410C"
     logo_url: str = ""
+    menu_theme: Literal["light", "dark"] = "light"
 
 
 class RestaurantUpdate(BaseModel):
@@ -262,6 +263,7 @@ class RestaurantUpdate(BaseModel):
     currency: Optional[str] = None
     brand_color: Optional[str] = None
     logo_url: Optional[str] = None
+    menu_theme: Optional[Literal["light", "dark"]] = None
     status: Optional[Literal["active", "inactive", "suspended"]] = None
 
 
