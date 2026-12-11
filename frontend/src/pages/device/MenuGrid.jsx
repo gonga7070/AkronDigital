@@ -91,19 +91,21 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) =>
 
   return (
     <main className="p-4 sm:p-6 min-w-0">
+      <div className="w-fit max-w-full">
       <div className="flex gap-1 p-1.5 rounded-full glass w-fit max-w-full overflow-x-auto no-scrollbar">
         {tabs.map(([k, l]) => (
           <button key={k} onClick={() => { setSection(k); setCatId("all"); }} data-testid={`section-${k}`}
             className={`h-12 px-4 sm:px-8 shrink-0 rounded-full text-base font-semibold transition-[background-color,color,transform] duration-300 active:scale-95 ${section === k ? "glass-ink" : "text-[var(--muted)] hover:text-[var(--ink)]"}`}>{l}</button>
         ))}
       </div>
-      {section !== "other" && <div className="flex gap-2 mt-5 py-1 pb-2 overflow-x-auto no-scrollbar">
+      {section !== "other" && <div className="flex gap-2 mt-5 py-1 pb-2 px-1.5 w-0 min-w-full overflow-x-auto no-scrollbar" data-testid="customer-category-strip">
         {[{ id: "all", name: "All" }, ...cats].map((c) => (
           <button key={c.id} onClick={() => setCatId(c.id)} data-testid={`customer-category-${c.id}`}
             className={`shrink-0 h-11 px-5 rounded-full text-sm font-semibold ${catId === c.id ? "glass-tint" : "glass"}`}
             style={{ "--tint": brand }}>{c.name}</button>
         ))}
       </div>}
+      </div>
       {section === "other" && <OtherSection onService={onService} />}
       {section !== "other" && shown.map((c) => {
         const items = menu.items.filter((i) => i.category_id === c.id);

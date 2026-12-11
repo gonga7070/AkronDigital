@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LockedSignOut } from "@/components/LockedSignOut";
-import { restApi, clearToken, getToken, signOut as signOutWithUndo } from "@/lib/api";
+import { restApi, clearToken, getToken, signOut as signOutWithUndo, errMsg } from "@/lib/api";
+import { toast } from "sonner";
 import { useInterval, useRealtime } from "@/lib/realtime";
 import { Power } from "lucide-react";
 import { StaffOrder } from "@/components/StaffOrder";
@@ -19,6 +20,7 @@ export default function RestaurantDashboard() {
       setData(res.data);
     } catch (e) {
       if ([401, 403].includes(e?.response?.status)) {
+        toast.error(errMsg(e));
         clearToken("restaurant");
         nav("/restaurant/login", { replace: true });
       }

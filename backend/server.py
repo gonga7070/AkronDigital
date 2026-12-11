@@ -195,7 +195,7 @@ async def principal_from_token(token: str) -> dict:
         return {"role": "admin", "admin": admin}
     if role == "restaurant":
         r = await db.restaurants.find_one({"id": data["sub"]}, {"_id": 0})
-        if not r or r.get("password_version") != data.get("pv"):
+        if not r:
             raise HTTPException(401, "Invalid session")
         if r["status"] != "active":
             raise HTTPException(403, "This restaurant account is not active.")
@@ -338,7 +338,7 @@ async def restaurant_login(body: RestaurantLogin, request: Request):
         raise HTTPException(401, "Incorrect restaurant ID or password")
     if r["status"] != "active":
         raise HTTPException(403, f"This restaurant account is {r['status']}. Contact your platform provider.")
-    return {"token": make_token({"sub": r["id"], "role": "restaurant", "pv": r["password_version"]}, 14),
+    return {"token": make_token({"sub": r["id"], "role": "restaurant", "pv": r["password_version"]}, 365),
             "restaurant": {"id": r["id"], "name": r["name"], "code": r["code"]}}
 
 
@@ -516,7 +516,6 @@ async def reset_password(rid: str, p=Depends(require_admin)):
     password = gen_password()
     await db.restaurants.update_one({"id": rid}, {"$set": {"password_hash": hash_pw(password), "password_enc": enc_pw(password), "updated_at": iso()},
                                                   "$inc": {"password_version": 1}})
-    await hub.kick(rid, role="restaurant")
     return {"restaurant_code": r["code"], "password": password}
 
 
@@ -550,8 +549,6 @@ async def update_credentials(rid: str, body: CredentialsIn, p=Depends(require_ad
     if inc:
         op["$inc"] = inc
     await db.restaurants.update_one({"id": rid}, op)
-    if inc:
-        await hub.kick(rid, role="restaurant")
     return await get_restaurant_or_404(rid)
 
 

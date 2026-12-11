@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { History, LogOut, Sun, Moon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useMenuTheme } from "@/lib/theme";
-import { deskApi as restApi, clearToken, getToken, signOut } from "@/lib/api";
+import { deskApi as restApi, clearToken, getToken, signOut, errMsg } from "@/lib/api";
+import { toast } from "sonner";
 import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
 import { StaffMenu } from "@/components/StaffMenu";
@@ -24,17 +25,13 @@ export default function OrderDesk() {
     setTheme(t);
   };
 
-  const authLost = useCallback(() => {
-    clearToken("desk");
-    nav("/restaurant/login?next=/desk", { replace: true });
-  }, [nav]);
-
   const load = useCallback(async () => {
     try {
       const res = await restApi.get("/staff/overview");
       setData(res.data);
     } catch (e) {
       if ([401, 403].includes(e?.response?.status)) {
+        toast.error(errMsg(e));
         clearToken("desk");
         nav("/restaurant/login?next=/desk", { replace: true });
       }
@@ -89,7 +86,7 @@ export default function OrderDesk() {
           <span className="text-sm text-[var(--muted)] whitespace-nowrap" data-testid="desk-restaurant-id">ID: <span className="font-semibold tabular-nums">{r.code}</span></span>
         </div>
         <div className={view === "orders" ? "" : "hidden"}>
-          <RequestBoard api={restApi} kind="desk" tables={data.tables} currency={r.currency} waiters={data.waiters} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
+          <RequestBoard api={restApi} kind="desk" tables={data.tables} currency={r.currency} waiters={data.waiters} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={load} onMenuUpdated={load} />
         </div>
         {view === "menu" && <StaffMenu api={restApi} menu={data.menu} currency={r.currency} onChanged={load} dark={theme === "dark"} />}
         {view === "tables" && <WaiterTables api={restApi} waiters={data.waiters} tables={data.tables} activeIds={data.active_table_ids} onChanged={load} dark={theme === "dark"} />}
