@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="9" failures="1" skipped="0" tests="19" time="25.747" timestamp="2026-12-11T16:47:12.772202+00:00" hostname="agent-env-7b0911a6-dd0f-4db8-916c-81ebfeed5e3f"><testcase classname="" name="tests.test_no_devices" time="0.000"><error message="collection failure">tests/test_no_devices.py:6: in &lt;module&gt;
+    BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'rstrip'</error><error message="collection failure">tests/test_no_devices.py:6: in &lt;module&gt;
+    BASE_URL = os.environ.get("REACT_APP_BACKEND_URL").rstrip("/")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'rstrip'</error></testcase><testcase classname="tests.test_kids_category_order" name="test_demo_has_kids_category_with_items" time="1.276"><failure message="AssertionError: assert {'Buttered pa...cheeseburger'} &lt;= {'Mini Burger'}&#10;  &#10;  Extra items in the left set:&#10;  'Mini cheeseburger'&#10;  'Buttered pasta'">tests/test_kids_category_order.py:54: in test_demo_has_kids_category_with_items
+    assert {"Mini cheeseburger", "Buttered pasta"} &lt;= names
+E   AssertionError: assert {'Buttered pa...cheeseburger'} &lt;= {'Mini Burger'}
+E     
+E     Extra items in the left set:
+E     'Mini cheeseburger'
+E     'Buttered pasta'</failure></testcase><testcase classname="tests.test_kids_category_order" name="test_kids_only_order_is_food" time="0.318" /><testcase classname="tests.test_kids_category_order" name="test_mixed_kids_drink_order_is_food" time="0.155" /><testcase classname="tests.test_kids_category_order" name="test_drink_only_order_is_drinks" time="0.135" /><testcase classname="tests.test_kids_category_order" name="test_create_restaurant_with_kids_and_category_kinds" time="1.538" /><testcase classname="tests.test_table_lock_verify" name="test_verify_correct" time="2.424"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.&quot;">tests/test_table_lock_verify.py:17: in st
+    subprocess.run(["python3", "/app/tests/desk_setup.py", "setup"], check=True, capture_output=True)
+/usr/local/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.</error></testcase><testcase classname="tests.test_table_lock_verify" name="test_verify_correct_with_spaces" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.&quot;">tests/test_table_lock_verify.py:17: in st
+    subprocess.run(["python3", "/app/tests/desk_setup.py", "setup"], check=True, capture_output=True)
+/usr/local/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.</error></testcase><testcase classname="tests.test_table_lock_verify" name="test_verify_incorrect" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.&quot;">tests/test_table_lock_verify.py:17: in st
+    subprocess.run(["python3", "/app/tests/desk_setup.py", "setup"], check=True, capture_output=True)
+/usr/local/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.</error></testcase><testcase classname="tests.test_table_lock_verify" name="test_verify_customer_device_forbidden" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.&quot;">tests/test_table_lock_verify.py:17: in st
+    subprocess.run(["python3", "/app/tests/desk_setup.py", "setup"], check=True, capture_output=True)
+/usr/local/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.</error></testcase><testcase classname="tests.test_table_lock_verify" name="test_verify_no_auth" time="0.142" /><testcase classname="tests.test_table_lock_verify" name="test_verify_missing_body" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.&quot;">tests/test_table_lock_verify.py:17: in st
+    subprocess.run(["python3", "/app/tests/desk_setup.py", "setup"], check=True, capture_output=True)
+/usr/local/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.</error></testcase><testcase classname="tests.test_table_lock_verify" name="test_staff_request_to_chosen_table" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.&quot;">tests/test_table_lock_verify.py:17: in st
+    subprocess.run(["python3", "/app/tests/desk_setup.py", "setup"], check=True, capture_output=True)
+/usr/local/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.</error></testcase><testcase classname="tests.test_table_lock_verify" name="test_verify_lockout_after_8" time="0.000"><error message="failed on setup with &quot;subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.&quot;">tests/test_table_lock_verify.py:17: in st
+    subprocess.run(["python3", "/app/tests/desk_setup.py", "setup"], check=True, capture_output=True)
+/usr/local/lib/python3.11/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['python3', '/app/tests/desk_setup.py', 'setup']' returned non-zero exit status 1.</error></testcase><testcase classname="tests.test_table_presence" name="test_overview_has_active_ids" time="1.048" /><testcase classname="tests.test_table_presence" name="test_presence_set_move_close" time="11.159" /><testcase classname="tests.test_table_presence" name="test_two_screens_same_table" time="8.821" /><testcase classname="tests.test_table_presence" name="test_kids_category_create_delete" time="0.550" /></testsuite></testsuites>

@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { BACKEND, TOKENS } from "./api";
 
-export function useRealtime(kind, onEvent, enabled = true, onAuthLost) {
+export function useRealtime(kind, onEvent, enabled = true, onAuthLost, hello) {
   const [connected, setConnected] = useState(false);
   const handler = useRef(onEvent);
   const lost = useRef(onAuthLost);
+  const helloRef = useRef(hello);
+  const socket = useRef(null);
   useEffect(() => {
     handler.current = onEvent;
     lost.current = onAuthLost;
   }, [onEvent, onAuthLost]);
+  useEffect(() => {
+    helloRef.current = hello;
+    if (hello !== undefined && socket.current?.readyState === 1) socket.current.send(hello);
+  }, [hello]);
 
   useEffect(() => {
     if (!enabled) {
@@ -23,10 +29,12 @@ export function useRealtime(kind, onEvent, enabled = true, onAuthLost) {
       const token = localStorage.getItem(TOKENS[kind]);
       if (!token) return;
       ws = new WebSocket(`${BACKEND.replace(/^http/, "ws")}/api/ws?token=${encodeURIComponent(token)}`);
+      socket.current = ws;
       ws.onopen = () => {
         attempt = 0;
         setConnected(true);
         ws.send("ping");
+        if (helloRef.current !== undefined) ws.send(helloRef.current);
         ping = setInterval(() => ws.readyState === 1 && ws.send("ping"), 25000);
       };
       ws.onmessage = (e) => {

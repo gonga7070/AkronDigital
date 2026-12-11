@@ -8,7 +8,7 @@ import { RESTAURANT_STATUS } from "@/lib/requestMeta";
 import { Logo } from "./AdminHome";
 import { ProfileTab } from "./ProfileTab";
 import { MenuTab } from "./MenuTab";
-import { DevicesTab } from "./DevicesTab";
+import { TablesTab } from "./TablesTab";
 
 export default function RestaurantDetail() {
   const { rid } = useParams();
@@ -47,11 +47,11 @@ export default function RestaurantDetail() {
       <Tabs defaultValue="menu">
         <TabsList className="bg-white border border-[var(--line)] h-11 p-1 rounded-full">
           <TabsTrigger value="menu" className="rounded-full px-5" data-testid="tab-menu">Menu</TabsTrigger>
-          <TabsTrigger value="devices" className="rounded-full px-5" data-testid="tab-devices">Tables & iPads</TabsTrigger>
+          <TabsTrigger value="tables" className="rounded-full px-5" data-testid="tab-tables">Tables</TabsTrigger>
           <TabsTrigger value="profile" className="rounded-full px-5" data-testid="tab-profile">Profile & account</TabsTrigger>
         </TabsList>
         <TabsContent value="menu" className="mt-6"><MenuTab r={r} /></TabsContent>
-        <TabsContent value="devices" className="mt-6"><DevicesTab r={r} /></TabsContent>
+        <TabsContent value="tables" className="mt-6"><TablesTab r={r} /></TabsContent>
         <TabsContent value="profile" className="mt-6"><ProfileTab r={r} onSaved={setR} /></TabsContent>
       </Tabs>
     </div>

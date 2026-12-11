@@ -86,7 +86,7 @@ export default function OrderDesk() {
           <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
         </div>
         {view === "menu" && <StaffMenu api={restApi} menu={data.menu} currency={r.currency} onChanged={load} dark={theme === "dark"} />}
-        {view === "tables" && <WaiterTables api={restApi} waiters={data.waiters} tables={data.tables} onChanged={load} dark={theme === "dark"} />}
+        {view === "tables" && <WaiterTables api={restApi} waiters={data.waiters} tables={data.tables} activeIds={data.active_table_ids} onChanged={load} dark={theme === "dark"} />}
       </main>
     </div>
   );

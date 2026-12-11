@@ -58,7 +58,7 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
   </div>
 );
 
-const SECTIONS = [["food", "Food"], ["kids", "Kids"], ["drink", "Drinks"]];
+const SECTIONS = [["food", "Food"], ["drink", "Drinks"], ["kids", "Kids"]];
 
 export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) => {
   const tabs = SECTIONS.filter(([k]) => menu.categories.some((c) => c.kind === k && menu.items.some((i) => i.category_id === c.id))).concat([["other", "Other"]]);

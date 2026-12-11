@@ -104,12 +104,43 @@ const WaiterEditor = ({ api, waiter, tables, owners, onChanged, onDone, dark }) 
   );
 };
 
-export const WaiterTables = ({ api, waiters, tables, onChanged, dark }) => {
+const TableStatus = ({ tables, activeIds, owners, dark }) => {
+  const active = new Set(activeIds);
+  const card = dark ? "bg-[#1c1d19] border-white/15" : "bg-white border-[var(--line)]";
+  return (
+    <div className={`rounded-lg border p-4 space-y-3 ${card}`} data-testid="table-status">
+      <div className="flex items-baseline justify-between gap-3">
+        <div className="font-semibold">Table screens</div>
+        <div className="text-sm opacity-70" data-testid="table-status-summary">{active.size} active · {tables.length - active.size} inactive</div>
+      </div>
+      <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain pb-1">
+        {tables.map((t) => {
+          const on = active.has(t.id);
+          return (
+            <div key={t.id} data-testid={`table-status-${t.number}`} data-active={on ? "true" : "false"} title={owners[t.id] ? `Waiter: ${owners[t.id]}` : ""}
+              className={`shrink-0 h-14 min-w-16 px-3 rounded-lg border flex flex-col items-center justify-center ${on
+                ? (dark ? "border-emerald-400/50 bg-emerald-400/10" : "border-emerald-600/40 bg-emerald-50")
+                : (dark ? "border-white/10 opacity-50" : "border-[var(--line)] opacity-60")}`}>
+              <span className="font-semibold tabular-nums">{t.number}</span>
+              <span className={`flex items-center gap-1 text-[11px] ${on ? (dark ? "text-emerald-300" : "text-emerald-700") : ""}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${on ? "bg-emerald-500" : "bg-stone-400"}`} />{on ? "Active" : "Inactive"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-xs opacity-60">Active means a menu screen is open and set to that table right now.</p>
+    </div>
+  );
+};
+
+export const WaiterTables = ({ api, waiters, tables, activeIds = [], onChanged, dark }) => {
   const [editing, setEditing] = useState(null);
   const owners = {};
   waiters.forEach((w) => w.table_ids.forEach((t) => { owners[t] = w.name; }));
   return (
     <div className="space-y-3 max-w-4xl" data-testid="waiter-tables">
+      <TableStatus tables={tables} activeIds={activeIds} owners={owners} dark={dark} />
       <p className="text-sm opacity-70">Type your name and tap the tables you're serving. New orders from those tables will show your name. Tap the pencil to change it later.</p>
       {waiters.map((w) => editing === w.id
         ? <WaiterEditor key={w.id} api={api} waiter={w} tables={tables} owners={owners} onChanged={onChanged} onDone={() => setEditing(null)} dark={dark} />

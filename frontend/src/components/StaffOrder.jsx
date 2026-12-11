@@ -9,7 +9,7 @@ import { ServiceDialog } from "@/pages/device/ServiceDialog";
 import { TableWaiting } from "./TableWaiting";
 import { useInterval } from "@/lib/realtime";
 
-export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, reqVersion }) => {
+export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, reqVersion, onTable }) => {
   const tableKey = `ts_table_${restaurantId}`;
   const [tableId, setTableIdState] = useState(() => localStorage.getItem(tableKey) || "");
   const [lockOpen, setLockOpen] = useState(false);
@@ -22,6 +22,9 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, r
   const [busy, setBusy] = useState(false);
   const available = useMemo(() => ({ ...menu, items: menu.items.filter((i) => i.available) }), [menu]);
   const table = tables.find((t) => t.id === tableId);
+  useEffect(() => {
+    onTable?.(table ? table.id : "");
+  }, [onTable, table]);
   const [waiting, setWaiting] = useState([]);
   const loadWaiting = useCallback(async () => {
     if (!tableId) return setWaiting([]);

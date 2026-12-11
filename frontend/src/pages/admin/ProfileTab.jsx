@@ -53,7 +53,7 @@ const AccountCard = ({ r, onSaved }) => {
             <SelectItem value="suspended">Suspended</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-[var(--muted)]">Inactive or suspended accounts can't sign in and their iPads stop working.</p>
+        <p className="text-xs text-[var(--muted)]">Inactive or suspended accounts can't sign in to the menu or the Order Desk.</p>
       </div>
       <div className="space-y-2">
         <Label>Menu appearance</Label>
@@ -64,7 +64,7 @@ const AccountCard = ({ r, onSaved }) => {
             <SelectItem value="dark">Dark mode</SelectItem>
           </SelectContent>
         </Select>
-        <p className="text-xs text-[var(--muted)]">Used on the table iPads and the restaurant dashboard menu.</p>
+        <p className="text-xs text-[var(--muted)]">Used on the restaurant menu.</p>
       </div>
       <div className="space-y-2">
         <Label>Password</Label>
@@ -102,7 +102,7 @@ export const ProfileTab = ({ r, onSaved }) => {
         <h3 className="font-display font-semibold text-xl">Branding & details</h3>
         <div className="flex items-center gap-5">
           <ImageUpload value={form.logo_url} onChange={set("logo_url")} testid="logo-upload" className="h-24 w-24" />
-          <div className="text-sm text-[var(--muted)]">Logo shown on table iPads and the staff dashboard. Square images work best.</div>
+          <div className="text-sm text-[var(--muted)]">Logo shown on the menu and the Order Desk. Square images work best.</div>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           {FIELDS.map(([k, label]) => (

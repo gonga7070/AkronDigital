@@ -52,7 +52,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, waiter
   useInterval(() => { load(); tick((n) => n + 1); }, 20000);
 
   const connected = useRealtime(kind, useCallback((m) => {
-    if (m.type === "menu.updated" || m.type === "waiters.updated") {
+    if (m.type === "menu.updated" || m.type === "waiters.updated" || m.type === "tables.presence") {
       onMenuUpdated?.();
       return;
     }
