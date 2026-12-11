@@ -9,6 +9,7 @@ import RestaurantDetail from "@/pages/admin/RestaurantDetail";
 import RestaurantLogin from "@/pages/restaurant/RestaurantLogin";
 import RestaurantDashboard from "@/pages/restaurant/RestaurantDashboard";
 import DevicePage from "@/pages/device/DevicePage";
+import OrderDesk from "@/pages/desk/OrderDesk";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
         </Route>
         <Route path="/restaurant/login" element={<RestaurantLogin />} />
         <Route path="/restaurant" element={<RestaurantDashboard />} />
+        <Route path="/desk" element={<OrderDesk />} />
         <Route path="/device" element={<DevicePage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
-import { LayoutDashboard, Store, Tablet } from "lucide-react";
+import { LayoutDashboard, Store, ConciergeBell } from "lucide-react";
 
 const entries = [
   { to: "/admin", icon: LayoutDashboard, title: "Owner console", text: "Create restaurants, menus and iPads.", id: "landing-owner-link" },
   { to: "/restaurant/login", icon: Store, title: "Restaurant dashboard", text: "Sign in with your Restaurant ID.", id: "landing-restaurant-link" },
-  { to: "/device", icon: Tablet, title: "Set up this iPad", text: "Pair a table or staff iPad.", id: "landing-device-link" },
+  { to: "/desk", icon: ConciergeBell, title: "Order Desk", text: "Staff screen that shows every order and request from your tables, live.", id: "landing-desk-link" },
 ];
 
 export default function Landing() {

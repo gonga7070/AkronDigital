@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,8 @@ import { publicApi, setToken, errMsg } from "@/lib/api";
 
 export default function RestaurantLogin() {
   const nav = useNavigate();
+  const [params] = useSearchParams();
+  const next = params.get("next") === "/desk" ? "/desk" : "/restaurant";
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -20,7 +22,7 @@ export default function RestaurantLogin() {
     try {
       const { data } = await publicApi.post("/auth/restaurant/login", { restaurant_code: code, password });
       setToken("restaurant", data.token);
-      nav("/restaurant");
+      nav(next);
     } catch (err) {
       toast.error(errMsg(err));
     } finally {
@@ -29,7 +31,7 @@ export default function RestaurantLogin() {
   };
 
   return (
-    <LoginShell eyebrow="Restaurant dashboard" title="Sign in" subtitle="Use the Restaurant ID and password from your platform provider.">
+    <LoginShell eyebrow={next === "/desk" ? "Order Desk" : "Restaurant dashboard"} title="Sign in" subtitle="Use the Restaurant ID and password from your platform provider.">
       <form onSubmit={submit} className="space-y-5" data-testid="restaurant-login-form">
         <div className="space-y-2">
           <Label htmlFor="rid">Restaurant ID</Label>
@@ -43,7 +45,7 @@ export default function RestaurantLogin() {
           {busy ? "Signing in…" : "Sign in"}
         </Button>
       </form>
-      <QuickEnter kind="restaurant" body={{ restaurant_code: code || "100001" }} onDone={() => nav("/restaurant")} testid="restaurant-quick-enter-button"
+      <QuickEnter kind="restaurant" body={{ restaurant_code: code || "100001" }} onDone={() => nav(next)} testid="restaurant-quick-enter-button"
         hint="Opens the Restaurant ID typed above, or the sample restaurant (100001) if empty." />
     </LoginShell>
   );

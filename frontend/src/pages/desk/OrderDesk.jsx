@@ -1,0 +1,57 @@
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { LogOut } from "lucide-react";
+import { restApi, clearToken, getToken } from "@/lib/api";
+import { useInterval } from "@/lib/realtime";
+import { RequestBoard } from "@/components/RequestBoard";
+import { Logo } from "@/pages/admin/AdminHome";
+
+export default function OrderDesk() {
+  const nav = useNavigate();
+  const [data, setData] = useState(null);
+  const [now, setNow] = useState(new Date());
+
+  const load = useCallback(async () => {
+    try {
+      const res = await restApi.get("/staff/overview");
+      setData(res.data);
+    } catch (e) {
+      if ([401, 403].includes(e?.response?.status)) {
+        clearToken("restaurant");
+        nav("/restaurant/login?next=/desk", { replace: true });
+      }
+    }
+  }, [nav]);
+
+  useEffect(() => {
+    if (!getToken("restaurant")) {
+      nav("/restaurant/login?next=/desk", { replace: true });
+      return;
+    }
+    load();
+  }, [load, nav]);
+  useInterval(() => {
+    setNow(new Date());
+    load();
+  }, 30000);
+
+  if (!data) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
+  const r = data.restaurant;
+
+  return (
+    <div className="kiosk min-h-screen bg-[var(--paper)]" data-testid="order-desk">
+      <header className="flex items-center gap-4 px-6 py-4 bg-white border-b border-[var(--line)]">
+        <Logo r={r} size="h-11 w-11" />
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-xl truncate" data-testid="order-desk-restaurant-name">{r.name}</div>
+          <div className="text-xs text-[var(--muted)]">Order Desk · all tables</div>
+        </div>
+        <div className="text-3xl font-semibold tabular-nums">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+        <button onClick={() => { clearToken("restaurant"); nav("/restaurant/login?next=/desk"); }} className="ml-4 flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="order-desk-logout-button">
+          <LogOut className="h-4 w-4" /> Sign out
+        </button>
+      </header>
+      <main className="p-5"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} /></main>
+    </div>
+  );
+}
