@@ -46,7 +46,10 @@ export const ItemDialog = ({ rid, item, categories, onClose, onSaved }) => {
         <DialogHeader><DialogTitle className="font-display text-2xl">{item?.id ? "Edit item" : "New menu item"}</DialogTitle></DialogHeader>
         <form onSubmit={save} className="space-y-4" data-testid="item-form">
           <div className="flex gap-4">
-            <ImageUpload value={form.image_url} onChange={set("image_url")} testid="item-image-upload" className="h-28 w-28 shrink-0" />
+            <div className="shrink-0 space-y-1.5">
+              <Label>Photo <span className="text-[var(--muted)] font-normal">(optional)</span></Label>
+              <ImageUpload value={form.image_url} onChange={set("image_url")} testid="item-image-upload" className="h-28 w-28" />
+            </div>
             <div className="flex-1 space-y-3">
               <div className="space-y-1.5"><Label>Name</Label><Input required value={form.name} onChange={set("name")} data-testid="item-name-input" /></div>
               <div className="space-y-1.5"><Label>Price</Label><Input required type="number" step="0.01" min="0" value={form.price} onChange={set("price")} data-testid="item-price-input" /></div>

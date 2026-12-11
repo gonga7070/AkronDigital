@@ -17,10 +17,10 @@ const PasswordCell = ({ r }) => {
   const [show, setShow] = useState(false);
   if (!r.password) return <span className="text-xs text-[var(--muted)]">Reset password to see it</span>;
   return (
-    <span className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+    <span className="flex items-center gap-2">
       <span className="font-mono-d whitespace-nowrap" data-testid={`restaurant-password-${r.code}`}>{show ? r.password : "••••••••"}</span>
-      <button onClick={() => setShow(!show)} className="p-1.5 rounded hover:bg-[var(--paper)]" data-testid={`toggle-password-${r.code}`}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
-      <button onClick={() => { navigator.clipboard?.writeText(r.password); toast.success("Password copied"); }} className="p-1.5 rounded hover:bg-[var(--paper)]" data-testid={`copy-password-${r.code}`}><Copy className="h-4 w-4" /></button>
+      <button onClick={(e) => { e.stopPropagation(); setShow(!show); }} className="p-1.5 rounded hover:bg-[var(--paper)]" data-testid={`toggle-password-${r.code}`}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+      <button onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(r.password); toast.success("Password copied"); }} className="p-1.5 rounded hover:bg-[var(--paper)]" data-testid={`copy-password-${r.code}`}><Copy className="h-4 w-4" /></button>
     </span>
   );
 };

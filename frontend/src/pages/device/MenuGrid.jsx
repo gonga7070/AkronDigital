@@ -33,9 +33,11 @@ export const Stepper = ({ qty, onChange, id }) => (
 
 const ItemCard = ({ item, currency, qty, setQty, brand }) => (
   <div className="rise rounded-3xl bg-white border border-[var(--line)] overflow-hidden flex flex-col" data-testid={`customer-item-${item.id}`}>
-    <div className="aspect-[4/3] bg-[var(--paper)] overflow-hidden">
-      {item.image_url && <img src={imgSrc(item.image_url)} alt={item.name} className="h-full w-full object-cover" />}
-    </div>
+    {item.image_url && (
+      <div className="aspect-[4/3] bg-[var(--paper)] overflow-hidden">
+        <img src={imgSrc(item.image_url)} alt={item.name} className="h-full w-full object-cover" />
+      </div>
+    )}
     <div className="p-5 flex flex-col flex-1">
       <div className="font-serif-d text-xl leading-tight">{item.name}</div>
       <p className="text-sm text-[var(--muted)] mt-1.5 flex-1">{item.description}</p>
