@@ -1,0 +1,29 @@
+{
+  "summary": "Iteration 3: tested 'Waiting -> Delivered' request flow and per-restaurant Menu appearance (light/dark). Everything was run against an isolated TEST_ restaurant (TEST_UI Theme plus pytest TEST_Theme Resto/TEST_Second Resto), never the demo or Ripley's. Backend: 21/21 pytest pass (new test_menu_theme_delivered.py plus the test_staff_order.py regression). Frontend: staff iPad board works. It has Waiting(n)/Delivered/Cancelled tabs, and each card shows the table, item, time, a 'Waiting' chip, one big Delivered button and a cancel X. A request created by the table iPad appeared live over WS, the toast showed, and tapping Delivered moved it to the Delivered tab. The cancel confirm moved it to Cancelled. On the customer iPad, the My requests sheet updated live from Waiting to Delivered, and cancelled requests show 'This request was cancelled.' In the owner console, Profile & account -> menu-theme-select shows toasts and the choice persists after reload. Dark mode is applied on the table iPad (body.menu-dark; dialogs, sheet and cart are dark with readable text) and on the restaurant dashboard (the select listbox is dark). With no reload, the change was picked up after 60s on the iPad and 30s on the dashboard. Owner console, staff iPad and login page stay light, and the class is removed on sign out. Dashboard regression passed: table select, Request waiter, Table Order and the Order toast 'Sent to the desk for Table 3'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Table iPad > My requests sheet (dark mode)", "issues": ["The 2-step progress bars can't be told apart in dark mode. The filled bar is bg-[var(--ink)]=#3f3f46 and the empty one is --line #34343a, so Waiting and Delivered look the same. Use a light fill (e.g. #f4f4f5 or the brand colour) for filled segments in dark mode."]},
+      {"screen": "Table iPad / dashboard (dark mode)", "issues": ["--ink is remapped to #3f3f46, so every bg-[var(--ink)] element turns mid-grey: the active Food/Drinks/Other pill, 'Request the bill', the Request waiter button and the my-requests count badge. They stay readable but lose emphasis. Consider a dedicated dark-mode accent for these primary or active states."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_menu_theme_delivered.py", "/app/backend/tests/test_staff_order.py", "/app/tests/ui_setup_iter3.py", "/app/test_reports/pytest/iter3.xml"],
+  "action_items": [
+    "Make the dark-mode progress bars in MyRequests.jsx visible (filled vs empty)",
+    "Optional: give bg-[var(--ink)] primary/active elements a stronger colour in dark mode",
+    "Demo restaurant 100001 menu_theme is currently 'dark' (updated_at 2026-12-11T01:55:47Z, before this test run; backend log lines 897/957 show PUTs on the demo id before any tester call). The tester did NOT change it. Check whether the user set it. If it was your own test, set it back to light."
+  ],
+  "critical_code_review_comments": [
+    "The 'Waiting (n)' count only shows while the Waiting tab is active. Staff on the Delivered/Cancelled tabs can't see how many requests are pending. Consider always showing the open count.",
+    "Theme pickup depends only on polling (60s on the iPad, 30s on the dashboard). A WS 'restaurant.updated' broadcast on PUT would make it instant (optional).",
+    "Restaurants created before this feature have no menu_theme field (API returns null; Ripley's shows None). The frontend treats this as light, so it works, but you could backfill or default it in the response."
+  ],
+  "updated_files": ["/app/backend/tests/test_menu_theme_delivered.py", "/app/tests/ui_setup_iter3.py"],
+  "success_rate": {"backend": "100% (21/21)", "frontend": "100% functional; 2 dark-mode design nits"},
+  "seed_data_creation": "Created TEST_UI Theme restaurant (tables, TEST_ items, customer + staff iPads, 6 requests) and pytest TEST_ restaurants. All deleted by id afterwards; 0 TEST_ restaurants remain. Demo and Ripley's (188497) data were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/tests/ui_setup_iter3.py to build an isolated TEST_ restaurant with paired customer and staff iPads (tokens go to /tmp/ui_iter3.json). Run it with the 'cleanup' arg afterwards. Set localStorage ts_device_token / ts_restaurant_token / ts_admin_token. Run pytest test_menu_theme_delivered.py and test_staff_order.py (both self-cleaning). Avoid test_tableside_api.py and test_tableside_edge.py on the demo: they reset passwords and regenerate codes."
+}

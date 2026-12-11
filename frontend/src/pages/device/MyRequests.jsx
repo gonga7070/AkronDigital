@@ -10,7 +10,7 @@ const Progress = ({ status }) => {
     <div className="flex gap-1.5 mt-3">
       {["Waiting", "Delivered"].map((l, i) => (
         <div key={l} className="flex-1">
-          <div className={`h-1.5 rounded-full ${i === 0 || done ? "bg-[var(--ink)]" : "bg-[var(--line)]"}`} />
+          <div className={`h-1.5 rounded-full ${i === 0 || done ? "bg-emerald-600" : "bg-[var(--line)]"}`} />
           <div className={`text-[11px] mt-1.5 ${i === 0 || done ? "text-[var(--ink)] font-semibold" : "text-[var(--muted)]"}`}>{l}</div>
         </div>
       ))}
