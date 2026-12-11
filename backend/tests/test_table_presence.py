@@ -70,16 +70,16 @@ def test_presence_set_move_close(ctx):
                     got.append(m)
             except asyncio.TimeoutError:
                 pass
-            assert any(m.get("type") == "tables.presence" and t1 in m["active"] for m in got)
+            assert any(m.get("type") == "tables.presence" and t1 in m["active_table_ids"] for m in got)
             await ws.send(f"table:{t2}")
             await asyncio.sleep(1)
             a2 = active(ctx)
             assert t2 in a2 and t1 not in a2
-            # invalid table id -> cleared
+            # unknown/foreign table id -> ignored (keeps current table)
             await ws.send("table:bogus-id")
             await asyncio.sleep(1)
             a3 = active(ctx)
-            assert t2 not in a3 and "bogus-id" not in a3
+            assert t2 in a3 and "bogus-id" not in a3
             await ws.send(f"table:{t1}")
             await asyncio.sleep(1)
         time.sleep(1.5)

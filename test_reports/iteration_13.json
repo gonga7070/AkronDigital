@@ -1,0 +1,32 @@
+{
+  "summary": "Tested the iPad removal, the menu tab order with Kids, table presence on the Order Desk, and the order/receipt/delivered flow again. Everything requested works. iPad removal: there is no 'iPad' or 'pair' text on any screen checked (landing, owner restaurant list, New restaurant dialog, detail tabs Menu/Tables/Profile & account, delete dialog, settings, the /restaurant menu, the Order Desk). /device and /device/pair redirect to /. All /api/devices/pair, /api/device/*, /api/admin/restaurants/{rid}/devices and /api/admin/devices/* calls return 404/405. /setup returns only {tables}. The Tables tab adds and deletes tables (the TEST_P1 and TEST_P2 tables I added were removed). Menu tabs appear in the order section-food, section-drink, section-kids, section-other. The Kids tab shows only the user's kids category ('Food', kind kids, item 'Mini Burger'), with no games or videos. I did not need a TEST_Kids category. Presence: the desk Tables tab shows the 'Table screens' card with a summary like 'X active · Y inactive'. Table 5 turned active 0.3s after the menu picked it. Switching to table 6 made 5 inactive and 6 active within 0.5s. Reloading the menu kept 6 active. Closing the menu page made 6 inactive within 0.3s. The overview's active_table_ids is correct. An unknown table id sent over the websocket is ignored, and the screen keeps its current table. Only one restaurant exists, so I could not test a table id from another restaurant directly. The code checks restaurant_id. Order flow: a menu order on table 6 reached the desk in 0.8s, the menu's Waiting panel showed 'Waiting', and marking it Delivered removed it from both the desk and the panel.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "Hub.kick (restaurant delete/password reset)", "issue": "kick() removes connections but does not broadcast tables.presence. This is harmless today because the whole restaurant is kicked."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Order Desk > Tables (Table screens card)", "issues": ["The card is about 730px wide even on a 1920px screen, so only about 10 of the 25 table chips show. The rest need horizontal scrolling and have no visible scroll hint. Wrapping the chips or making the card full width would make it easier to scan."]},
+      {"screen": "Owner console > Menu (category kind select / CategoryPicker)", "issues": ["Kinds are listed as Food, Kids, Drink(s), which does not match the Food, Drinks, Kids order on the menu. Cosmetic only."]},
+      {"screen": "Owner console > Tables tab", "issues": ["The X on each table chip deletes the table at once, with no confirmation or undo."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_ipad_removed.py", "/app/backend/tests/test_table_presence.py", "/app/backend/tests/test_kids_category_order.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Delete or rewrite the obsolete test files that still depend on iPad pairing (pair_code/devices): test_categories_tables_soldout.py, test_menu_theme_delivered.py, test_staff_order.py, test_tableside_api.py, test_tableside_edge.py, test_waiters.py. Their fixtures error out with KeyError 'pair_code' AFTER creating TEST_ restaurants, so those restaurants are never cleaned up. A full suite run left 10 TEST_ restaurants, which I deleted.",
+    "Update /app/memory/test_credentials.md: the 'iPads (devices)' section describes the removed /device pairing.",
+    "Optional: wrap the chips in the Table screens card, or make it wider."
+  ],
+  "critical_code_review_comments": [
+    "In the websocket handler, the 'table:<id>' message checks db.tables against restaurant_id, and an unknown id is ignored. An empty 'table:' clears the table. This is correct.",
+    "Presence is kept in memory per process (Hub). It will be wrong with more than one backend worker or replica, and it resets on restart. Acceptable for now.",
+    "The startup migration (server.py ~L945) changes every category named 'Kids'/'Kids menu' from kind food to kids, across all restaurants, on every startup. It is idempotent but touches user data silently."
+  ],
+  "updated_files": ["/app/backend/tests/test_ipad_removed.py (new)", "/app/backend/tests/test_table_presence.py (expects the active_table_ids broadcast key; unknown id is ignored)", "/app/backend/tests/test_kids_category_order.py (dropped the hardcoded seed item names; user data has 'Mini Burger')"],
+  "success_rate": {"backend": "100% (16/16 relevant tests; legacy iPad-era suites are obsolete)", "frontend": "100%"},
+  "seed_data_creation": "None left behind. Cleaned up: tables TEST_P1/TEST_P2 and TEST_T99, my order request b3ccc004, 6 cancelled TEST_kids requests from test_kids_category_order, and 10 TEST_ restaurants left by the obsolete legacy suites. I did not touch waiters Jessy/jjj, the 'Food' (kids) category, or the pending Table 1 request 9f986239 (16:58, not mine).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run only test_ipad_removed.py, test_table_presence.py and test_kids_category_order.py. The other suites in /app/backend/tests depend on the removed iPad pairing and leave TEST_ restaurants behind. Note that 1-2 other menu screens (for example table 1) may be active from other sessions, so do not assume 0 active."
+}
