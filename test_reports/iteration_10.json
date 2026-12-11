@@ -1,0 +1,25 @@
+{
+  "summary": "Retested (A) dark-mode add buttons and tested (B) the new Vegan flag, on the backend and in the UI. (A) now PASSES: Maison Demo loads with body.menu-dark, and every [data-testid^=add-item-] has computed bg rgba(9,9,11,0.92) with a light icon rgb(244,244,245). With menu-dark removed, the buttons are rgba(255,255,255,0.92) with a dark icon rgb(24,24,27). One reading of rgba(227,227,227) was taken mid-way through the 0.25s background-color transition. Tapping + adds the dish in both modes. (B) PASSES: the backend saves vegan true/false on create and update (default false, 422 on a non-bool value), and the staff menu receives it. In the owner console, the Edit item dialog's item-vegan-switch toggles, saves ('Menu item saved'), stays on when the dialog is reopened, and a leaf shows in the owner list row. On the restaurant menu, vegan-icon-<id> (green-600 rgb(22,163,74)) appears beside the vegan dish in dark and light, and no other dish has a leaf. I could not use 'Buttered pasta' as asked: someone else deleted the whole Kids category during my run (see notes), so I used 'Garden plate' and then set it back to vegan=false.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Menu dark mode", "issues": ["The green-600 leaf (16px) is legible on the dark card but rather dim; green-500/400 in dark mode would stand out more (optional)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_vegan_items.py", "/app/test_reports/pytest/pytest_vegan.xml"],
+  "action_items": [
+    "Seed data changed by someone else during this run (not by this agent): at about 12:46 a DELETE /api/admin/categories/25927957-... (the original Maison Demo 'Kids' category) went through the ingress, removing 'Mini cheeseburger' and 'Buttered pasta'. My browser page still showed Kids afterwards and never reloaded, so it was not my client. A new Kids category (7239c2f9) with a 'Mini Burger' (vegan=true) was created shortly after. Check whether this was intended (user or main agent); if not, restore the original kids items."
+  ],
+  "critical_code_review_comments": [
+    "Seed items that have never been edited have no 'vegan' key (the API returns it as missing/null). The frontend treats that as false, which is fine. Garden plate now has an explicit vegan:false after my restore.",
+    "MenuTab delCat uses window.confirm, and deleting a category also deletes all its items (delete_many) with no undo. Consider a shadcn AlertDialog plus a soft delete, since one click can wipe seed data."
+  ],
+  "updated_files": ["/app/backend/tests/test_vegan_items.py"],
+  "success_rate": {"backend": "100% (5/5)", "frontend": "100% (dark/light add-btn colors, add works in both, vegan switch, owner leaf, menu leaf in both themes)"},
+  "seed_data_creation": "Test-created TEST_vegan_* items were deleted by id (I confirmed none remain). Garden plate: vegan toggled ON, then restored to false. No theme or brand settings were changed (body class was only toggled client-side). Horta Billiard was not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run the backend test with: pytest tests/test_vegan_items.py -n 0. Restaurant login testids: restaurant-login-id-input / restaurant-login-password-input. Owner item rows: edit-item-<id>, menu-item-row-<id>. The Kids category id changed (now 7239c2f9...), and the old Buttered pasta/Mini cheeseburger ids no longer exist. Allow more than 0.3s after toggling body.menu-dark before reading computed colors (there is a transition)."
+}
