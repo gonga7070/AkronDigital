@@ -284,7 +284,7 @@ class RestaurantUpdate(BaseModel):
 
 class CategoryIn(BaseModel):
     name: str = Field(min_length=1, max_length=60)
-    kind: Literal["food", "drink"]
+    kind: Literal["food", "kids", "drink"]
     sort_order: int = 0
 
 
@@ -924,7 +924,7 @@ async def insert_request(rid: str, table: dict, device_id, body: ServiceRequestI
                 raise HTTPException(400, f"Sorry, {m['name']} is sold out.")
             lines.append({"item_id": m["id"], "name": m["name"], "price": m["price"], "quantity": line.quantity,
                           "kind": cats.get(m["category_id"], "food")})
-        category = "food" if any(li["kind"] == "food" for li in lines) else "drinks"
+        category = "food" if any(li["kind"] in ("food", "kids") for li in lines) else "drinks"
         title = ", ".join(f"{li['quantity']}× {li['name']}" for li in lines)
     elif body.type == "custom":
         if not body.details.strip():
@@ -1003,7 +1003,7 @@ async def seed_demo():
         "brand_color": "#B4532A", "logo_url": "", "status": "active",
         "password_hash": hash_pw(os.environ["DEMO_RESTAURANT_PASSWORD"]), "password_version": 1,
         "created_at": iso(), "updated_at": iso()})
-    cats = [("Starters", "food"), ("Mains", "food"), ("Desserts", "food"), ("Cocktails", "drink"), ("Soft drinks", "drink")]
+    cats = [("Starters", "food"), ("Mains", "food"), ("Desserts", "food"), ("Kids", "kids"), ("Cocktails", "drink"), ("Soft drinks", "drink")]
     cat_ids = {}
     for i, (name, kind) in enumerate(cats):
         cat_ids[name] = new_id()
@@ -1016,6 +1016,8 @@ async def seed_demo():
         ("Mains", "Aged sirloin", "Pommes purée, jus, glazed carrot", 32.0, "/seed/steak.jpg"),
         ("Mains", "House burger", "Brioche, aged cheddar, fries", 18.5, "/seed/burger.jpg"),
         ("Desserts", "Hazelnut choux", "Praline cream, sea salt", 9.0, "/seed/pastry.jpg"),
+        ("Kids", "Mini cheeseburger", "With fries and ketchup", 9.5, ""),
+        ("Kids", "Buttered pasta", "Penne, butter, parmesan", 8.0, ""),
         ("Cocktails", "Smoked Negroni", "Gin, vermouth, bitter, orange", 13.0, "/seed/negroni.jpg"),
         ("Cocktails", "Dry Martini", "Gin, dry vermouth, olive", 12.0, "/seed/martini.jpg"),
         ("Cocktails", "Strawberry spritz", "Aperitivo, strawberry, soda", 11.0, "/seed/pink.jpg"),
@@ -1048,6 +1050,7 @@ async def startup():
     await db.devices.create_index("pair_code")
     await db.requests.create_index([("restaurant_id", 1), ("status", 1), ("created_at", 1)])
     await db.requests.create_index([("restaurant_id", 1), ("table_id", 1), ("created_at", -1)])
+    await db.categories.update_many({"kind": "food", "name": {"$regex": "^kids", "$options": "i"}}, {"$set": {"kind": "kids"}})
     await db.login_attempts.create_index([("identifier", 1), ("at", 1)])
     await db.files.create_index("storage_path")
     await seed_admin()

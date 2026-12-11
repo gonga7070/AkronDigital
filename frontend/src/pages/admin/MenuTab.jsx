@@ -27,7 +27,7 @@ const CategoryForm = ({ rid, onDone }) => {
       <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="New category" data-testid="category-name-input" />
       <Select value={kind} onValueChange={setKind}>
         <SelectTrigger className="w-28" data-testid="category-kind-select"><SelectValue /></SelectTrigger>
-        <SelectContent><SelectItem value="food">Food</SelectItem><SelectItem value="drink">Drink</SelectItem></SelectContent>
+        <SelectContent><SelectItem value="food">Food</SelectItem><SelectItem value="kids">Kids</SelectItem><SelectItem value="drink">Drink</SelectItem></SelectContent>
       </Select>
       <Button type="submit" size="icon" className="shrink-0 bg-[var(--ink)]" data-testid="add-category-button"><Plus className="h-4 w-4" /></Button>
     </form>
