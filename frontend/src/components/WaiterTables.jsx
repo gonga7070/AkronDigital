@@ -108,17 +108,17 @@ const TableStatus = ({ tables, activeIds, owners, dark }) => {
   const active = new Set(activeIds);
   const card = dark ? "bg-[#1c1d19] border-white/15" : "bg-white border-[var(--line)]";
   return (
-    <div className={`rounded-lg border p-4 space-y-3 ${card}`} data-testid="table-status">
+    <div className={`rounded-lg border p-4 space-y-3 lg:sticky lg:top-4 ${card}`} data-testid="table-status">
       <div className="flex items-baseline justify-between gap-3">
         <div className="font-semibold">Table screens</div>
         <div className="text-sm opacity-70" data-testid="table-status-summary">{active.size} active · {tables.length - active.size} inactive</div>
       </div>
-      <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain pb-1">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain pb-1 lg:pb-0 lg:grid lg:grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] lg:overflow-x-visible lg:max-h-[calc(100vh-14rem)] lg:overflow-y-auto">
         {tables.map((t) => {
           const on = active.has(t.id);
           return (
             <div key={t.id} data-testid={`table-status-${t.number}`} data-active={on ? "true" : "false"} title={owners[t.id] ? `Waiter: ${owners[t.id]}` : ""}
-              className={`shrink-0 h-14 min-w-16 px-3 rounded-lg border flex flex-col items-center justify-center ${on
+              className={`shrink-0 min-w-16 lg:min-w-0 h-14 px-2 rounded-lg border flex flex-col items-center justify-center ${on
                 ? (dark ? "border-emerald-400/50 bg-emerald-400/10" : "border-emerald-600/40 bg-emerald-50")
                 : (dark ? "border-white/10 opacity-50" : "border-[var(--line)] opacity-60")}`}>
               <span className="font-semibold tabular-nums">{t.number}</span>
@@ -139,13 +139,15 @@ export const WaiterTables = ({ api, waiters, tables, activeIds = [], onChanged, 
   const owners = {};
   waiters.forEach((w) => w.table_ids.forEach((t) => { owners[t] = w.name; }));
   return (
-    <div className="space-y-3 max-w-4xl" data-testid="waiter-tables">
-      <TableStatus tables={tables} activeIds={activeIds} owners={owners} dark={dark} />
-      <p className="text-sm opacity-70">Type your name and tap the tables you're serving. New orders from those tables will show your name. Tap the pencil to change it later.</p>
-      {waiters.map((w) => editing === w.id
-        ? <WaiterEditor key={w.id} api={api} waiter={w} tables={tables} owners={owners} onChanged={onChanged} onDone={() => setEditing(null)} dark={dark} />
-        : <WaiterSummary key={w.id} waiter={w} tables={tables} onEdit={() => setEditing(w.id)} dark={dark} />)}
-      <WaiterEditor api={api} tables={tables} owners={owners} onChanged={onChanged} dark={dark} />
+    <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] gap-4 items-start max-w-[1400px]" data-testid="waiter-tables">
+      <div className="lg:order-2"><TableStatus tables={tables} activeIds={activeIds} owners={owners} dark={dark} /></div>
+      <div className="space-y-3 min-w-0 lg:order-1">
+        <p className="text-sm opacity-70">Type your name and tap the tables you're serving. New orders from those tables will show your name. Tap the pencil to change it later.</p>
+        {waiters.map((w) => editing === w.id
+          ? <WaiterEditor key={w.id} api={api} waiter={w} tables={tables} owners={owners} onChanged={onChanged} onDone={() => setEditing(null)} dark={dark} />
+          : <WaiterSummary key={w.id} waiter={w} tables={tables} onEdit={() => setEditing(w.id)} dark={dark} />)}
+        <WaiterEditor api={api} tables={tables} owners={owners} onChanged={onChanged} dark={dark} />
+      </div>
     </div>
   );
 };
