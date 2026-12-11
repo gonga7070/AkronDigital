@@ -852,6 +852,18 @@ async def set_sold_out(iid: str, body: SoldOutIn, p=Depends(require_staff)):
     return item
 
 
+@api.post("/staff/items/all-available")
+async def mark_all_available(p=Depends(require_staff)):
+    rid = p["restaurant_id"]
+    items = await db.menu_items.find({"restaurant_id": rid, "sold_out": True}, NO_ID).to_list(500)
+    if items:
+        await db.menu_items.update_many({"restaurant_id": rid, "sold_out": True}, {"$set": {"sold_out": False}})
+        for item in items:
+            await hub.broadcast(rid, {"type": "menu.updated", "item": {**item, "sold_out": False}}, "*")
+    return {"updated": len(items)}
+
+
+
 @api.patch("/staff/requests/{req_id}")
 async def update_request_status(req_id: str, body: StatusIn, p=Depends(require_staff)):
     req = await db.requests.find_one({"id": req_id, "restaurant_id": p["restaurant_id"]}, NO_ID)

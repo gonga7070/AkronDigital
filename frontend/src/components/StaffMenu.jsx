@@ -18,10 +18,30 @@ export const StaffMenu = ({ api, menu, currency, onChanged, dark }) => {
     }
   };
   const card = dark ? "bg-[#1c1d19] border-white/15" : "bg-white border-[var(--line)]";
+  const soldCount = menu.items.filter((i) => i.available && i.sold_out).length;
+  const [allBusy, setAllBusy] = useState(false);
+  const markAll = async () => {
+    setAllBusy(true);
+    try {
+      const { data } = await api.post("/staff/items/all-available");
+      toast.success(`${data.updated} item${data.updated === 1 ? "" : "s"} available again`);
+      onChanged();
+    } catch (e) {
+      toast.error(errMsg(e));
+    } finally {
+      setAllBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-8" data-testid="staff-menu">
-      <p className="text-sm opacity-70">Switch an item to <b>Sold out</b> and customers will see it greyed out and can't order it.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm opacity-70">Switch an item to <b>Sold out</b> and customers will see it greyed out and can't order it.</p>
+        <button onClick={markAll} disabled={!soldCount || allBusy} data-testid="mark-all-available-button"
+          className={`h-11 px-5 rounded-full text-sm font-semibold border transition-[opacity,transform] active:scale-95 disabled:opacity-40 ${dark ? "bg-[#f4f4f5] text-[#18181b] border-transparent" : "bg-white text-[#18181b] border-[var(--line)]"}`}>
+          {allBusy ? "Updating…" : soldCount ? `Mark all available (${soldCount} sold out)` : "All items available"}
+        </button>
+      </div>
       {menu.categories.map((c) => {
         const items = menu.items.filter((i) => i.category_id === c.id && i.available);
         if (!items.length) return null;
