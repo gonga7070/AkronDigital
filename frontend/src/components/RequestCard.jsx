@@ -2,19 +2,19 @@ import { CheckCheck, X } from "lucide-react";
 import { clock, minutesAgo, money } from "@/lib/api";
 import { CATEGORIES, STATUS } from "@/lib/requestMeta";
 
-const Dash = () => <div className="border-t border-dashed border-current opacity-30 my-3" />;
+const Dash = () => <div className="border-t border-dashed border-current opacity-20 my-3" />;
 
 const Lines = ({ req, currency }) => {
   if (req.items?.length) {
     return req.items.map((i) => (
       <div key={i.item_id} className="flex gap-2 text-sm">
-        <span className="w-8 shrink-0 font-bold">{i.quantity}×</span>
+        <span className="w-8 shrink-0 font-semibold font-mono-d">{i.quantity}×</span>
         <span className="flex-1">{i.name}</span>
-        <span className="tabular-nums">{money(i.price * i.quantity, currency)}</span>
+        <span className="tabular-nums font-mono-d">{money(i.price * i.quantity, currency)}</span>
       </div>
     ));
   }
-  return <div className="text-base font-bold uppercase">{req.title}</div>;
+  return <div className="text-base font-semibold">{req.title}</div>;
 };
 
 export const RequestCard = ({ req, onStatus, dark, currency }) => {
@@ -23,40 +23,40 @@ export const RequestCard = ({ req, onStatus, dark, currency }) => {
   const bill = req.type === "bill";
   const open = ["pending", "accepted", "in_progress"].includes(req.status);
   const total = req.items?.reduce((s, i) => s + i.price * i.quantity, 0);
-  const paper = bill ? "bg-amber-300 text-[var(--ink)] border-amber-500" : dark ? "bg-[#1c1d19] text-stone-100 border-white/20" : "bg-white text-[#18181b] border-[#18181b]";
+  const paper = bill ? "bg-amber-100 text-[var(--ink)] border-amber-400" : dark ? "bg-[#1c1d19] text-stone-100 border-white/15" : "bg-white text-[#18181b] border-[#d4d4d8]";
   return (
-    <div data-testid={`request-card-${req.id}`} className={`font-mono-d border-2 rounded-none p-4 shadow-[4px_4px_0_0_rgba(0,0,0,0.12)] ${paper}`}>
-      <div className="flex items-baseline justify-between">
-        <span className="text-2xl font-bold" data-testid={`request-table-${req.id}`}>TABLE {req.table_number}</span>
-        <span className="text-sm tabular-nums" data-testid={`request-time-${req.id}`}>{clock(req.created_at)}</span>
+    <div data-testid={`request-card-${req.id}`} className={`border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow ${paper}`}>
+      <div className="flex items-center justify-between">
+        <span className={`text-lg font-bold px-2.5 py-0.5 rounded-md ${bill ? "bg-amber-400" : "bg-[#18181b] text-white"}`} data-testid={`request-table-${req.id}`}>Table {req.table_number}</span>
+        <span className="text-sm tabular-nums font-mono-d" data-testid={`request-time-${req.id}`}>{clock(req.created_at)}</span>
       </div>
-      <div className="flex justify-between text-[11px] uppercase tracking-wider opacity-70 mt-1">
+      <div className="flex justify-between text-xs opacity-60 mt-2">
         <span>{bill ? "Bill request" : meta.label}{req.source === "staff" && " · staff"}</span>
         <span>{minutesAgo(req.created_at)}</span>
       </div>
       <Dash />
       <div className="space-y-1" data-testid={`request-title-${req.id}`}><Lines req={req} currency={currency} /></div>
       {req.items?.length > 0 && req.details && <div className="text-sm mt-1">{req.details}</div>}
-      {req.note && <div className="text-sm mt-2">NOTE: {req.note}</div>}
+      {req.note && <div className="text-sm mt-2 px-2 py-1 rounded bg-black/5">Note: {req.note}</div>}
       {total > 0 && (
         <>
           <Dash />
-          <div className="flex justify-between text-sm font-bold"><span>TOTAL</span><span className="tabular-nums">{money(total, currency)}</span></div>
+          <div className="flex justify-between text-sm font-semibold"><span>Total</span><span className="tabular-nums font-mono-d">{money(total, currency)}</span></div>
         </>
       )}
       <Dash />
       <div className="flex items-center justify-between text-xs">
-        <span className="opacity-60">#{req.id.slice(0, 6).toUpperCase()}</span>
-        <span className={`px-2 py-0.5 border font-bold uppercase ${st.chip}`} data-testid={`request-status-${req.id}`}>{st.label}</span>
+        <span className="opacity-50 font-mono-d">#{req.id.slice(0, 6).toUpperCase()}</span>
+        <span className={`px-2 py-0.5 border rounded-full font-semibold ${st.chip}`} data-testid={`request-status-${req.id}`}>{st.label}</span>
       </div>
       {open && (
         <div className="flex gap-2 mt-3">
           <button onClick={() => onStatus(req, "completed")} data-testid={`complete-${req.id}`}
-            className="flex-1 h-12 rounded-none bg-[#18181b] text-white font-bold uppercase tracking-wider flex items-center justify-center gap-2 active:translate-y-px">
+            className="flex-1 h-12 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-2 transition-colors active:scale-[0.98]">
             <CheckCheck className="h-5 w-5" /> Delivered
           </button>
           <button onClick={() => window.confirm("Cancel this request?") && onStatus(req, "cancelled")} data-testid={`cancel-${req.id}`}
-            className="h-12 w-12 shrink-0 rounded-none border-2 border-current grid place-items-center opacity-60 hover:opacity-100">
+            className="h-12 w-12 shrink-0 rounded-md border border-current grid place-items-center opacity-50 hover:opacity-100 transition-opacity">
             <X className="h-4 w-4" />
           </button>
         </div>
