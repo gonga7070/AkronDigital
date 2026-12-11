@@ -79,12 +79,12 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuth
     chime();
   };
 
-  const tabCls = (on) => on ? (dark ? "bg-[#f4f4f5] text-[#18181b]" : "bg-white text-[#18181b] font-semibold ring-1 ring-black/10") : (dark ? "text-stone-400 hover:text-white" : "text-[var(--muted)] hover:text-[#18181b]");
+  const tabCls = (on) => on ? (dark ? "bg-[#3a3a40] text-white font-semibold ring-1 ring-white/10" : "bg-white text-[#18181b] font-semibold ring-1 ring-black/10") : (dark ? "text-stone-400 hover:text-white" : "text-[var(--muted)] hover:text-[#18181b]");
 
   return (
     <div className="space-y-5" data-testid="request-board">
       <div className="flex flex-wrap items-center gap-3">
-        <div className={`flex rounded-full p-1 border ${dark ? "border-white/10" : "border-[var(--line)] bg-[#ececee]"}`}>
+        <div className={`flex rounded-full p-1 border ${dark ? "border-white/10 bg-black/30" : "border-[var(--line)] bg-[#ececee]"}`}>
           {SCOPES.map(([k, l]) => <button key={k} onClick={() => setScope(k)} data-testid={`scope-${k}`} className={`px-4 h-9 rounded-full text-sm font-medium transition-colors ${tabCls(scope === k)}`}>{l}{k === "open" && scope === "open" ? ` (${reqs.length})` : ""}</button>)}
         </div>
         <Filters tables={tables} table={table} setTable={setTable} category={category} setCategory={setCategory} dark={dark} />

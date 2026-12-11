@@ -42,6 +42,8 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Order Desk cards: table number is plain bold text (black in light, white in dark), no black box/border.
 - 2026-12-11: Order Desk tabs (Orders/Menu and Waiting/Delivered/Cancelled): selected tab is white with black text on a light grey track (light mode); others grey text. Customer menu unchanged.
 - 2026-12-11: Order Desk Menu tab: "Mark all available (N sold out)" button (POST /api/staff/items/all-available) clears every sold-out item at once and updates all screens live.
+- 2026-12-11: Order Desk dark mode: selected tabs and Mark all available button are dark grey with white text (mirror of light mode's white buttons).
+
 
 
 

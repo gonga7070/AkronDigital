@@ -38,7 +38,7 @@ export const StaffMenu = ({ api, menu, currency, onChanged, dark }) => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm opacity-70">Switch an item to <b>Sold out</b> and customers will see it greyed out and can't order it.</p>
         <button onClick={markAll} disabled={!soldCount || allBusy} data-testid="mark-all-available-button"
-          className={`h-11 px-5 rounded-full text-sm font-semibold border transition-[opacity,transform] active:scale-95 disabled:opacity-40 ${dark ? "bg-[#f4f4f5] text-[#18181b] border-transparent" : "bg-white text-[#18181b] border-[var(--line)]"}`}>
+          className={`h-11 px-5 rounded-full text-sm font-semibold border transition-[opacity,transform] active:scale-95 disabled:opacity-40 ${dark ? "bg-[#2a2a2e] text-white border-white/15" : "bg-white text-[#18181b] border-[var(--line)]"}`}>
           {allBusy ? "Updating…" : soldCount ? `Mark all available (${soldCount} sold out)` : "All items available"}
         </button>
       </div>
