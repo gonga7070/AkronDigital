@@ -14,7 +14,7 @@ const OtherSection = ({ onService }) => (
         const label = t === "waiter" ? "Call waiter" : t === "bill" ? "Request the bill" : CATEGORIES[t].label;
         return (
           <button key={t} onClick={() => onService(t)} data-testid={`other-${t}-button`}
-            className={`h-32 rounded-2xl flex flex-col items-center justify-center gap-2 text-lg font-semibold ${t === "bill" ? "glass-ink" : "glass"}`}>
+            className="h-32 rounded-2xl flex flex-col items-center justify-center gap-2 text-lg font-semibold glass">
             <Icon className="h-7 w-7" strokeWidth={1.7} />{label}
           </button>
         );
