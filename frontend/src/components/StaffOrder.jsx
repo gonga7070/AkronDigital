@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Lock, BellRing, KeyRound } from "lucide-react";
 import { errMsg } from "@/lib/api";
@@ -6,8 +6,10 @@ import { TableLockDialog } from "./TableLockDialog";
 import { MenuGrid } from "@/pages/device/MenuGrid";
 import { Cart } from "@/pages/device/ServicePanel";
 import { ServiceDialog } from "@/pages/device/ServiceDialog";
+import { TableWaiting } from "./TableWaiting";
+import { useInterval } from "@/lib/realtime";
 
-export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand }) => {
+export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, reqVersion }) => {
   const tableKey = `ts_table_${restaurantId}`;
   const [tableId, setTableIdState] = useState(() => localStorage.getItem(tableKey) || "");
   const [lockOpen, setLockOpen] = useState(false);
@@ -20,6 +22,20 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand })
   const [busy, setBusy] = useState(false);
   const available = useMemo(() => ({ ...menu, items: menu.items.filter((i) => i.available) }), [menu]);
   const table = tables.find((t) => t.id === tableId);
+  const [waiting, setWaiting] = useState([]);
+  const loadWaiting = useCallback(async () => {
+    if (!tableId) return setWaiting([]);
+    try {
+      const { data } = await api.get("/staff/requests", { params: { scope: "open", table_id: tableId } });
+      setWaiting(data);
+    } catch {
+      // keep last list on a failed refresh
+    }
+  }, [api, tableId]);
+  useEffect(() => {
+    loadWaiting();
+  }, [loadWaiting, reqVersion]);
+  useInterval(loadWaiting, 20000);
 
   const send = async (body) => {
     if (!table) {
@@ -31,6 +47,7 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand })
       await api.post("/staff/requests", { ...body, table_id: tableId });
       toast.success(`Sent to the desk for Table ${table.number}`);
       setService(null);
+      loadWaiting();
       return true;
     } catch (e) {
       toast.error(errMsg(e));
@@ -69,6 +86,7 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand })
         <MenuGrid menu={available} currency={currency} cart={cart} setCart={setCart} brand={brand} onService={setService} />
         <aside className="p-6 lg:pl-0 lg:sticky lg:top-4 h-fit">
           <Cart menu={available} currency={currency} cart={cart} setCart={setCart} onSendOrder={sendOrder} busy={busy} brand={brand} />
+          <TableWaiting reqs={waiting} currency={currency} />
         </aside>
       </div>
       <ServiceDialog type={service} onClose={() => setService(null)} onSend={send} busy={busy} brand={brand} />

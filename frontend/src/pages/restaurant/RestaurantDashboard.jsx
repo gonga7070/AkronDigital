@@ -32,8 +32,10 @@ export default function RestaurantDashboard() {
     load();
   }, [load, nav]);
   useInterval(load, 30000);
+  const [reqVersion, setReqVersion] = useState(0);
   useRealtime("restaurant", useCallback((m) => {
     if (m.type === "menu.updated") load();
+    if (m.type?.startsWith("request.")) setReqVersion((v) => v + 1);
   }, [load]), !!data);
 
   if (!data) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
@@ -51,7 +53,7 @@ export default function RestaurantDashboard() {
         </div>
       </header>
       <main className="max-w-[1500px] mx-auto px-5 sm:px-8 py-8">
-        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand="var(--btn)" />
+        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand="var(--btn)" reqVersion={reqVersion} />
       </main>
       <footer className="max-w-[1500px] mx-auto px-5 sm:px-8 pb-8 flex justify-center">
         <LockedSignOut api={restApi} onSignOut={() => { clearToken("restaurant"); nav("/restaurant/login"); }} />
