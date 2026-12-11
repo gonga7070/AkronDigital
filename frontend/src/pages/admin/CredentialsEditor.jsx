@@ -84,7 +84,7 @@ export const CredentialsEditor = ({ r, onSaved }) => {
         title="Save new sign-in details?"
         description={<ul className="list-disc pl-5 space-y-1">
           {codeChanged && <li>ID number changes from <b>{r.code}</b> to <b>{code}</b>. Staff must use the new ID to sign in.</li>}
-          {pw && <li>Password changes. Everyone signed in at this restaurant is signed out.</li>}
+          {pw && <li>Password changes for new sign-ins. Menus and dashboards that are already open stay signed in.</li>}
         </ul>} />
     </div>
   );

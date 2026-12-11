@@ -1,0 +1,29 @@
+{
+  "summary": "Retest of the sign-out bug fix and the menu category chip strip width, on a TEST_Signout restaurant (demo 000000 not touched). Backend: 5/5 pytest pass. Restaurant token exp is 365 days. Password change (PUT credentials), reset-password and ID change keep the old token working (GET /api/staff/overview 200). Inactive returns 403 'This restaurant account is not active.' and login is blocked; marking active restores the old token and login. Frontend: Menu and Dashboard stay signed in after reload, after a backend restart (table choice kept too), after an Owner Console UI password and ID change, and after Generate random password. Dashboard Sign out clears only the desk token and the Menu stays in. Menu Sign out (Restaurant ID lock) clears only the restaurant token and the Dashboard stays in. A wrong ID does not sign out. Mark inactive sends both open pages to sign-in, each with the toast 'This restaurant account is not active.' Mark active lets them sign in again. Chip strip: at 1366px it matches the tabs pill (438px, left 57 to right 495) and scrolls inside (scrollWidth 880, overflow-x auto). At 390px the strip is 310px and the tabs 316px, and the page has no horizontal overflow.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "/api/auth/restaurant/login, reset-password, PUT credentials", "issue": "Dead code: the 'pv' claim is still added to the JWT and password_version is still incremented, but nothing checks them any more. Harmless, but it could confuse future changes."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ProfileTab Generate random password confirm dialog", "issue": "Copy is now wrong: it says 'everyone signed in at this restaurant is signed out', but sessions now stay signed in.", "selector": "reset-confirm (ProfileTab.jsx line 64)", "priority": "MEDIUM"},
+      {"component": "CredentialsEditor save confirm", "issue": "Copy is now wrong: the bullet says 'Password changes. Everyone signed in at this restaurant is signed out.' Suggested: 'Open menus and dashboards stay signed in.'", "selector": "cred-confirm (CredentialsEditor.jsx line 87)", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_session_persistence.py", "/app/backend/tests/setup_signout_ui.py", "/app/test_reports/pytest/session_persistence.xml"],
+  "action_items": [
+    "Update the stale 'signed out' copy in ProfileTab.jsx:64 (reset-confirm description) and CredentialsEditor.jsx:87 so it says open menus and dashboards stay signed in.",
+    "Optional: remove the unused pv claim and password_version bumps."
+  ],
+  "critical_code_review_comments": [
+    "principal_from_token only checks that the restaurant exists and is active. Revocation now relies only on status or delete, which is what was asked for. Note that a leaked token stays valid for 365 days even after a password change, so think about adding a 'sign out all devices' owner action later.",
+    "load() in OrderDesk and RestaurantDashboard clears the token only on 401 or 403. 5xx errors and network errors (seen during the backend restart) do not sign out. Correct."
+  ],
+  "updated_files": ["/app/backend/tests/test_session_persistence.py", "/app/backend/tests/setup_signout_ui.py"],
+  "success_rate": {"backend": "100%", "frontend": "100% functional (2 stale copy strings)"},
+  "seed_data_creation": "Created TEST_SignoutAPI and TEST_Signout restaurants and deleted both by id. Only 'Grill House' and 'Maison Demo (sample)' remain, both active and untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use setup_signout_ui.py create or delete to make a TEST_ restaurant with 10 categories. Restaurant login testids: restaurant-login-id-input, restaurant-login-password-input, restaurant-login-submit-button. Menu sign out goes through restaurant-logout-button, then signout-lock-code-input and signout-lock-submit-button. After Generate random password, the credentials dialog must be closed (Done or Escape) before clicking restaurant-status-toggle."
+}

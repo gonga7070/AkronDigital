@@ -61,7 +61,7 @@ const AccountCard = ({ r, onSaved }) => {
         <CredentialsEditor key={r.code} r={r} onSaved={onSaved} />
         <Button variant="outline" className="w-full rounded-full" onClick={() => setAskReset(true)} data-testid="reset-password-button">Generate random password</Button>
         <ConfirmDialog open={askReset} onOpenChange={setAskReset} onConfirm={reset} confirmLabel="Generate password" testid="reset-confirm"
-          title="Generate a new password?" description="The old password stops working and everyone signed in at this restaurant is signed out." />
+          title="Generate a new password?" description="The old password stops working for new sign-ins. Menus and dashboards that are already open stay signed in." />
       </div>
       <CredentialsDialog creds={creds} onClose={() => setCreds(null)} title="New password generated" />
       <DeleteRestaurant r={r} />
