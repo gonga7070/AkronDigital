@@ -7,13 +7,13 @@ const TableChips = ({ tables, picked, owners, mine, onToggle, dark, wid }) => {
   const free = tables.filter((t) => !owners[t.id] || mine.includes(t.id));
   if (!free.length) return <p className="text-sm opacity-60" data-testid={`waiter-${wid}-no-tables`}>All tables already have a waiter.</p>;
   return (
-  <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain snap-x py-1" style={{ WebkitOverflowScrolling: "touch" }} data-testid={`waiter-${wid}-table-strip`}>
+  <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain snap-x py-1 px-1 -mx-1" style={{ WebkitOverflowScrolling: "touch" }} data-testid={`waiter-${wid}-table-strip`}>
     {free.map((t) => {
       const on = picked.includes(t.id);
       return (
         <button key={t.id} onClick={() => onToggle(t.id)} aria-pressed={on} data-testid={`waiter-${wid}-table-${t.number}`}
           className={`shrink-0 snap-start h-11 min-w-11 px-3 rounded-lg border text-sm font-semibold tabular-nums transition-[background-color,color,border-color,transform] active:scale-95 ${on
-            ? (dark ? "bg-white text-[#18181b] border-white" : "bg-[#18181b] text-white border-[#18181b]")
+            ? (dark ? "bg-[#fafafa] text-[#18181b] border-[#fafafa]" : "bg-[#18181b] text-white border-[#18181b]")
             : (dark ? "border-white/10 text-stone-400" : "border-[var(--line)] text-[var(--muted)]")}`}>
           {t.number}
         </button>
@@ -47,7 +47,7 @@ const WaiterEditor = ({ api, waiter, tables, owners, onChanged, onDone, dark }) 
   const [busy, setBusy] = useState(false);
   const wid = waiter?.id || "new";
   const toggle = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const dirty = !waiter || name !== waiter.name || picked.join() !== waiter.table_ids.join();
+  const dirty = !waiter || name !== waiter.name || [...picked].sort().join() !== [...waiter.table_ids].sort().join();
 
   const save = async () => {
     if (!name.trim()) return toast.error("Enter the waiter's name");
@@ -80,10 +80,10 @@ const WaiterEditor = ({ api, waiter, tables, owners, onChanged, onDone, dark }) 
   const card = dark ? "bg-[#1c1d19] border-white/15" : "bg-white border-[var(--line)]";
   return (
     <div className={`rounded-lg border p-4 space-y-3 ${card}`} data-testid={`waiter-${waiter ? "edit" : "row"}-${wid}`}>
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <UserRound className="h-5 w-5 opacity-60 shrink-0" />
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={waiter ? "" : "Waiter name"} maxLength={60}
-          className={`flex-1 min-w-0 h-11 px-3 rounded-lg border bg-transparent font-semibold outline-none ${dark ? "border-white/15" : "border-[var(--line)]"}`}
+          className={`flex-1 min-w-[10rem] h-11 px-3 rounded-lg border bg-transparent font-semibold outline-none ${dark ? "border-white/15" : "border-[var(--line)]"}`}
           data-testid={`waiter-${wid}-name-input`} />
         <button onClick={save} disabled={busy || !dirty} data-testid={`waiter-${wid}-save-button`}
           className={`h-11 px-5 rounded-full border text-sm font-semibold transition-[opacity,transform] active:scale-95 disabled:opacity-40 ${dark ? "bg-[#2a2a2e] text-white border-white/15" : "bg-white text-[#18181b] border-[var(--line)]"}`}>

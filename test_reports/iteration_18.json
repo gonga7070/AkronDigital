@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend-only test of the waiter table picker on Order Desk > Tables, using demo restaurant 000000 with quick entry. Tested at 1366px and 390px, in light and dark mode. Results: light mode chips are correct. Dark mode is broken. At 390px the name input in edit mode is squished. Toggling chips (aria-pressed) works in the Add waiter editor and in edit mode. Tables that belong to another waiter are hidden: the new editor shows only 11-25; Bella's editor shows 1-5 plus the free tables and not Miguel's 6-10. Saving TEST_Waiter with tables 24 and 25 removed 24/25 from the other pickers. Deleting it brought them back. The desktop layout is fine.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TableChips (dark mode, selected)", "issue": "The selected chip's number cannot be read in dark mode. The computed bg is rgb(27,27,31) and the text is #18181b, so dark text sits on a dark background. Root cause: App.css line 127 has the global rule `body.menu-dark .bg-white { background-color: #1b1b1f; }`, which overrides the chip's `bg-white` class. Fix: use a class the override does not touch, e.g. bg-[#f4f4f5] / bg-stone-100 (or var(--btn)) with text-[#18181b] border-transparent.", "selector": "[data-testid^=waiter-][data-testid*=-table-][aria-pressed=true]", "priority": "HIGH"},
+      {"component": "WaiterEditor header row (edit mode, 390px)", "issue": "The name input is squished to 72px wide (shows only 'Bella'). Save, delete and close stay on the same row because the row is `flex items-center gap-3` with no wrap. Fix: add flex-wrap and give the input basis-[calc(100%-2rem)] (or a min width), or put the buttons on their own row on small screens. The Add waiter row is OK at 140px but tight.", "selector": "[data-testid=waiter-{id}-name-input]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "TableChips strip", "issues": ["The strip has py-1 but no horizontal padding, and the first chip sits exactly at the strip's left edge (left=37 = strip left). The focus outline (outline:auto) and the active:scale effect on the first and last chips get clipped by overflow-x-auto. Add px-1 / -mx-1 to the strip, or a focus-visible ring-inset."]},
+      {"screen": "WaiterEditor dirty state", "issue_note": "minor", "issues": ["The `dirty` check uses picked.join() !== waiter.table_ids.join(), which depends on order. If you unselect and reselect the same table, the order changes, so Save turns on even though nothing changed. Compare sorted arrays or sets instead."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Fix the dark mode selected chip: avoid the bg-white class (App.css overrides it in body.menu-dark). Use a near-white class such as bg-[#f4f4f5] with text-[#18181b].",
+    "Fix the 390px edit row: wrap the Save/delete/close buttons below the name input so the input is not squished.",
+    "Add horizontal padding to the chip strip so the first chip's focus ring and border are not clipped.",
+    "Make the dirty check independent of order."
+  ],
+  "critical_code_review_comments": [
+    "The global `body.menu-dark .bg-white` override will break any component that uses bg-white for a light-on-dark selected state. Prefer explicit dark classes.",
+    "The owner filter logic (free = !owners[t.id] || mine.includes(t.id)) is correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "70%"},
+  "seed_data_creation": "Created TEST_Waiter (id f25929e7-a9f9-4656-ac9f-265941682b04, tables 24 and 25) and deleted it through the UI. Bella (1-5) and Miguel (6-10) were never saved and are unchanged.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: /restaurant/login?next=/desk, fill restaurant-login-id-input with 000000, then click restaurant-quick-enter-button. Then click desk-view-tables. Testids: waiter-new-table-N, waiter-{id}-table-N, waiter-{id}-table-strip, waiter-{id}-edit-button/save-button/delete-button/cancel-button/name-input, desk-theme-toggle. In dark mode check getComputedStyle(bg) of the selected chip: it must be light."
+}
