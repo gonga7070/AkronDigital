@@ -8,7 +8,7 @@ import { chime, unlockAudio, audioReady } from "@/lib/sound";
 import { CATEGORIES } from "@/lib/requestMeta";
 import { RequestCard } from "./RequestCard";
 
-const SCOPES = [["open", "Waiting"], ["completed", "Delivered"], ["cancelled", "Cancelled"]];
+const SCOPES = [["open", "Waiting"], ["in_progress", "Pending"], ["completed", "Delivered"]];
 
 const Filters = ({ tables, table, setTable, category, setCategory, waiters, waiter, setWaiter, dark }) => {
   const cls = dark ? "bg-white/5 border-white/10 text-white" : "bg-white";
@@ -96,7 +96,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, waiter
     <div className="space-y-5" data-testid="request-board">
       <div className="flex flex-wrap items-center gap-3">
         <div className={`flex rounded-full p-1 border ${dark ? "border-white/10 bg-black/30" : "border-[var(--line)] bg-[#ececee]"}`}>
-          {SCOPES.map(([k, l]) => <button key={k} onClick={() => setScope(k)} data-testid={`scope-${k}`} className={`px-4 h-9 rounded-full text-sm font-medium transition-colors ${tabCls(scope === k)}`}>{l}{k === "open" && scope === "open" ? ` (${shown.length})` : ""}</button>)}
+          {SCOPES.map(([k, l]) => <button key={k} onClick={() => setScope(k)} data-testid={`scope-${k}`} className={`px-4 h-9 rounded-full text-sm font-medium transition-colors ${tabCls(scope === k)}`}>{l}{["open", "in_progress"].includes(k) && scope === k ? ` (${shown.length})` : ""}</button>)}
         </div>
         <Filters tables={tables} table={table} setTable={setTable} category={category} setCategory={setCategory}
           waiters={withTables} waiter={waiter ? waiter.id : "all"} setWaiter={setWaiterId} dark={dark} />
@@ -111,7 +111,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, waiter
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start" data-testid={`list-${scope}`}>
         {shown.map((r) => <RequestCard key={r.id} req={r} waiter={r.waiter_name || waiterByTable[r.table_id]} onStatus={setStatus} dark={dark} currency={currency} />)}
-        {!shown.length && <div className="text-sm opacity-60 py-10" data-testid="request-board-empty">{waiter ? `Nothing here for ${waiter.name}.` : scope === "open" ? "Nothing waiting. All delivered." : "Nothing here yet."}</div>}
+        {!shown.length && <div className="text-sm opacity-60 py-10" data-testid="request-board-empty">{waiter ? `Nothing here for ${waiter.name}.` : scope === "open" ? "Nothing waiting. All delivered." : scope === "in_progress" ? "No pending orders." : "Nothing here yet."}</div>}
       </div>
     </div>
   );

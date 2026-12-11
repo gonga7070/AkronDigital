@@ -307,7 +307,7 @@ class ServiceRequestIn(BaseModel):
 
 
 class StatusIn(BaseModel):
-    status: Literal["accepted", "in_progress", "completed", "cancelled"]
+    status: Literal["pending", "accepted", "in_progress", "completed", "cancelled"]
 
 
 # ---------- Auth routes ----------
@@ -719,7 +719,7 @@ async def delete_waiter(wid: str, p=Depends(require_staff)):
 
 
 @api.get("/staff/requests")
-async def staff_requests(scope: Literal["open", "completed", "cancelled", "all"] = "open",
+async def staff_requests(scope: Literal["open", "in_progress", "completed", "cancelled", "all"] = "open",
                          table_id: Optional[str] = None, category: Optional[str] = None,
                          p=Depends(require_staff)):
     q = {"restaurant_id": p["restaurant_id"]}
@@ -731,7 +731,7 @@ async def staff_requests(scope: Literal["open", "completed", "cancelled", "all"]
         q["table_id"] = table_id
     if category:
         q["category"] = category
-    sort_dir = 1 if scope == "open" else -1
+    sort_dir = 1 if scope in ("open", "in_progress") else -1
     return await db.requests.find(q, NO_ID).sort("created_at", sort_dir).to_list(300)
 
 
