@@ -8,8 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 import { CredentialsDialog } from "@/components/CredentialsDialog";
 import { CategoryPicker, PRESET_CATEGORIES } from "./CategoryPicker";
+import { ImageUpload } from "@/components/ImageUpload";
 
-const empty = { name: "", tagline: "", currency: "CAD", brand_color: "#B4532A", table_count: "10" };
+const empty = { name: "", tagline: "", currency: "CAD", brand_color: "#B4532A", table_count: "10", logo_url: "" };
 
 export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
   const [form, setForm] = useState(empty);
@@ -48,6 +49,10 @@ export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
           <form onSubmit={submit} className="space-y-4" data-testid="create-restaurant-form">
             <div className="space-y-2"><Label>Restaurant name</Label><Input required value={form.name} onChange={set("name")} data-testid="create-restaurant-name-input" /></div>
             <div className="space-y-2"><Label>Tagline</Label><Input value={form.tagline} onChange={set("tagline")} placeholder="e.g. Coastal kitchen & bar" data-testid="create-restaurant-tagline-input" /></div>
+            <div className="flex items-center gap-4">
+              <ImageUpload value={form.logo_url} onChange={set("logo_url")} testid="create-restaurant-logo" className="h-20 w-20" />
+              <div className="text-sm text-[var(--muted)]"><span className="font-medium text-[var(--ink)]">Logo (optional)</span><br />If you skip it, no logo is shown.</div>
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2"><Label>Currency</Label>
                 <Select value={form.currency} onValueChange={set("currency")}>

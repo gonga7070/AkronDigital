@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, Search, Eye, EyeOff, Copy } from "lucide-react";
+import { Plus, Search, Eye, EyeOff, Copy, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,9 +9,9 @@ import { adminApi, imgSrc } from "@/lib/api";
 import { RESTAURANT_STATUS } from "@/lib/requestMeta";
 import { CreateRestaurantDialog } from "./CreateRestaurantDialog";
 
-export const Logo = ({ r, size = "h-10 w-10" }) => r.logo_url
-  ? <img src={imgSrc(r.logo_url)} alt="" className={`${size} rounded-lg object-cover bg-white border border-[var(--line)]`} />
-  : <div className={`${size} rounded-lg grid place-items-center bg-[var(--btn)] text-[var(--btn-fg)] font-display font-semibold`}>{r.name?.[0]}</div>;
+export const Logo = ({ r, size = "h-10 w-10" }) => (r.logo_url
+  ? <img src={imgSrc(r.logo_url)} alt="" className={`${size} shrink-0 rounded-lg object-cover bg-white border border-[var(--line)]`} data-testid="restaurant-logo" />
+  : null);
 
 const PasswordCell = ({ r }) => {
   const [show, setShow] = useState(false);
@@ -61,7 +61,7 @@ export default function AdminHome() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase tracking-wider text-[var(--muted)]">
-              <tr>{["Restaurant", "ID number", "Password", "Status", "Tables", "Menu items"].map((h) => <th key={h} className="px-5 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
+              <tr>{["Restaurant", "ID number", "Password", "Status", "Tables", "Menu items", ""].map((h, i) => <th key={i} className="px-5 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
             </thead>
             <tbody>
               {filtered.map((r) => (
@@ -78,9 +78,15 @@ export default function AdminHome() {
                   <td className="px-5 py-4"><Badge variant="outline" className={`capitalize ${RESTAURANT_STATUS[r.status]}`}>{r.status}</Badge></td>
                   <td className="px-5 py-4">{r.tables}</td>
                   <td className="px-5 py-4">{r.menu_items}</td>
+                  <td className="px-5 py-4 text-right">
+                    <button onClick={(e) => { e.stopPropagation(); nav(`/admin/restaurants/${r.id}?tab=profile`); }} aria-label={`Edit ${r.name}`}
+                      className="h-9 px-3 rounded-full border border-[var(--line)] bg-white inline-flex items-center gap-1.5 text-xs font-semibold hover:bg-[var(--paper)]" data-testid={`edit-restaurant-${r.code}`}>
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </button>
+                  </td>
                 </tr>
               ))}
-              {!filtered.length && <tr><td colSpan={6} className="px-5 py-14 text-center text-[var(--muted)]">No restaurants yet.</td></tr>}
+              {!filtered.length && <tr><td colSpan={7} className="px-5 py-14 text-center text-[var(--muted)]">No restaurants yet.</td></tr>}
             </tbody>
           </table>
         </div>

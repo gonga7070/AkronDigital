@@ -102,7 +102,7 @@ export const ProfileTab = ({ r, onSaved }) => {
         <h3 className="font-display font-semibold text-xl">Branding & details</h3>
         <div className="flex items-center gap-5">
           <ImageUpload value={form.logo_url} onChange={set("logo_url")} testid="logo-upload" className="h-24 w-24" />
-          <div className="text-sm text-[var(--muted)]">Logo shown on the menu and the Order Desk. Square images work best.</div>
+          <div className="text-sm text-[var(--muted)]">Logo shown on the menu and the Order Desk (optional; with no logo, none is shown). Square images work best.</div>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           {FIELDS.map(([k, label]) => (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { adminApi } from "@/lib/api";
@@ -13,6 +13,8 @@ import { TablesTab } from "./TablesTab";
 export default function RestaurantDetail() {
   const { rid } = useParams();
   const [r, setR] = useState(null);
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState(params.get("tab") || "menu");
 
   const load = useCallback(async () => {
     const { data } = await adminApi.get(`/admin/restaurants/${rid}`);
@@ -40,11 +42,14 @@ export default function RestaurantDetail() {
             <span>{r.currency}</span>
           </div>
         </div>
+        <button onClick={() => setTab("profile")} className="h-10 px-4 rounded-full border border-[var(--line)] bg-white text-sm font-semibold inline-flex items-center gap-2 hover:bg-[var(--paper)] transition-colors" data-testid="edit-restaurant-button">
+          <Pencil className="h-4 w-4" /> Edit name, logo & details
+        </button>
         <a href="/restaurant/login" target="_blank" rel="noreferrer" className="text-sm inline-flex items-center gap-1 hover:text-[var(--accent)]" data-testid="open-restaurant-login-link">
           Restaurant login <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
-      <Tabs defaultValue="menu">
+      <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="bg-white border border-[var(--line)] h-11 p-1 rounded-full">
           <TabsTrigger value="menu" className="rounded-full px-5" data-testid="tab-menu">Menu</TabsTrigger>
           <TabsTrigger value="tables" className="rounded-full px-5" data-testid="tab-tables">Tables</TabsTrigger>
