@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 import { CredentialsDialog } from "@/components/CredentialsDialog";
 
-const empty = { name: "", tagline: "", currency: "EUR", brand_color: "#B4532A" };
+const empty = { name: "", tagline: "", currency: "CAD", brand_color: "#B4532A" };
 
 export const CreateRestaurantDialog = ({ open, onOpenChange, onCreated }) => {
   const [form, setForm] = useState(empty);

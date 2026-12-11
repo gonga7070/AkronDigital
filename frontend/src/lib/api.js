@@ -50,4 +50,4 @@ export const minutesAgo = (iso) => {
   return `${Math.floor(m / 60)} h ${m % 60} min ago`;
 };
 
-export const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "BRL", "AUD", "CAD", "AED", "JPY", "INR", "ZAR", "MXN"];
+export const CURRENCIES = ["CAD", "USD", "EUR", "GBP", "CHF", "BRL", "AUD", "AED", "JPY", "INR", "ZAR", "MXN"];

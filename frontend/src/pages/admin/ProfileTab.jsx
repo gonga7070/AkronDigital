@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ImageUpload } from "@/components/ImageUpload";
 import { CredentialsDialog } from "@/components/CredentialsDialog";
+import { DeleteRestaurant } from "./DeleteRestaurant";
 import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 
 const FIELDS = [["name", "Restaurant name"], ["tagline", "Tagline"], ["address", "Address"], ["phone", "Phone"], ["contact_email", "Contact email"]];
@@ -70,6 +71,7 @@ const AccountCard = ({ r, onSaved }) => {
         <Button variant="outline" className="w-full rounded-full" onClick={reset} data-testid="reset-password-button">Reset password</Button>
       </div>
       <CredentialsDialog creds={creds} onClose={() => setCreds(null)} title="New password generated" />
+      <DeleteRestaurant r={r} />
     </div>
   );
 };

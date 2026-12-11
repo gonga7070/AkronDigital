@@ -248,7 +248,7 @@ class RestaurantIn(BaseModel):
     address: str = ""
     phone: str = ""
     contact_email: str = ""
-    currency: str = "EUR"
+    currency: str = "CAD"
     brand_color: str = "#C2410C"
     logo_url: str = ""
     menu_theme: Literal["light", "dark"] = "light"
@@ -515,6 +515,22 @@ async def update_restaurant(rid: str, body: RestaurantUpdate, p=Depends(require_
     if changes.get("status") in ("inactive", "suspended"):
         await hub.kick(rid)
     return await get_restaurant_or_404(rid)
+
+
+class DeleteRestaurantIn(BaseModel):
+    restaurant_code: str
+
+
+@api.post("/admin/restaurants/{rid}/delete")
+async def delete_restaurant(rid: str, body: DeleteRestaurantIn, p=Depends(require_admin)):
+    r = await get_restaurant_or_404(rid)
+    if body.restaurant_code.strip() != r["code"]:
+        raise HTTPException(400, "Restaurant ID does not match. Nothing was deleted.")
+    await hub.kick(rid)
+    for coll in ("categories", "menu_items", "tables", "devices", "requests"):
+        await db[coll].delete_many({"restaurant_id": rid})
+    await db.restaurants.delete_one({"id": rid})
+    return {"ok": True}
 
 
 @api.post("/admin/restaurants/{rid}/reset-password")

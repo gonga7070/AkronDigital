@@ -21,6 +21,7 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-10: Restaurant dashboard "Menu & Table Order" tab — staff pick a table, tap +, Table Order list, Order notifies the desk (POST /api/staff/requests, marked "placed by staff"); table iPad ordering unchanged. Tested (iteration_2).
 - 2026-12-10: Restaurant dashboard simplified to menu-only (Live requests and Tables & iPads tabs removed; live board remains on staff iPad) + "Request waiter" button for the chosen table.
 - 2026-12-11: Requests simplified to Waiting → Delivered (one-tap check-off on staff iPad; customer sees Waiting/Delivered). Per-restaurant menu appearance Light/Dark (owner Profile & account → applies to table iPads + restaurant dashboard). Tested (iteration_3).
+- 2026-12-11: Removed open-requests counts from owner console; default currency CAD for new restaurants; Delete restaurant in Profile & account (must type the Restaurant ID; POST /api/admin/restaurants/{id}/delete removes menu, tables, iPads, requests).
 - 2026-12-10: Temporary password-free entry ("Enter without password" on /admin/login and /restaurant/login), controlled by QUICK_ACCESS="true" in backend/.env (endpoints /api/auth/quick-access, /api/auth/quick/admin, /api/auth/quick/restaurant). Turn off before going live.
 
 ## Backlog
