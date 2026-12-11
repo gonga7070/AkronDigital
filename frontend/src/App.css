@@ -91,6 +91,10 @@ body.menu-dark .glass:hover:not(:disabled) { background-color: rgba(255, 255, 25
 body.menu-dark .glass-ink { background-color: rgba(244, 244, 245, 0.16); }
 body.menu-dark .glass-scene { background: radial-gradient(900px 500px at 8% -10%, color-mix(in srgb, var(--tint, #b4532a) 14%, transparent), transparent 70%), #111113; background-attachment: fixed; }
 
+.table-bar { background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(24, 24, 27, 0.06); }
+body.menu-dark .table-bar { background: rgba(28, 28, 31, 0.94); border-bottom-color: rgba(255, 255, 255, 0.08); }
+@media (min-width: 1024px) { .table-bar, body.menu-dark .table-bar { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; } }
+
 body:not(.menu-dark) .add-btn {
   background-color: rgba(255, 255, 255, 0.92);
   color: #18181b;
