@@ -319,7 +319,7 @@ class OrderLine(BaseModel):
     quantity: int = Field(ge=1, le=50)
 
 
-RequestType = Literal["order", "water", "condiments", "napkins", "cutlery", "waiter", "bill", "custom"]
+RequestType = Literal["order", "water", "condiments", "napkins", "cutlery", "waiter", "bill", "container", "custom"]
 
 
 class ServiceRequestIn(BaseModel):
@@ -882,7 +882,7 @@ async def heartbeat(p=Depends(get_principal)):
     return {"ok": True}
 
 
-REQUEST_LABELS = {"water": "Water", "condiments": "Condiments", "napkins": "Napkins", "cutlery": "Cutlery",
+REQUEST_LABELS = {"container": "Takeout container", "water": "Water", "condiments": "Condiments", "napkins": "Napkins", "cutlery": "Cutlery",
                   "waiter": "Call waiter", "bill": "Bill requested", "custom": "Custom request"}
 
 

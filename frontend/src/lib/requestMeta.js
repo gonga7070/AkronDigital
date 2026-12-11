@@ -1,4 +1,4 @@
-import { UtensilsCrossed, Wine, GlassWater, Soup, Layers, Utensils, BellRing, Receipt, MessageSquareText } from "lucide-react";
+import { UtensilsCrossed, Wine, GlassWater, Soup, Layers, Utensils, BellRing, Receipt, MessageSquareText, Package } from "lucide-react";
 
 export const CATEGORIES = {
   food: { label: "Food", icon: UtensilsCrossed },
@@ -9,6 +9,7 @@ export const CATEGORIES = {
   cutlery: { label: "Cutlery", icon: Utensils },
   waiter: { label: "Waiter", icon: BellRing },
   bill: { label: "Bill", icon: Receipt },
+  container: { label: "Takeout container", icon: Package },
   custom: { label: "Custom", icon: MessageSquareText },
 };
 

@@ -10,6 +10,7 @@ const CONFIG = {
   cutlery: { title: "Cutlery", desc: "What do you need?", options: ["Fork", "Knife", "Spoon", "Full set", "Chopsticks"] },
   waiter: { title: "Call a waiter", desc: "A member of staff will come to your table." },
   bill: { title: "Request the bill", desc: "Your server will bring the bill to your table." },
+  container: { title: "Takeout container", desc: "We'll bring containers to pack your food.", count: true },
   custom: { title: "Custom request", desc: "Tell us what you need.", text: true },
 };
 
