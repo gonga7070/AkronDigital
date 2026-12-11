@@ -49,7 +49,7 @@ export const RequestCard = ({ req, onStatus, dark, currency }) => {
   return (
     <div data-testid={`request-card-${req.id}`} className={`border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow ${paper}`}>
       <div className="flex items-center justify-between">
-        <span className={`text-lg font-bold px-2.5 py-0.5 rounded-md ${bill ? "bg-amber-400" : dark ? "bg-white/15 text-white" : "bg-[#18181b] text-white"}`} data-testid={`request-table-${req.id}`}>Table {req.table_number}</span>
+        <span className="text-xl font-bold" data-testid={`request-table-${req.id}`}>Table {req.table_number}</span>
         <span className="text-sm tabular-nums font-mono-d" data-testid={`request-time-${req.id}`}>{clock(req.created_at)}</span>
       </div>
       <div className="flex justify-between text-xs opacity-60 mt-2">
