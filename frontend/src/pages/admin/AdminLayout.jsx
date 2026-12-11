@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Link, Outlet, useNavigate } from "react-router-dom";
 import { Store, LogOut, Home, Settings } from "lucide-react";
-import { adminApi, clearToken, getToken, signOut } from "@/lib/api";
+import { adminApi, publicApi, clearToken, getToken, setToken, signOut } from "@/lib/api";
 import { useMenuTheme } from "@/lib/theme";
 
 const navCls = ({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-[var(--paper)] font-semibold" : "hover:bg-[var(--paper)]"}`;
@@ -17,22 +17,24 @@ export default function AdminLayout() {
   };
 
   useEffect(() => {
-    if (!getToken("admin")) {
-      nav("/admin/login", { replace: true });
-      return;
-    }
-    adminApi.get("/auth/me").then(({ data }) => {
+    const load = () => adminApi.get("/auth/me").then(({ data }) => {
       if (data.role !== "admin") throw new Error("not admin");
       setAdmin(data.admin);
-    }).catch(() => {
-      clearToken("admin");
-      nav("/admin/login", { replace: true });
     });
+    const open = () => publicApi.post("/auth/admin/open").then(({ data }) => {
+      setToken("admin", data.token);
+      return load();
+    });
+    (getToken("admin") ? load().catch(() => { clearToken("admin"); return open(); }) : open())
+      .catch(() => {
+        clearToken("admin");
+        nav("/admin/login", { replace: true });
+      });
   }, [nav]);
 
   const logout = () => {
     signOut("admin");
-    nav("/admin/login");
+    nav("/");
   };
 
   if (!admin) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;

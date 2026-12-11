@@ -46,3 +46,7 @@ Build a fully functional multi-restaurant restaurant service-request SaaS platfo
 ## Backlog
 - P1: Waiter filter on Orders; delivered alert on menu; daily auto reset of sold out
 - P2: Table delete confirm in owner Tables tab; analytics; multi-language menus
+
+## 2026-12-11 — Owner console open access (temporary)
+- `OWNER_OPEN_ACCESS="true"` in backend/.env enables `POST /api/auth/admin/open`, which issues an admin token with no password. AdminLayout calls it automatically, so /admin opens without login. Sign out goes to home.
+- To require login again: set the flag to anything else and restart backend (endpoint returns 404, console falls back to /admin/login). MUST be turned off before real restaurants use the app.

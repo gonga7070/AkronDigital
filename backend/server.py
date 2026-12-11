@@ -327,6 +327,16 @@ async def admin_login(body: AdminLogin, request: Request):
             "admin": {"id": admin["id"], "email": admin["email"], "name": admin.get("name", "Owner")}}
 
 
+@api.post("/auth/admin/open")
+async def admin_open():
+    if os.environ.get("OWNER_OPEN_ACCESS") != "true":
+        raise HTTPException(404, "Not found")
+    admin = await db.admins.find_one({}, sort=[("created_at", 1)])
+    if not admin:
+        raise HTTPException(404, "Not found")
+    return {"token": make_token({"sub": admin["id"], "role": "admin"}, 7)}
+
+
 @api.post("/auth/restaurant/login")
 async def restaurant_login(body: RestaurantLogin, request: Request):
     code = body.restaurant_code.strip().upper()
