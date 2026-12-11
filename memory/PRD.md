@@ -46,6 +46,8 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Order Desk "Tables" tab: waiters add their name + tap their tables (one waiter per table; taking a table moves it). Saved waiters show as a simple line "Name · Tables 1, 2" with a pencil to edit name/tables or delete. New orders store waiter_name; desk cards show "Table N · Waiter" and the toast includes the name. API: /api/staff/waiters (POST/PUT/DELETE), waiters in /staff/overview. Tested (iteration_11), stale-row bug fixed.
 - 2026-12-11: Menu "Waiting" panel under the cart: read-only list of the table's open orders/requests, removed live when the desk marks Delivered/Cancelled; more orders can still be added. Tested (iteration_12).
 - 2026-12-11: On iPad/desktop widths (lg+), the menu (left) and Table Order/Waiting (right) scroll independently; phones keep normal page scroll.
+- 2026-12-11: Order Desk Tables tab: table number buttons are one swipeable row (scroll left/right) instead of wrapping onto many lines.
+
 
 
 

@@ -4,13 +4,13 @@ import { Check, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
 import { errMsg } from "@/lib/api";
 
 const TableChips = ({ tables, picked, owners, onToggle, dark, wid }) => (
-  <div className="flex flex-wrap gap-2">
+  <div className="flex gap-2 overflow-x-auto no-scrollbar overscroll-x-contain snap-x pb-1 -mx-1 px-1" style={{ WebkitOverflowScrolling: "touch" }} data-testid={`waiter-${wid}-table-strip`}>
     {tables.map((t) => {
       const on = picked.includes(t.id);
       const other = !on && owners[t.id];
       return (
         <button key={t.id} onClick={() => onToggle(t.id)} data-testid={`waiter-${wid}-table-${t.number}`} title={other ? `Now with ${other}` : ""}
-          className={`h-11 min-w-11 px-3 rounded-lg border text-sm font-semibold tabular-nums transition-[background-color,color,transform] active:scale-95 ${on
+          className={`shrink-0 snap-start h-11 min-w-11 px-3 rounded-lg border text-sm font-semibold tabular-nums transition-[background-color,color,transform] active:scale-95 ${on
             ? (dark ? "bg-[#3a3a40] text-white border-white/70 ring-1 ring-white/70" : "bg-[#ececee] text-[#18181b] border-[#18181b] ring-1 ring-[#18181b]")
             : other ? "opacity-35 border-transparent" : (dark ? "border-white/10 text-stone-400" : "border-[var(--line)] text-[var(--muted)]")}`}>
           {t.number}
