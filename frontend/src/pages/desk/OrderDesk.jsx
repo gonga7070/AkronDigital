@@ -83,7 +83,7 @@ export default function OrderDesk() {
           <span className="text-sm text-[var(--muted)]" data-testid="desk-restaurant-id">ID: <span className="font-semibold tabular-nums">{r.code}</span></span>
         </div>
         <div className={view === "orders" ? "" : "hidden"}>
-          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
+          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} waiters={data.waiters} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
         </div>
         {view === "menu" && <StaffMenu api={restApi} menu={data.menu} currency={r.currency} onChanged={load} dark={theme === "dark"} />}
         {view === "tables" && <WaiterTables api={restApi} waiters={data.waiters} tables={data.tables} activeIds={data.active_table_ids} onChanged={load} dark={theme === "dark"} />}

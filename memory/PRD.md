@@ -14,6 +14,7 @@ Build a fully functional multi-restaurant restaurant service-request SaaS platfo
 - 2026-12-11: Menu tab order Food, Drinks, Kids, Other; Kids tab = dishes from Kids-kind categories only.
 - 2026-12-11: Table presence: menu screen reports its table over the websocket; Order Desk Tables tab shows "Table screens" with Active/Inactive per table, live. Tested (iteration_13).
 - 2026-12-11: Order Desk cards have a "Pending" button (status in_progress, label Pending, blue) next to Delivered; card stays in place in Waiting.
+- 2026-12-11: Order Desk Orders tab has an "All waiters" filter (only waiters with tables); picking a waiter shows orders from their tables (or tagged with their name); Waiting count follows the filter.
 
 ## Notes
 - Temporary password-free quick entry still exists; disable before going live.
