@@ -71,7 +71,9 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, r
 
   return (
     <div className="rounded-3xl glass-panel rise-in" data-testid="staff-order">
-      <div className="table-bar sticky top-[76px] z-10 flex flex-wrap items-center gap-3 px-4 sm:px-6 py-3 lg:pt-5 lg:pb-0 rounded-t-3xl" data-testid="table-bar">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)] lg:h-[calc(100dvh-190px)] lg:min-h-[480px]">
+        <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain no-scrollbar" data-testid="menu-scroll">
+      <div className="flex flex-wrap items-center gap-3 px-4 sm:px-6 pt-5" data-testid="table-bar">
         <span className="h-11 px-5 rounded-full glass font-semibold text-lg grid place-items-center" data-testid="current-table">
           {table ? `Table ${table.number}` : "No table set"}
         </span>
@@ -83,10 +85,8 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, r
           className="h-11 px-5 rounded-full glass-ink font-semibold flex items-center gap-2 disabled:opacity-50">
           <BellRing className="h-4 w-4" /> Request waiter
         </button>
-        <span className="hidden lg:flex items-center gap-1.5 text-xs text-[var(--muted)] ml-auto"><Lock className="h-3.5 w-3.5" /> Menu and prices are managed by your platform provider</span>
+        <span className="hidden xl:flex items-center gap-1.5 text-xs text-[var(--muted)] ml-auto"><Lock className="h-3.5 w-3.5" /> Menu and prices are managed by your platform provider</span>
       </div>
-      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[minmax(0,1fr)] lg:h-[calc(100dvh-260px)] lg:min-h-[480px]">
-        <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain no-scrollbar" data-testid="menu-scroll">
           <MenuGrid menu={available} currency={currency} cart={cart} setCart={setCart} brand={brand} onService={setService} />
         </div>
         <aside className="p-6 lg:pl-0 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain no-scrollbar" data-testid="orders-scroll">
