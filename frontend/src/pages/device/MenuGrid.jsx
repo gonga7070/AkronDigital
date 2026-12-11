@@ -37,26 +37,47 @@ const Thumb = ({ item }) => (
   </div>
 );
 
-const ItemCard = ({ item, currency, qty, setQty, brand }) => (
-  <div className={`rounded-2xl glass-panel lift p-3 flex gap-4 ${item.image_url ? "" : "pl-5"}`} data-testid={`customer-item-${item.id}`}>
-    {item.image_url && <Thumb item={item} />}
+const AddControl = ({ item, qty, setQty, brand }) => (item.sold_out ? (
+  <span className="h-10 px-4 rounded-full glass-tint !text-white text-sm font-bold uppercase grid place-items-center whitespace-nowrap" style={{ "--tint": "#dc2626" }} data-testid={`sold-out-${item.id}`}>Sold out</span>
+) : qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (
+  <button onClick={() => setQty(1)} data-testid={`add-item-${item.id}`} style={{ "--tint": brand }} aria-label={`Add ${item.name}`}
+    className="add-btn h-11 w-11 rounded-full glass-tint grid place-items-center shrink-0">
+    <Plus className="h-6 w-6" />
+  </button>
+));
+
+const ItemTitle = ({ item }) => (
+  <div className="font-serif-d text-lg leading-tight">{item.name}{item.vegan && <Leaf className="inline-block h-4 w-4 ml-1.5 -mt-0.5 text-green-600 [.menu-dark_&]:text-green-400" aria-label="Vegan" data-testid={`vegan-icon-${item.id}`} />}</div>
+);
+
+const PlainCard = ({ item, currency, qty, setQty, brand }) => (
+  <div className="rounded-2xl glass-panel lift py-3 pl-5 pr-3 flex items-center gap-4" data-testid={`customer-item-${item.id}`}>
+    <div className={`flex-1 min-w-0 ${item.sold_out ? "text-[var(--muted)]" : ""}`}>
+      <ItemTitle item={item} />
+      {item.description && <p className="text-sm text-[var(--muted)] mt-1 line-clamp-2">{item.description}</p>}
+      <div className="font-semibold text-lg mt-1">{price(item.price, currency)}</div>
+    </div>
+    <AddControl item={item} qty={qty} setQty={setQty} brand={brand} />
+  </div>
+);
+
+const ItemCard = (props) => {
+  const { item, currency } = props;
+  if (!item.image_url) return <PlainCard {...props} />;
+  return (
+  <div className="rounded-2xl glass-panel lift p-3 flex gap-4" data-testid={`customer-item-${item.id}`}>
+    <Thumb item={item} />
     <div className={`flex flex-col flex-1 min-w-0 py-1 ${item.sold_out ? "text-[var(--muted)]" : ""}`}>
-      <div className="font-serif-d text-lg leading-tight">{item.name}{item.vegan && <Leaf className="inline-block h-4 w-4 ml-1.5 -mt-0.5 text-green-600 [.menu-dark_&]:text-green-400" aria-label="Vegan" data-testid={`vegan-icon-${item.id}`} />}</div>
+      <ItemTitle item={item} />
       <p className="text-sm text-[var(--muted)] mt-1 flex-1 line-clamp-2">{item.description}</p>
       <div className="flex items-center justify-between gap-2 mt-2">
         <span className="font-semibold text-lg">{price(item.price, currency)}</span>
-        {item.sold_out ? (
-          <span className="h-10 px-4 rounded-full glass-tint !text-white text-sm font-bold uppercase grid place-items-center whitespace-nowrap" style={{ "--tint": "#dc2626" }} data-testid={`sold-out-${item.id}`}>Sold out</span>
-        ) : qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (
-          <button onClick={() => setQty(1)} data-testid={`add-item-${item.id}`} style={{ "--tint": brand }} aria-label={`Add ${item.name}`}
-            className="add-btn h-11 w-11 rounded-full glass-tint grid place-items-center">
-            <Plus className="h-6 w-6" />
-          </button>
-        )}
+        <AddControl {...props} />
       </div>
     </div>
   </div>
-);
+  );
+};
 
 const SECTIONS = [["food", "Food"], ["drink", "Drinks"], ["kids", "Kids"]];
 
@@ -90,7 +111,7 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) =>
         return (
           <section key={c.id} className="mt-8 rise-in">
             <h2 className="font-serif-d text-3xl mb-4">{c.name}</h2>
-            <div className="grid lg:grid-cols-2 gap-3">
+            <div className="grid lg:grid-cols-2 gap-3 items-start">
               {items.map((i) => <ItemCard key={i.id} item={i} currency={currency} qty={cart[i.id] || 0} setQty={setQty(i.id)} brand={brand} />)}
             </div>
           </section>
