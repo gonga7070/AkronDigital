@@ -1,0 +1,22 @@
+{
+  "summary": "Frontend-only test of optional restaurant logo and owner editing of restaurant profile. All requested flows pass: (1) list rows without a logo render no restaurant-logo element (Maison Demo 0, Grill House with its logo 1); (2) Edit button edit-restaurant-<code> opens detail at ?tab=profile with Profile & account tab active; (3) header edit-restaurant-button switches from Menu tab to Profile tab; no header logo when logo_url empty; (4) edited name/tagline + uploaded PNG via logo-upload, Save -> 'Restaurant saved' toast, header name+logo update immediately, list shows new name/logo, logo image loads (naturalWidth>0) on /restaurant menu and /desk Order Desk (light and dark); (5) logo-upload-remove + save -> logo gone in header (also after reload), list, menu and desk (desk light+dark, menu light+dark); (6) New restaurant dialog has create-restaurant-logo; TEST_LogoR without logo -> no logo in detail/list; TEST_LogoR2 with logo -> logo in detail/list. Both TEST_ restaurants deleted via UI. Maison Demo restored exactly (name 'Maison Demo (sample)', tagline 'Seasonal kitchen & bar', logo_url '', address '[Sample address]', brand_color '#ffffff', menu_theme 'light', status active) - verified via API. No page errors. Waiters Jessy/jjj and open requests untouched.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "RestaurantDetail: tab is seeded from ?tab only on mount and tab changes don't update the URL, so a reload after switching tabs returns to whatever ?tab was in the URL (minor; consider syncing tab <-> searchParams).",
+    "CreateRestaurantDialog: closing the dialog without submitting keeps the previously typed name/uploaded logo in the form (minor).",
+    "Removed/replaced logos leave orphaned uploaded files in storage (minor, no user impact)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "Created TEST_LogoR (956773) and TEST_LogoR2 (784589) - both deleted. Maison Demo temporarily renamed/logo'd and menu_theme briefly set to dark for dark-menu check - all restored.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "File input for logo has no testid; use '[data-testid=\"restaurant-profile-form\"] input[type=file]' or '[data-testid=\"create-restaurant-form\"] input[type=file]'. Maison Demo id 41ac82c9-71ef-4706-9ff6-982401c6d5ae original: brand_color #ffffff, address '[Sample address]', menu_theme light. Grill House (876555) is a user restaurant with its own logo - do not modify."
+}
