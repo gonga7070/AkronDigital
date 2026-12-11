@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { adminApi, errMsg, imgSrc, money } from "@/lib/api";
 import { ItemDialog } from "./ItemDialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 const CategoryForm = ({ rid, onDone }) => {
   const [name, setName] = useState("");
@@ -40,9 +41,13 @@ const ItemRow = ({ item, currency, onEdit, onChanged }) => {
     onChanged();
   };
   const remove = async () => {
-    if (!window.confirm(`Remove "${item.name}" from the menu?`)) return;
-    await adminApi.delete(`/admin/items/${item.id}`);
-    onChanged();
+    try {
+      await adminApi.delete(`/admin/items/${item.id}`);
+      toast.success(`"${item.name}" deleted`);
+      onChanged();
+    } catch (err) {
+      toast.error(errMsg(err));
+    }
   };
   return (
     <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 p-4 border-t border-[var(--line)] first:border-t-0" data-testid={`menu-item-row-${item.id}`}>
@@ -54,7 +59,21 @@ const ItemRow = ({ item, currency, onEdit, onChanged }) => {
       <div className="font-mono-d text-sm sm:w-24 sm:text-right ml-auto sm:ml-0">{money(item.price, currency)}</div>
       <Switch checked={item.available} onCheckedChange={toggle} data-testid={`item-available-${item.id}`} />
       <button onClick={() => onEdit(item)} className="p-2 hover:bg-[var(--paper)] rounded-lg" data-testid={`edit-item-${item.id}`}><Pencil className="h-4 w-4" /></button>
-      <button onClick={remove} className="p-2 hover:bg-red-50 text-red-700 rounded-lg" data-testid={`delete-item-${item.id}`}><Trash2 className="h-4 w-4" /></button>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <button aria-label={`Delete ${item.name}`} className="h-10 w-10 grid place-items-center hover:bg-red-50 text-red-700 rounded-lg" data-testid={`delete-item-${item.id}`}><Trash2 className="h-4 w-4" /></button>
+        </AlertDialogTrigger>
+        <AlertDialogContent data-testid={`delete-item-dialog-${item.id}`}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete "{item.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>It will be removed from the menu for good. To hide it for a while, switch it off instead.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid={`delete-item-keep-${item.id}`}>Keep it</AlertDialogCancel>
+            <AlertDialogAction onClick={remove} className="bg-red-600 hover:bg-red-700 text-white" data-testid={`delete-item-confirm-${item.id}`}>Yes, delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
