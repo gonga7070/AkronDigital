@@ -9,6 +9,7 @@ import { Logo } from "./AdminHome";
 import { ProfileTab } from "./ProfileTab";
 import { MenuTab } from "./MenuTab";
 import { TablesTab } from "./TablesTab";
+import { StatusToggle } from "./StatusToggle";
 
 export default function RestaurantDetail() {
   const { rid } = useParams();
@@ -42,10 +43,16 @@ export default function RestaurantDetail() {
             <span>{r.currency}</span>
           </div>
         </div>
+        <StatusToggle r={r} onSaved={setR} />
         <a href="/restaurant/login" target="_blank" rel="noreferrer" className="text-sm inline-flex items-center gap-1 hover:text-[var(--accent)]" data-testid="open-restaurant-login-link">
           Restaurant login <ExternalLink className="h-3.5 w-3.5" />
         </a>
       </div>
+      {r.status !== "active" && (
+        <div className="rounded-2xl border border-[var(--ink)] bg-white p-4 text-sm" data-testid="restaurant-inactive-banner">
+          This restaurant is <b>{r.status}</b>. Staff can't sign in and table menus are closed until you mark it active.
+        </div>
+      )}
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="bg-white border border-[var(--line)] h-11 p-1 rounded-full">
           <TabsTrigger value="menu" className="rounded-full px-5" data-testid="tab-menu">Menu</TabsTrigger>

@@ -7,21 +7,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ImageUpload } from "@/components/ImageUpload";
 import { CredentialsDialog } from "@/components/CredentialsDialog";
 import { DeleteRestaurant } from "./DeleteRestaurant";
+import { StatusToggle } from "./StatusToggle";
 import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 
 const FIELDS = [["name", "Restaurant name"], ["tagline", "Tagline"], ["address", "Address"], ["phone", "Phone"], ["contact_email", "Contact email"]];
 
 const AccountCard = ({ r, onSaved }) => {
   const [creds, setCreds] = useState(null);
-  const setStatus = async (status) => {
-    try {
-      const { data } = await adminApi.put(`/admin/restaurants/${r.id}`, { status });
-      onSaved(data);
-      toast.success(`Account is now ${status}`);
-    } catch (err) {
-      toast.error(errMsg(err));
-    }
-  };
   const setTheme = async (menu_theme) => {
     try {
       const { data } = await adminApi.put(`/admin/restaurants/${r.id}`, { menu_theme });
@@ -45,15 +37,11 @@ const AccountCard = ({ r, onSaved }) => {
       <h3 className="font-display font-semibold text-xl">Account</h3>
       <div className="space-y-2">
         <Label>Status</Label>
-        <Select value={r.status} onValueChange={setStatus}>
-          <SelectTrigger data-testid="restaurant-status-select"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
-            <SelectItem value="suspended">Suspended</SelectItem>
-          </SelectContent>
-        </Select>
-        <p className="text-xs text-[var(--muted)]">Inactive or suspended accounts can't sign in to the menu or the Order Desk.</p>
+        <div className="flex items-center justify-between gap-3">
+          <span className="capitalize font-semibold" data-testid="account-status-value">{r.status}</span>
+          <StatusToggle r={r} onSaved={onSaved} testid="account-status-toggle" />
+        </div>
+        <p className="text-xs text-[var(--muted)]">Inactive restaurants can't sign in to the menu or the Order Desk.</p>
       </div>
       <div className="space-y-2">
         <Label>Menu appearance</Label>
