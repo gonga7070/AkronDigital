@@ -71,10 +71,10 @@ export default function OrderDesk() {
       </header>
       <main className="p-5">
         <div className="flex items-center gap-5 mb-5">
-          <div className="flex gap-1 p-1 rounded-full border border-[var(--line)] w-fit">
+          <div className={`flex gap-1 p-1 rounded-full border border-[var(--line)] w-fit ${theme === "dark" ? "" : "bg-[#ececee]"}`}>
             {[["orders", "Orders"], ["menu", "Menu"]].map(([k, l]) => (
               <button key={k} onClick={() => setView(k)} data-testid={`desk-view-${k}`}
-                className={`h-10 px-6 rounded-full text-sm font-semibold transition-colors ${view === k ? (theme === "dark" ? "bg-[#f4f4f5] text-[#18181b]" : "bg-[#18181b] text-white") : "opacity-60"}`}>{l}</button>
+                className={`h-10 px-6 rounded-full text-sm font-semibold transition-colors ${view === k ? (theme === "dark" ? "bg-[#f4f4f5] text-[#18181b]" : "bg-white text-[#18181b] ring-1 ring-black/10") : (theme === "dark" ? "opacity-60" : "text-[var(--muted)] hover:text-[#18181b]")}`}>{l}</button>
             ))}
           </div>
           <span className="text-sm text-[var(--muted)]" data-testid="desk-restaurant-id">ID: <span className="font-semibold tabular-nums">{r.code}</span></span>

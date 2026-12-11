@@ -40,6 +40,8 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Order Desk cancel (X) now opens an in-app confirm dialog ("Keep it" / "Yes, cancel") instead of the browser popup.
 - 2026-12-11: Removed blurry drop shadows from all menu buttons (glass, glass-tint/ink, add-btn); light glass buttons get a thin grey border instead.
 - 2026-12-11: Order Desk cards: table number is plain bold text (black in light, white in dark), no black box/border.
+- 2026-12-11: Order Desk tabs (Orders/Menu and Waiting/Delivered/Cancelled): selected tab is white with black text on a light grey track (light mode); others grey text. Customer menu unchanged.
+
 
 
 
