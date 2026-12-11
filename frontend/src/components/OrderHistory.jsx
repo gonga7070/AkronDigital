@@ -103,7 +103,7 @@ export const OrderHistory = ({ api, currency, open, onOpenChange }) => {
         {rows && !rows.length && <p className="text-sm opacity-60 py-8 text-center" data-testid="order-history-empty">No orders in the last 30 days.</p>}
         {days.map((d) => (
           <section key={d.label} data-testid="order-history-day">
-            <h3 className="text-xs font-semibold uppercase tracking-wide opacity-60 mt-2 mb-1">{d.label} · {d.rows.length}</h3>
+            <h3 className="text-xs font-semibold uppercase tracking-wide opacity-60 mt-2 mb-1">{d.label} · {d.rows.length} {d.rows.length === 1 ? "order" : "orders"}</h3>
             {d.rows.map((r) => <HistoryRow key={r.id} r={r} currency={currency} />)}
           </section>
         ))}
