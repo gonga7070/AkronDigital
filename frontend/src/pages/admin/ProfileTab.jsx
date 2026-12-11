@@ -97,7 +97,7 @@ export const ProfileTab = ({ r, onSaved }) => {
   };
 
   return (
-    <div className="grid lg:grid-cols-[1fr_340px] gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_340px] gap-6">
       <form onSubmit={save} className="rounded-2xl border border-[var(--line)] bg-white p-6 space-y-6" data-testid="restaurant-profile-form">
         <h3 className="font-display font-semibold text-xl">Branding & details</h3>
         <div className="flex items-center gap-5">

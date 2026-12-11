@@ -45,13 +45,13 @@ const ItemRow = ({ item, currency, onEdit, onChanged }) => {
     onChanged();
   };
   return (
-    <div className="flex items-center gap-4 p-4 border-t border-[var(--line)] first:border-t-0" data-testid={`menu-item-row-${item.id}`}>
+    <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-4 gap-y-2 p-4 border-t border-[var(--line)] first:border-t-0" data-testid={`menu-item-row-${item.id}`}>
       {item.image_url ? <img src={imgSrc(item.image_url)} alt="" className="h-14 w-14 rounded-lg object-cover" /> : <div className="h-14 w-14 rounded-lg bg-[var(--paper)]" />}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-[9rem]">
         <div className="font-semibold truncate">{item.name}{item.vegan && <Leaf className="inline-block h-4 w-4 ml-1.5 -mt-0.5 text-green-600" aria-label="Vegan" />}</div>
         <div className="text-xs text-[var(--muted)] truncate">{item.description}</div>
       </div>
-      <div className="font-mono-d text-sm w-24 text-right">{money(item.price, currency)}</div>
+      <div className="font-mono-d text-sm sm:w-24 sm:text-right ml-auto sm:ml-0">{money(item.price, currency)}</div>
       <Switch checked={item.available} onCheckedChange={toggle} data-testid={`item-available-${item.id}`} />
       <button onClick={() => onEdit(item)} className="p-2 hover:bg-[var(--paper)] rounded-lg" data-testid={`edit-item-${item.id}`}><Pencil className="h-4 w-4" /></button>
       <button onClick={remove} className="p-2 hover:bg-red-50 text-red-700 rounded-lg" data-testid={`delete-item-${item.id}`}><Trash2 className="h-4 w-4" /></button>
@@ -90,7 +90,7 @@ export const MenuTab = ({ r }) => {
   const cat = menu.categories.find((c) => c.id === active);
 
   return (
-    <div className="grid lg:grid-cols-[320px_1fr] gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[320px_minmax(0,1fr)] gap-6">
       <div className="rounded-2xl border border-[var(--line)] bg-white p-4 space-y-3 h-fit">
         <div className="text-xs uppercase tracking-[0.15em] text-[var(--muted)] px-1">Categories</div>
         {menu.categories.map((c) => (

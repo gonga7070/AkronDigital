@@ -69,7 +69,7 @@ export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) =>
   const setQty = (id) => (q) => setCart({ ...cart, [id]: Math.max(0, Math.min(50, q)) });
 
   return (
-    <main className="p-6 min-w-0">
+    <main className="p-4 sm:p-6 min-w-0">
       <div className="flex gap-1 p-1.5 rounded-full glass w-fit max-w-full overflow-x-auto no-scrollbar">
         {tabs.map(([k, l]) => (
           <button key={k} onClick={() => { setSection(k); setCatId("all"); }} data-testid={`section-${k}`}
