@@ -47,7 +47,7 @@ const Profile = ({ admin, setAdmin }) => {
       <form onSubmit={save} className="space-y-4 max-w-md" data-testid="owner-profile-form">
         <div className="space-y-2"><Label>Email</Label><Input value={admin.email} disabled /></div>
         <div className="space-y-2"><Label>Display name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required data-testid="owner-name-input" /></div>
-        <Button type="submit" className="rounded-full bg-[var(--accent)] hover:bg-[#9a4523] text-white" data-testid="owner-name-save-button">Save</Button>
+        <Button type="submit" className="rounded-full bg-[var(--accent)] hover:bg-[#3d9a5d] text-white" data-testid="owner-name-save-button">Save</Button>
       </form>
     </Card>
   );
@@ -76,7 +76,7 @@ const Password = () => {
         <div className="space-y-2"><Label>Current password</Label><Input type="password" required value={form.current_password} onChange={set("current_password")} data-testid="owner-current-password-input" /></div>
         <div className="space-y-2"><Label>New password</Label><Input type="password" required minLength={8} value={form.new_password} onChange={set("new_password")} data-testid="owner-new-password-input" /></div>
         <div className="space-y-2"><Label>Repeat new password</Label><Input type="password" required minLength={8} value={form.confirm} onChange={set("confirm")} data-testid="owner-confirm-password-input" /></div>
-        <Button type="submit" className="rounded-full bg-[var(--accent)] hover:bg-[#9a4523] text-white" data-testid="owner-password-save-button">Change password</Button>
+        <Button type="submit" className="rounded-full bg-[var(--accent)] hover:bg-[#3d9a5d] text-white" data-testid="owner-password-save-button">Change password</Button>
       </form>
     </Card>
   );

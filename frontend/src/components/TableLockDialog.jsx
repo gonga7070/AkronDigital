@@ -48,7 +48,7 @@ export const TableLockDialog = ({ open, onOpenChange, api, tables, onPicked }) =
           <form onSubmit={verify} className="space-y-4">
             <Input type="password" inputMode="numeric" autoComplete="off" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} placeholder="Restaurant ID"
               className="h-14 text-center font-mono-d text-2xl tracking-[0.4em]" data-testid="table-lock-code-input" />
-            <Button type="submit" disabled={busy || !code} className="w-full h-12 rounded-full bg-[var(--accent)] hover:bg-[#9a4523] text-white" data-testid="table-lock-submit-button">Unlock</Button>
+            <Button type="submit" disabled={busy || !code} className="w-full h-12 rounded-full bg-[var(--accent)] hover:bg-[#3d9a5d] text-white" data-testid="table-lock-submit-button">Unlock</Button>
           </form>
         ) : (
           <div className="grid grid-cols-4 gap-3 max-h-[55vh] overflow-y-auto">

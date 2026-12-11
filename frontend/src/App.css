@@ -7,7 +7,7 @@
   --paper: #f4f4f5;
   --line: #e4e4e7;
   --muted: #71717a;
-  --accent: #b4532a;
+  --accent: #4caf6e;
 }
 
 body {
@@ -36,7 +36,7 @@ body {
 
 .glass-scene {
   background:
-    radial-gradient(900px 500px at 8% -10%, color-mix(in srgb, var(--tint, #b4532a) 16%, transparent), transparent 70%),
+    radial-gradient(900px 500px at 8% -10%, color-mix(in srgb, var(--tint, #4caf6e) 16%, transparent), transparent 70%),
     radial-gradient(700px 500px at 100% 20%, rgba(120, 160, 255, 0.10), transparent 70%),
     var(--paper);
   background-attachment: fixed;
@@ -76,7 +76,7 @@ body {
   transform: scale(0.94);
   transition-duration: 0.12s;
 }
-.glass-sel { background-color: color-mix(in srgb, var(--tint, #b4532a) 88%, transparent) !important; color: #fff; }
+.glass-sel { background-color: color-mix(in srgb, var(--tint, #4caf6e) 88%, transparent) !important; color: #fff; }
 .lift { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease; }
 @media (hover: hover) { .lift:hover { transform: translateY(-2px); box-shadow: 0 14px 34px -14px rgba(24, 24, 27, 0.22); } }
 .pop { animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }

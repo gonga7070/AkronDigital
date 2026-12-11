@@ -41,7 +41,6 @@ export default function AdminLayout() {
     <div className="min-h-screen flex bg-[var(--paper)]">
       <aside className="hidden md:flex w-60 shrink-0 flex-col bg-white border-r border-[var(--line)] p-5 sticky top-0 h-screen">
         <div className="flex items-center gap-2">
-          <div className="h-7 w-7 rounded-full bg-[var(--accent)] grid place-items-center font-display font-bold text-xs">T</div>
           <span className="font-display font-semibold">Tableside</span>
         </div>
         <div className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted)] mt-10 mb-3">Platform</div>

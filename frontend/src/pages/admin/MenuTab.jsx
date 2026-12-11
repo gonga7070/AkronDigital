@@ -126,7 +126,7 @@ export const MenuTab = ({ r }) => {
       <div className="rounded-2xl border border-[var(--line)] bg-white">
         <div className="flex items-center justify-between p-5 border-b border-[var(--line)]">
           <h3 className="font-display font-semibold text-xl">{cat ? cat.name : "Add a category to start"}</h3>
-          {cat && <Button onClick={() => setEditing({ category_id: cat.id })} className="rounded-full bg-[var(--accent)] hover:bg-[#9a4523]" data-testid="add-item-button"><Plus className="h-4 w-4 mr-1" /> Add item</Button>}
+          {cat && <Button onClick={() => setEditing({ category_id: cat.id })} className="rounded-full bg-[var(--accent)] hover:bg-[#3d9a5d]" data-testid="add-item-button"><Plus className="h-4 w-4 mr-1" /> Add item</Button>}
         </div>
         {items.map((i) => <ItemRow key={i.id} item={i} currency={r.currency} onEdit={setEditing} onChanged={load} />)}
         {cat && !items.length && <div className="p-12 text-center text-[var(--muted)] text-sm">No items in this category yet.</div>}
