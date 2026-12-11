@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Lock, BellRing, KeyRound } from "lucide-react";
+import { BellRing, KeyRound } from "lucide-react";
 import { errMsg } from "@/lib/api";
 import { TableLockDialog } from "./TableLockDialog";
 import { MenuGrid } from "@/pages/device/MenuGrid";
@@ -82,10 +82,9 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, r
           <KeyRound className="h-4 w-4" /> {table ? "Change table" : "Set table"}
         </button>
         <button onClick={() => send({ type: "waiter" })} disabled={busy} data-testid="request-waiter-button"
-          className="h-11 px-5 rounded-full glass-ink font-semibold flex items-center gap-2 disabled:opacity-50">
+          className="h-11 px-5 rounded-full glass-ink glass-green font-semibold flex items-center gap-2 disabled:opacity-50">
           <BellRing className="h-4 w-4" /> Request waiter
         </button>
-        <span className="hidden xl:flex items-center gap-1.5 text-xs text-[var(--muted)] ml-auto"><Lock className="h-3.5 w-3.5" /> Menu and prices are managed by your platform provider</span>
       </div>
           <MenuGrid menu={available} currency={currency} cart={cart} setCart={setCart} brand={brand} onService={setService} />
         </div>

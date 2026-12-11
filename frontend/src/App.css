@@ -89,6 +89,7 @@ body.menu-dark .glass-panel { background: rgba(30, 30, 34, 0.7); border-color: r
 body.menu-dark .glass { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14); }
 body.menu-dark .glass:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.14); }
 body.menu-dark .glass-ink { background-color: rgba(244, 244, 245, 0.16); }
+.glass-ink.glass-green, body.menu-dark .glass-ink.glass-green { --tint: #14532d; background-color: rgba(20, 83, 45, 0.94); }
 body.menu-dark .glass-scene { background: #111113; }
 
 body:not(.menu-dark) .add-btn {
