@@ -25,6 +25,7 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Home page shows Owner console / Restaurant dashboard / Order Desk (/desk: restaurant sign-in → live board of all orders); "Set up this iPad" link removed (/device still works). Restaurant dashboard hides Restaurant ID; table set/changed only after entering the Restaurant ID (POST /api/staff/verify-code, stored per browser). Home button top-right after sign-in. Instant kick-out on WS 4401. Tested (iterations 4–5).
 - 2026-12-11: Order Desk receipts restyled (receipt-like, lightly modern; oldest first). Menu page: Home removed, Sign out in footer and requires Restaurant ID; table is typed (not picked) after entering Restaurant ID.
 - 2026-12-11: Owner console Settings page (/admin/settings): personal Light/Dark appearance (per browser), display name (PUT /api/admin/me), change password (POST /api/admin/change-password; DB password wins over ADMIN_PASSWORD env after change).
+- 2026-12-11: Owner restaurants list: removed stat boxes and iPads column; shows ID number and the restaurant password (stored encrypted with PASSWORD_ENC_KEY, shown to owner only, eye toggle + copy). Restaurants created before this show "Reset password to see it".
 - 2026-12-10: Temporary password-free entry ("Enter without password" on /admin/login and /restaurant/login), controlled by QUICK_ACCESS="true" in backend/.env (endpoints /api/auth/quick-access, /api/auth/quick/admin, /api/auth/quick/restaurant). Turn off before going live.
 
 ## Backlog

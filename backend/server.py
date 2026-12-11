@@ -17,6 +17,7 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
+from cryptography.fernet import Fernet, InvalidToken
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -82,7 +83,21 @@ def is_online(last_seen: Optional[str]) -> bool:
 
 
 NO_ID = {"_id": 0}
-RESTAURANT_PUBLIC = {"_id": 0, "password_hash": 0, "password_version": 0}
+RESTAURANT_PUBLIC = {"_id": 0, "password_hash": 0, "password_version": 0, "password_enc": 0}
+fernet = Fernet(os.environ["PASSWORD_ENC_KEY"].encode())
+
+
+def enc_pw(pw: str) -> str:
+    return fernet.encrypt(pw.encode()).decode()
+
+
+def dec_pw(token: Optional[str]) -> Optional[str]:
+    if not token:
+        return None
+    try:
+        return fernet.decrypt(token.encode()).decode()
+    except InvalidToken:
+        return None
 
 
 # ---------- Object storage ----------
@@ -504,12 +519,13 @@ async def admin_stats(p=Depends(require_admin)):
 
 @api.get("/admin/restaurants")
 async def list_restaurants(p=Depends(require_admin)):
-    items = await db.restaurants.find({}, RESTAURANT_PUBLIC).sort("created_at", -1).to_list(5000)
+    items = await db.restaurants.find({}, {"_id": 0, "password_hash": 0, "password_version": 0}).sort("created_at", -1).to_list(5000)
     tables = await counts_by_restaurant("tables")
     devices = await counts_by_restaurant("devices")
     menu = await counts_by_restaurant("menu_items")
     open_req = await counts_by_restaurant("requests", {"status": {"$in": OPEN_STATUSES}})
     for r in items:
+        r["password"] = dec_pw(r.pop("password_enc", None))
         r.update(tables=tables.get(r["id"], 0), devices=devices.get(r["id"], 0),
                  menu_items=menu.get(r["id"], 0), open_requests=open_req.get(r["id"], 0))
     return items
@@ -519,7 +535,7 @@ async def list_restaurants(p=Depends(require_admin)):
 async def create_restaurant(body: RestaurantIn, p=Depends(require_admin)):
     password = gen_password()
     doc = {**body.model_dump(), "id": new_id(), "code": await unique_code(), "status": "active",
-           "password_hash": hash_pw(password), "password_version": 1, "created_at": iso(), "updated_at": iso()}
+           "password_hash": hash_pw(password), "password_enc": enc_pw(password), "password_version": 1, "created_at": iso(), "updated_at": iso()}
     doc["currency"] = doc["currency"].upper()
     await db.restaurants.insert_one(doc)
     r = await get_restaurant_or_404(doc["id"])
@@ -564,7 +580,7 @@ async def delete_restaurant(rid: str, body: DeleteRestaurantIn, p=Depends(requir
 async def reset_password(rid: str, p=Depends(require_admin)):
     r = await get_restaurant_or_404(rid)
     password = gen_password()
-    await db.restaurants.update_one({"id": rid}, {"$set": {"password_hash": hash_pw(password), "updated_at": iso()},
+    await db.restaurants.update_one({"id": rid}, {"$set": {"password_hash": hash_pw(password), "password_enc": enc_pw(password), "updated_at": iso()},
                                                   "$inc": {"password_version": 1}})
     await hub.kick(rid, role="restaurant")
     return {"restaurant_code": r["code"], "password": password}
@@ -1004,6 +1020,9 @@ async def startup():
     await db.files.create_index("storage_path")
     await seed_admin()
     await seed_demo()
+    demo = await db.restaurants.find_one({"code": "100001", "password_enc": {"$exists": False}})
+    if demo and verify_pw(os.environ["DEMO_RESTAURANT_PASSWORD"], demo["password_hash"]):
+        await db.restaurants.update_one({"id": demo["id"]}, {"$set": {"password_enc": enc_pw(os.environ["DEMO_RESTAURANT_PASSWORD"])}})
     try:
         await asyncio.to_thread(init_storage)
     except Exception as e:
