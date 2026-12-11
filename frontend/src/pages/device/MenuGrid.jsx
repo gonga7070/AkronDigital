@@ -32,13 +32,13 @@ export const Stepper = ({ qty, onChange, id }) => (
 );
 
 const ItemCard = ({ item, currency, qty, setQty, brand }) => (
-  <div className={`rounded-3xl bg-white border border-[var(--line)] overflow-hidden flex flex-col ${item.sold_out ? "opacity-60" : ""}`} data-testid={`customer-item-${item.id}`}>
+  <div className="rounded-3xl bg-white border border-[var(--line)] overflow-hidden flex flex-col" data-testid={`customer-item-${item.id}`}>
     {item.image_url && (
       <div className="aspect-[4/3] bg-[var(--paper)] overflow-hidden">
-        <img src={imgSrc(item.image_url)} alt={item.name} className="h-full w-full object-cover" />
+        <img src={imgSrc(item.image_url)} alt={item.name} className={`h-full w-full object-cover ${item.sold_out ? "opacity-40 grayscale" : ""}`} />
       </div>
     )}
-    <div className="p-5 flex flex-col flex-1">
+    <div className={`p-5 flex flex-col flex-1 ${item.sold_out ? "text-[var(--muted)]" : ""}`}>
       <div className="font-serif-d text-xl leading-tight">{item.name}</div>
       <p className="text-sm text-[var(--muted)] mt-1.5 flex-1">{item.description}</p>
       <div className="flex items-center justify-between mt-4">
@@ -58,7 +58,7 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
 
 export const MenuGrid = ({ menu, currency, cart, setCart, brand, onService }) => {
   const [section, setSection] = useState(menu.categories.some((c) => c.kind === "food") ? "food" : "drink");
-  const cats = menu.categories.filter((c) => c.kind === section);
+  const cats = menu.categories.filter((c) => c.kind === section && menu.items.some((i) => i.category_id === c.id));
   const [catId, setCatId] = useState("all");
   const shown = cats.filter((c) => catId === "all" || c.id === catId);
   const setQty = (id) => (q) => setCart({ ...cart, [id]: Math.max(0, Math.min(50, q)) });

@@ -26,7 +26,7 @@ const Filters = ({ tables, table, setTable, category, setCategory, dark }) => {
   );
 };
 
-export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuthLost }) => {
+export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuthLost, onMenuUpdated }) => {
   const [scope, setScope] = useState("open");
   const [table, setTable] = useState("all");
   const [category, setCategory] = useState("all");
@@ -52,13 +52,17 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuth
   useInterval(() => { load(); tick((n) => n + 1); }, 20000);
 
   const connected = useRealtime(kind, useCallback((m) => {
+    if (m.type === "menu.updated") {
+      onMenuUpdated?.();
+      return;
+    }
     if (m.type === "request.created") {
       const bill = m.request.type === "bill";
       if (sound) chime(bill);
       toast(bill ? `Table ${m.request.table_number} wants the bill` : `Table ${m.request.table_number}: ${m.request.title}`);
     }
     load();
-  }, [load, sound]), true, onAuthLost);
+  }, [load, sound, onMenuUpdated]), true, onAuthLost);
 
   const setStatus = async (req, status) => {
     try {

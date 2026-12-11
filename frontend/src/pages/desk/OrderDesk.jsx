@@ -77,7 +77,7 @@ export default function OrderDesk() {
           ))}
         </div>
         <div className={view === "orders" ? "" : "hidden"}>
-          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} dark={theme === "dark"} onAuthLost={authLost} />
+          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
         </div>
         {view === "menu" && <StaffMenu api={restApi} menu={data.menu} currency={r.currency} onChanged={load} dark={theme === "dark"} />}
       </main>

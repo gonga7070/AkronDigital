@@ -1,0 +1,33 @@
+{
+  "summary": "Iteration 6: tested the new-restaurant categories and table count, the table-picker grid on /restaurant, the Order Desk Menu tab with Sold out switches, and live sold-out updates on /restaurant and on a paired /device iPad. Backend: 13 new tests, all passed. Full regression suite: 55 of 55 passed. Frontend: every requested flow passed at 1180x820. A TEST_ restaurant was made through the UI (6 tables, Sides on, Hot drinks off, custom Brunch food and Smoothies drink). Its Menu tab showed exactly the chosen categories. Tables & iPads showed tables 1-6. Wrong Restaurant ID was rejected. The right ID opened a grid pick-table-1..6 in number order. Picking 4 set current-table to 'Table 4' and saved it to localStorage. On the desk, the switch showed the toast and the badge. The /restaurant page and the iPad switched to the SOLD OUT badge live over WebSocket, the add button went away and the cart dropped the item. Ordering the item through the API returned 400 'Sorry, TEST_Pancakes is sold out.'. Switching it back made it orderable again live. A Water request sent while the desk was on the Menu tab showed on the Orders tab. Restricted actions were blocked: customer device token got 403, another restaurant's item or an unknown id got 404, an empty body got 422, a table count of 301 or -1 got 422. Creating with 0 tables and no categories still works, and so does the old payload. All TEST_ restaurants were deleted. Nothing was changed on demo 100001: no sold-out toggles, no requests.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Order Desk Menu tab", "issue": "OrderDesk does not listen for 'menu.updated'. If another desk or staff device toggles sold-out, this desk's Menu tab only refreshes on the 30s poll.", "affected_selectors": ["[data-testid^=sold-out-switch-]"]},
+      {"flow": "Staff iPad (/device kind=staff)", "issue": "The backend accepts sold-out toggles from a staff device token, but StaffApp has no Menu or sold-out UI. Only the /desk web page has it.", "affected_selectors": []}
+    ],
+    "design_issues": [
+      {"screen": "Create restaurant dialog", "issues": ["Custom category kind uses a native <select> while Currency uses the shadcn Select, so the styling is inconsistent", "Adding a duplicate custom category (e.g. 'brunch') does nothing and gives no feedback; the text stays in the input", "The Create button sits just below the fold at 820px height; the user has to scroll inside the dialog"]},
+      {"screen": "Customer and restaurant menu", "issues": ["The SOLD OUT badge sits inside a card with opacity-60, so the red looks pale pink and the contrast is weak. Consider keeping the badge fully opaque.", "Preset categories with no items (Starters, Sides, Desserts) still show as filter chips and lead to empty views"]},
+      {"screen": "TableLockDialog", "issues": ["The 'Incorrect Restaurant ID' error toast from a wrong try was still showing right after the right ID unlocked the grid (toast.dismiss may be animating out)"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_categories_tables_soldout.py", "/app/tests/iter6_setup.py", "/app/test_reports/pytest/iter6.xml"],
+  "action_items": [
+    "Optional: OrderDesk should subscribe to the restaurant WebSocket 'menu.updated' and call load() so Menu tabs on several desks stay in sync",
+    "Optional: add a Menu or sold-out view to the staff iPad StaffApp, or drop staff-device support if it is not wanted",
+    "Optional: keep the SOLD OUT badge fully opaque; give feedback on duplicate custom categories; use the shadcn Select for the category kind"
+  ],
+  "critical_code_review_comments": [
+    "create_restaurant inserts categories one by one in a loop; insert_many would be better (fine at a maximum of 50)",
+    "Custom categories get sort_order equal to their index in the whole list, mixing food and drink. This is fine because the UI groups them by kind.",
+    "set_sold_out broadcasts the whole item to every socket ('*'). Correct, and it is the intended design."
+  ],
+  "updated_files": ["/app/backend/tests/test_categories_tables_soldout.py", "/app/tests/iter6_setup.py"],
+  "success_rate": {"backend": "100% (13/13 new, 55/55 total)", "frontend": "100% of requested flows"},
+  "seed_data_creation": "Made and then deleted these restaurants: TEST_T1Iter6 (API), TEST_T1Iter6_zero, TEST_T1Iter6_legacy, TEST_T1Iter6_dup, and TEST_T1Iter6_UI (761617, made through the UI). Each was deleted by id. Note: 'Ripley's Dinning' (188497) was not in the owner list at the start of this run; only Horta Billiard and Maison Demo were listed before any test data was made. This run did not delete it.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/tests/iter6_setup.py setup <rid> <code> <pw> after creating a restaurant with Brunch, Mains and Smoothies categories. It adds TEST_ items and a paired customer iPad, and writes /tmp/iter6_state.json. Run teardown to delete it. Testids: preset-category-<slug>, custom-category-input/kind/add-button, create-restaurant-tables-input, pick-table-<n>, current-table, desk-view-menu/orders, sold-out-switch-<id> (shadcn Switch, aria-checked), staff-sold-out-badge-<id>, sold-out-<id> on the customer and restaurant menus. Device token key is ts_device_token. WebSocket is /api/ws?token=."
+}

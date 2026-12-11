@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Plus, Check } from "lucide-react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -22,7 +23,11 @@ export const CategoryPicker = ({ cats, setCats }) => {
   const toggle = (i) => setCats(cats.map((c, j) => (j === i ? { ...c, on: !c.on } : c)));
   const add = () => {
     const n = name.trim();
-    if (!n || cats.some((c) => c.name.toLowerCase() === n.toLowerCase())) return;
+    if (!n) return;
+    if (cats.some((c) => c.name.toLowerCase() === n.toLowerCase())) {
+      toast.error(`"${n}" is already in the list`);
+      return;
+    }
     setCats([...cats, { name: n, kind, on: true }]);
     setName("");
   };
