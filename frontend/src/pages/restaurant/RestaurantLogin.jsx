@@ -35,7 +35,7 @@ export default function RestaurantLogin() {
       <form onSubmit={submit} className="space-y-5" data-testid="restaurant-login-form">
         <div className="space-y-2">
           <Label htmlFor="rid">Restaurant ID</Label>
-          <Input id="rid" inputMode="numeric" required value={code} onChange={(e) => setCode(e.target.value)} className="h-12 bg-white font-mono-d text-lg tracking-widest" data-testid="restaurant-login-id-input" />
+          <Input id="rid" inputMode="numeric" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} className="h-12 bg-white font-mono-d text-lg tracking-widest" data-testid="restaurant-login-id-input" />
         </div>
         <div className="space-y-2">
           <Label htmlFor="rpw">Password</Label>

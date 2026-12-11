@@ -25,6 +25,7 @@ Build a fully functional multi-restaurant restaurant service-request SaaS platfo
 - 2026-12-11: ID number rule tightened to 6–12 digits; live "already used" check (GET /api/admin/restaurants/{rid}/code-available) disables Save.
 - 2026-12-11: ID number must be exactly 6 digits. "Random" button fills an unused ID (GET /api/admin/restaurants/{rid}/random-code). Save sign-in details and Generate random password both ask to confirm (ConfirmDialog).
 - 2026-12-11: Removed "Menu and prices are managed by your platform provider" from the menu. Request waiter button is dark green glass (.glass-green) in light and dark mode.
+- 2026-12-11: All Restaurant ID inputs (restaurant sign-in, menu sign-out/turn-off, change-table unlock, delete-restaurant confirm, owner ID editor) accept digits only, max 6. Passwords unrestricted.
 - 2026-12-11: Menu table bar (Table N / Change table / Request waiter) now sits inside the menu's scroll area and scrolls away with the dishes on every screen size (user asked it NOT to stay on top). "Managed by your platform provider" note shows only on xl screens.
 - 2026-12-11: Owner Menu tab: deleting a dish opens an in-app confirm dialog ("Keep it" / "Yes, delete").
 - 2026-12-11: Responsive pass (phone 390, iPad 820/1180, desktop): Order Desk header compact on phones; menu/owner grids no overflow; owner item rows wrap; owner restaurant list shows cards below lg (table on desktop); dark-mode sold-out switch red when on; bigger tap targets for desk sign-out, owner mobile nav, copy/show buttons. Audited (iteration_15).
