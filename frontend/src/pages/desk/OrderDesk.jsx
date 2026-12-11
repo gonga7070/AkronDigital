@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { LogOut, Sun, Moon } from "lucide-react";
+import { History, LogOut, Sun, Moon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useMenuTheme } from "@/lib/theme";
 import { restApi, clearToken, getToken } from "@/lib/api";
@@ -7,6 +7,7 @@ import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
 import { StaffMenu } from "@/components/StaffMenu";
 import { WaiterTables } from "@/components/WaiterTables";
+import { OrderHistory } from "@/components/OrderHistory";
 import { Logo } from "@/pages/admin/AdminHome";
 
 export default function OrderDesk() {
@@ -14,6 +15,7 @@ export default function OrderDesk() {
   const [data, setData] = useState(null);
   const [now, setNow] = useState(new Date());
   const [view, setView] = useState("orders");
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem("ts_desk_theme") || "light");
   useMenuTheme(theme);
   const toggleTheme = () => {
@@ -65,7 +67,11 @@ export default function OrderDesk() {
           <div className="text-xs text-[var(--muted)] truncate">Order Desk · all tables</div>
         </div>
         <div className="text-xl sm:text-3xl font-semibold tabular-nums whitespace-nowrap">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
-        <button onClick={toggleTheme} className="sm:ml-4 h-10 w-10 shrink-0 rounded-full border border-[var(--line)] grid place-items-center hover:text-[var(--accent)]" data-testid="desk-theme-toggle" aria-label="Switch light or dark mode">
+        <button onClick={() => setHistoryOpen(true)} aria-label="Order history" className="sm:ml-4 h-10 px-3 shrink-0 rounded-full border border-[var(--line)] flex items-center gap-2 text-sm font-medium hover:text-[var(--accent)]" data-testid="order-history-button">
+          <History className="h-4 w-4" /> <span className="hidden md:inline whitespace-nowrap">Order history</span>
+        </button>
+        <OrderHistory api={restApi} currency={r.currency} open={historyOpen} onOpenChange={setHistoryOpen} />
+        <button onClick={toggleTheme} className="sm:ml-2 h-10 w-10 shrink-0 rounded-full border border-[var(--line)] grid place-items-center hover:text-[var(--accent)]" data-testid="desk-theme-toggle" aria-label="Switch light or dark mode">
           {theme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
         </button>
         <button onClick={authLost} aria-label="Sign out" className="sm:ml-2 shrink-0 h-10 px-2 sm:px-3 rounded-full flex items-center gap-2 text-sm whitespace-nowrap hover:text-[var(--accent)]" data-testid="order-desk-logout-button">

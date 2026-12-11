@@ -3,6 +3,7 @@ import uuid
 import secrets
 import logging
 import asyncio
+import random
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from typing import Optional, List, Literal
@@ -79,6 +80,8 @@ def is_online(last_seen: Optional[str]) -> bool:
 
 
 NO_ID = {"_id": 0}
+REQ_FIELDS = {"_id": 0, "expires_at": 0}
+HISTORY_KEEP_DAYS = 45
 RESTAURANT_PUBLIC = {"_id": 0, "password_hash": 0, "password_version": 0, "password_enc": 0}
 fernet = Fernet(os.environ["PASSWORD_ENC_KEY"].encode())
 
@@ -732,7 +735,15 @@ async def staff_requests(scope: Literal["open", "in_progress", "completed", "can
     if category:
         q["category"] = category
     sort_dir = 1 if scope in ("open", "in_progress") else -1
-    return await db.requests.find(q, NO_ID).sort("created_at", sort_dir).to_list(300)
+    return await db.requests.find(q, REQ_FIELDS).sort("created_at", sort_dir).to_list(300)
+
+
+@api.get("/staff/history")
+async def staff_history(days: int = 30, p=Depends(require_staff)):
+    days = max(1, min(days, HISTORY_KEEP_DAYS))
+    since = iso(now() - timedelta(days=days))
+    q = {"restaurant_id": p["restaurant_id"], "created_at": {"$gte": since}}
+    return await db.requests.find(q, REQ_FIELDS).sort("created_at", -1).to_list(5000)
 
 
 class VerifyCodeIn(BaseModel):
@@ -778,7 +789,7 @@ async def mark_all_available(p=Depends(require_staff)):
 
 @api.patch("/staff/requests/{req_id}")
 async def update_request_status(req_id: str, body: StatusIn, p=Depends(require_staff)):
-    req = await db.requests.find_one({"id": req_id, "restaurant_id": p["restaurant_id"]}, NO_ID)
+    req = await db.requests.find_one({"id": req_id, "restaurant_id": p["restaurant_id"]}, REQ_FIELDS)
     if not req:
         raise HTTPException(404, "Request not found")
     if req["status"] in ("completed", "cancelled"):
@@ -786,7 +797,7 @@ async def update_request_status(req_id: str, body: StatusIn, p=Depends(require_s
     t = iso()
     await db.requests.update_one({"id": req_id}, {"$set": {"status": body.status, "updated_at": t},
                                                   "$push": {"history": {"status": body.status, "at": t}}})
-    req = await db.requests.find_one({"id": req_id}, NO_ID)
+    req = await db.requests.find_one({"id": req_id}, REQ_FIELDS)
     await hub.broadcast(req["restaurant_id"], {"type": "request.updated", "request": req}, req["table_id"])
     return req
 
@@ -839,7 +850,7 @@ async def insert_request(rid: str, table: dict, body: ServiceRequestIn, source: 
            "source": source, "type": body.type, "category": category, "title": title, "items": lines,
            "details": body.details.strip(), "note": body.note.strip(), "status": "pending",
            "created_at": t, "updated_at": t, "history": [{"status": "pending", "at": t}]}
-    await db.requests.insert_one(doc)
+    await db.requests.insert_one({**doc, "expires_at": now() + timedelta(days=HISTORY_KEEP_DAYS)})
     doc.pop("_id", None)
     await hub.broadcast(rid, {"type": "request.created", "request": doc}, table["id"])
     return doc
@@ -894,6 +905,41 @@ async def seed_admin():
                                     "password_hash": hash_pw(os.environ["ADMIN_PASSWORD"]), "created_at": iso()})
 
 
+async def seed_demo_history():
+    demo = await db.restaurants.find_one({"code": "100001"}, {"id": 1})
+    if not demo or await db.requests.find_one({"restaurant_id": demo["id"], "demo_history": True}):
+        return
+    rid = demo["id"]
+    tables = await db.tables.find({"restaurant_id": rid}, NO_ID).to_list(100)
+    cats = {c["id"]: c["kind"] async for c in db.categories.find({"restaurant_id": rid})}
+    items = await db.menu_items.find({"restaurant_id": rid}, NO_ID).to_list(200)
+    if not tables or not items:
+        return
+    rng = random.Random(42)
+    docs = []
+    for n in range(70):
+        created = now() - timedelta(days=rng.uniform(0.5, 30), hours=rng.randint(0, 5))
+        table = rng.choice(tables)
+        if rng.random() < 0.8:
+            picks = rng.sample(items, k=min(len(items), rng.randint(1, 4)))
+            lines = [{"item_id": m["id"], "name": m["name"], "price": m["price"], "quantity": rng.randint(1, 3),
+                      "kind": cats.get(m["category_id"], "food")} for m in picks]
+            rtype, title = "order", ", ".join(f"{li['quantity']}× {li['name']}" for li in lines)
+            category = "food" if any(li["kind"] in ("food", "kids") for li in lines) else "drinks"
+        else:
+            rtype = rng.choice(["bill", "napkins", "waiter", "cutlery"])
+            lines, title, category = [], REQUEST_LABELS[rtype], rtype
+        status = "cancelled" if rng.random() < 0.08 else "completed"
+        done = iso(created + timedelta(minutes=rng.randint(4, 25)))
+        docs.append({"id": new_id(), "restaurant_id": rid, "table_id": table["id"], "table_number": table["number"],
+                     "waiter_name": rng.choice(["Ana", "Marco", ""]), "source": "staff", "type": rtype,
+                     "category": category, "title": title, "items": lines, "details": "", "note": "",
+                     "status": status, "created_at": iso(created), "updated_at": done,
+                     "history": [{"status": "pending", "at": iso(created)}, {"status": status, "at": done}],
+                     "demo_history": True, "expires_at": created + timedelta(days=HISTORY_KEEP_DAYS)})
+    await db.requests.insert_many(docs)
+
+
 async def seed_demo():
     if await db.meta.find_one({"_id": "demo_seed"}) or await db.restaurants.count_documents({}) > 0:
         return
@@ -942,11 +988,16 @@ async def startup():
         await db[coll].create_index("restaurant_id")
     await db.requests.create_index([("restaurant_id", 1), ("status", 1), ("created_at", 1)])
     await db.requests.create_index([("restaurant_id", 1), ("table_id", 1), ("created_at", -1)])
+    await db.requests.create_index("expires_at", expireAfterSeconds=0)
+    async for old in db.requests.find({"expires_at": {"$exists": False}}, {"created_at": 1}):
+        created = datetime.fromisoformat(old["created_at"])
+        await db.requests.update_one({"_id": old["_id"]}, {"$set": {"expires_at": created + timedelta(days=HISTORY_KEEP_DAYS)}})
     await db.categories.update_many({"kind": "food", "name": {"$regex": "^kids( menu)?$", "$options": "i"}}, {"$set": {"kind": "kids"}})
     await db.login_attempts.create_index([("identifier", 1), ("at", 1)])
     await db.files.create_index("storage_path")
     await seed_admin()
     await seed_demo()
+    await seed_demo_history()
     demo = await db.restaurants.find_one({"code": "100001", "password_enc": {"$exists": False}})
     if demo and verify_pw(os.environ["DEMO_RESTAURANT_PASSWORD"], demo["password_hash"]):
         await db.restaurants.update_one({"id": demo["id"]}, {"$set": {"password_enc": enc_pw(os.environ["DEMO_RESTAURANT_PASSWORD"])}})
