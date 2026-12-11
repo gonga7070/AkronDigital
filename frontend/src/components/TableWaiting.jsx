@@ -1,12 +1,12 @@
 import { Clock } from "lucide-react";
-import { clock, money } from "@/lib/api";
+import { clock, price } from "@/lib/api";
 
 const Lines = ({ req, currency }) => (req.items?.length
   ? req.items.map((i) => (
     <div key={i.item_id} className="flex gap-2 text-sm">
       <span className="w-7 shrink-0 tabular-nums">{i.quantity}×</span>
       <span className="flex-1 min-w-0">{i.name}</span>
-      <span className="tabular-nums text-[var(--muted)]">{money(i.price * i.quantity, currency)}</span>
+      <span className="tabular-nums text-[var(--muted)]">{price(i.price * i.quantity, currency)}</span>
     </div>
   ))
   : <div className="text-sm">{req.title}</div>);

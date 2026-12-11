@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
-import { errMsg, imgSrc, money } from "@/lib/api";
+import { errMsg, imgSrc, price } from "@/lib/api";
 
 export const StaffMenu = ({ api, menu, currency, onChanged, dark }) => {
   const [busyId, setBusyId] = useState(null);
@@ -54,7 +54,7 @@ export const StaffMenu = ({ api, menu, currency, onChanged, dark }) => {
                   {i.image_url ? <img src={imgSrc(i.image_url)} alt="" className="h-12 w-12 rounded-md object-cover" /> : <div className="h-12 w-12 rounded-md bg-black/10" />}
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold truncate">{i.name}</div>
-                    <div className="text-xs opacity-70 font-mono-d">{money(i.price, currency)}</div>
+                    <div className="text-xs opacity-70 font-mono-d">{price(i.price, currency)}</div>
                   </div>
                   {i.sold_out && <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-red-600 text-white" data-testid={`staff-sold-out-badge-${i.id}`}>Sold out</span>}
                   <label className="flex items-center gap-2 text-sm shrink-0">

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { adminApi, errMsg, imgSrc, money } from "@/lib/api";
+import { adminApi, errMsg, imgSrc, price } from "@/lib/api";
 import { ItemDialog } from "./ItemDialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
@@ -56,7 +56,7 @@ const ItemRow = ({ item, currency, onEdit, onChanged }) => {
         <div className="font-semibold truncate">{item.name}{item.vegan && <Leaf className="inline-block h-4 w-4 ml-1.5 -mt-0.5 text-green-600" aria-label="Vegan" />}</div>
         <div className="text-xs text-[var(--muted)] truncate">{item.description}</div>
       </div>
-      <div className="font-mono-d text-sm sm:w-24 sm:text-right ml-auto sm:ml-0">{money(item.price, currency)}</div>
+      <div className="font-mono-d text-sm sm:w-24 sm:text-right ml-auto sm:ml-0">{price(item.price, currency)}</div>
       <Switch checked={item.available} onCheckedChange={toggle} data-testid={`item-available-${item.id}`} />
       <button onClick={() => onEdit(item)} className="p-2 hover:bg-[var(--paper)] rounded-lg" data-testid={`edit-item-${item.id}`}><Pencil className="h-4 w-4" /></button>
       <AlertDialog>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Leaf, Minus, Plus, Receipt } from "lucide-react";
-import { imgSrc, money } from "@/lib/api";
+import { imgSrc, price } from "@/lib/api";
 import { CATEGORIES } from "@/lib/requestMeta";
 
 const OTHER = ["bill", "napkins", "cutlery", "condiments", "container", "custom"];
@@ -44,7 +44,7 @@ const ItemCard = ({ item, currency, qty, setQty, brand }) => (
       <div className="font-serif-d text-lg leading-tight">{item.name}{item.vegan && <Leaf className="inline-block h-4 w-4 ml-1.5 -mt-0.5 text-green-600 [.menu-dark_&]:text-green-400" aria-label="Vegan" data-testid={`vegan-icon-${item.id}`} />}</div>
       <p className="text-sm text-[var(--muted)] mt-1 flex-1 line-clamp-2">{item.description}</p>
       <div className="flex items-center justify-between gap-2 mt-2">
-        <span className="font-semibold text-lg">{money(item.price, currency)}</span>
+        <span className="font-semibold text-lg">{price(item.price, currency)}</span>
         {item.sold_out ? (
           <span className="h-10 px-4 rounded-full glass-tint !text-white text-sm font-bold uppercase grid place-items-center whitespace-nowrap" style={{ "--tint": "#dc2626" }} data-testid={`sold-out-${item.id}`}>Sold out</span>
         ) : qty > 0 ? <Stepper qty={qty} onChange={setQty} id={`item-${item.id}`} /> : (

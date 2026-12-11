@@ -1,6 +1,6 @@
 import { CheckCheck, Hourglass, X } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { clock, minutesAgo, money } from "@/lib/api";
+import { clock, minutesAgo, money, price } from "@/lib/api";
 import { CATEGORIES, STATUS } from "@/lib/requestMeta";
 
 const Dash = () => <div className="border-t border-dashed border-current opacity-20 my-3" />;
@@ -11,7 +11,7 @@ const Lines = ({ req, currency }) => {
       <div key={i.item_id} className="flex gap-2 text-sm">
         <span className="w-8 shrink-0 font-semibold font-mono-d">{i.quantity}×</span>
         <span className="flex-1">{i.name}</span>
-        <span className="tabular-nums font-mono-d">{money(i.price * i.quantity, currency)}</span>
+        <span className="tabular-nums font-mono-d">{price(i.price * i.quantity, currency)}</span>
       </div>
     ));
   }

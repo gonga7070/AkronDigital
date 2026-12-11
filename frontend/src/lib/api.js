@@ -40,6 +40,8 @@ export const money = (v, c = "EUR") => {
   }
 };
 
+export const price = (v, c) => (Number(v) === 0 ? "Free" : money(v, c));
+
 export const clock = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 export const minutesAgo = (iso) => {

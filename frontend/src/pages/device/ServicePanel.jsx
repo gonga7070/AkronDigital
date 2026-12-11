@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Receipt, Send } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { money } from "@/lib/api";
+import { money, price } from "@/lib/api";
 import { CATEGORIES } from "@/lib/requestMeta";
 import { Stepper } from "./MenuGrid";
 
@@ -19,7 +19,7 @@ const OrderReceipt = ({ open, onClose, lines, total, note, currency, brand, busy
           <div key={item.id} className="flex gap-3" data-testid={`receipt-line-${item.id}`}>
             <span className="w-8 shrink-0">{q}×</span>
             <span className="flex-1 min-w-0">{item.name}</span>
-            <span className="tabular-nums">{money(item.price * q, currency)}</span>
+            <span className="tabular-nums">{price(item.price * q, currency)}</span>
           </div>
         ))}
         {note.trim() && <div className="pt-2 text-[var(--muted)] font-sans" data-testid="order-receipt-note">Note: {note}</div>}
@@ -56,7 +56,7 @@ export const Cart = ({ menu, currency, cart, setCart, onSendOrder, busy, brand }
       <div className="mt-4 space-y-3">
         {lines.map(({ item, q }) => (
           <div key={item.id} className="flex items-center gap-3 rise-in">
-            <div className="flex-1 min-w-0"><div className="font-semibold truncate">{item.name}</div><div className="text-xs text-[var(--muted)]">{money(item.price * q, currency)}</div></div>
+            <div className="flex-1 min-w-0"><div className="font-semibold truncate">{item.name}</div><div className="text-xs text-[var(--muted)]">{price(item.price * q, currency)}</div></div>
             <Stepper qty={q} onChange={(n) => setCart({ ...cart, [item.id]: Math.max(0, n) })} id={`cart-${item.id}`} />
           </div>
         ))}
