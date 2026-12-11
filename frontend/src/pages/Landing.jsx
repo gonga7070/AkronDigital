@@ -4,7 +4,7 @@ import { LayoutDashboard, Store, ConciergeBell } from "lucide-react";
 const entries = [
   { to: "/admin", icon: LayoutDashboard, title: "Owner console", text: "Create restaurants and their menus.", id: "landing-owner-link" },
   { to: "/restaurant/login", icon: Store, title: "Restaurant Menu", text: "Sign in with your Restaurant ID.", id: "landing-restaurant-link" },
-  { to: "/desk", icon: ConciergeBell, title: "Order Desk", text: "Staff screen that shows every order and request from your tables, live.", id: "landing-desk-link" },
+  { to: "/desk", icon: ConciergeBell, title: "Dashboard", text: "Staff screen that shows every order and request from your tables, live.", id: "landing-desk-link" },
 ];
 
 export default function Landing() {
