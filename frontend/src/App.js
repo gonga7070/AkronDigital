@@ -10,6 +10,7 @@ import RestaurantLogin from "@/pages/restaurant/RestaurantLogin";
 import RestaurantDashboard from "@/pages/restaurant/RestaurantDashboard";
 import DevicePage from "@/pages/device/DevicePage";
 import OrderDesk from "@/pages/desk/OrderDesk";
+import OwnerSettings from "@/pages/admin/OwnerSettings";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<AdminHome />} />
           <Route path="restaurants/:rid" element={<RestaurantDetail />} />
+          <Route path="settings" element={<OwnerSettings />} />
         </Route>
         <Route path="/restaurant/login" element={<RestaurantLogin />} />
         <Route path="/restaurant" element={<RestaurantDashboard />} />

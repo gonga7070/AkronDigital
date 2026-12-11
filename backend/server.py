@@ -463,6 +463,33 @@ async def counts_by_restaurant(coll, match=None):
     return {d["_id"]: d["n"] async for d in db[coll].aggregate(pipeline)}
 
 
+class AdminMeIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+class ChangePasswordIn(BaseModel):
+    current_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+@api.put("/admin/me")
+async def update_admin_me(body: AdminMeIn, p=Depends(require_admin)):
+    await db.admins.update_one({"id": p["admin"]["id"]}, {"$set": {"name": body.name.strip()}})
+    return await db.admins.find_one({"id": p["admin"]["id"]}, {"_id": 0, "password_hash": 0})
+
+
+@api.post("/admin/change-password")
+async def change_admin_password(body: ChangePasswordIn, request: Request, p=Depends(require_admin)):
+    key = f"adminpw:{p['admin']['id']}:{client_ip(request)}"
+    await check_lockout(key)
+    admin = await db.admins.find_one({"id": p["admin"]["id"]})
+    if not verify_pw(body.current_password, admin["password_hash"]):
+        await record_fail(key)
+        raise HTTPException(400, "Current password is incorrect")
+    await db.admins.update_one({"id": admin["id"]}, {"$set": {"password_hash": hash_pw(body.new_password)}})
+    return {"ok": True}
+
+
 @api.get("/admin/stats")
 async def admin_stats(p=Depends(require_admin)):
     since = iso(now() - timedelta(seconds=ONLINE_WINDOW))
