@@ -27,7 +27,7 @@ export const StaffApp = ({ info, onLost }) => {
         </div>
         <div className="font-display text-3xl font-semibold tabular-nums">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
       </header>
-      <main className="p-5"><RequestBoard api={deviceApi} kind="device" tables={tables} currency={r.currency} /></main>
+      <main className="p-5"><RequestBoard api={deviceApi} kind="device" tables={tables} currency={r.currency} onAuthLost={onLost} /></main>
     </div>
   );
 };

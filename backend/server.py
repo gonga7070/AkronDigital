@@ -760,6 +760,21 @@ async def staff_requests(scope: Literal["open", "completed", "cancelled", "all"]
     return await db.requests.find(q, NO_ID).sort("created_at", sort_dir).to_list(300)
 
 
+class VerifyCodeIn(BaseModel):
+    restaurant_code: str
+
+
+@api.post("/staff/verify-code")
+async def verify_code(body: VerifyCodeIn, request: Request, p=Depends(require_staff)):
+    key = f"verify:{p['restaurant_id']}:{client_ip(request)}"
+    await check_lockout(key)
+    r = await db.restaurants.find_one({"id": p["restaurant_id"]}, {"code": 1})
+    if body.restaurant_code.strip() != r["code"]:
+        await record_fail(key)
+        raise HTTPException(400, "Incorrect Restaurant ID")
+    return {"ok": True}
+
+
 @api.patch("/staff/requests/{req_id}")
 async def update_request_status(req_id: str, body: StatusIn, p=Depends(require_staff)):
     req = await db.requests.find_one({"id": req_id, "restaurant_id": p["restaurant_id"]}, NO_ID)

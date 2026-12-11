@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { BACKEND, TOKENS } from "./api";
 
-export function useRealtime(kind, onEvent, enabled = true) {
+export function useRealtime(kind, onEvent, enabled = true, onAuthLost) {
   const [connected, setConnected] = useState(false);
   const handler = useRef(onEvent);
+  const lost = useRef(onAuthLost);
   useEffect(() => {
     handler.current = onEvent;
-  }, [onEvent]);
+    lost.current = onAuthLost;
+  }, [onEvent, onAuthLost]);
 
   useEffect(() => {
     if (!enabled) {
@@ -35,9 +37,14 @@ export function useRealtime(kind, onEvent, enabled = true) {
           /* ignore malformed */
         }
       };
-      ws.onclose = () => {
+      ws.onclose = (e) => {
         setConnected(false);
         clearInterval(ping);
+        if ([4401, 4403].includes(e.code)) {
+          closed = true;
+          lost.current?.();
+          return;
+        }
         if (!closed) {
           attempt += 1;
           retry = setTimeout(open, Math.min(15000, 1000 * 2 ** attempt));

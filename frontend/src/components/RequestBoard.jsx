@@ -26,7 +26,7 @@ const Filters = ({ tables, table, setTable, category, setCategory, dark }) => {
   );
 };
 
-export const RequestBoard = ({ api, kind, tables, dark = false, currency }) => {
+export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuthLost }) => {
   const [scope, setScope] = useState("open");
   const [table, setTable] = useState("all");
   const [category, setCategory] = useState("all");
@@ -38,9 +38,13 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency }) => {
     const params = { scope };
     if (table !== "all") params.table_id = table;
     if (category !== "all") params.category = category;
-    const { data } = await api.get("/staff/requests", { params });
-    setReqs(data);
-  }, [api, scope, table, category]);
+    try {
+      const { data } = await api.get("/staff/requests", { params });
+      setReqs(data);
+    } catch (e) {
+      if ([401, 403].includes(e?.response?.status)) onAuthLost?.();
+    }
+  }, [api, scope, table, category, onAuthLost]);
 
   useEffect(() => {
     load();
@@ -54,7 +58,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency }) => {
       toast(bill ? `Table ${m.request.table_number} wants the bill` : `Table ${m.request.table_number}: ${m.request.title}`);
     }
     load();
-  }, [load, sound]));
+  }, [load, sound]), true, onAuthLost);
 
   const setStatus = async (req, status) => {
     try {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Store, LogOut } from "lucide-react";
+import { NavLink, Link, Outlet, useNavigate } from "react-router-dom";
+import { Store, LogOut, Home } from "lucide-react";
 import { adminApi, clearToken, getToken } from "@/lib/api";
 
 export default function AdminLayout() {
@@ -51,7 +51,10 @@ export default function AdminLayout() {
       <div className="flex-1 min-w-0">
         <div className="md:hidden flex items-center justify-between px-5 py-4 bg-white border-b border-[var(--line)]">
           <span className="font-display font-semibold">Tableside</span>
-          <button onClick={logout} data-testid="admin-logout-mobile-button"><LogOut className="h-4 w-4" /></button>
+          <span className="flex items-center gap-4"><Link to="/" data-testid="home-mobile-button"><Home className="h-4 w-4" /></Link><button onClick={logout} data-testid="admin-logout-mobile-button"><LogOut className="h-4 w-4" /></button></span>
+        </div>
+        <div className="hidden md:flex justify-end px-10 pt-6">
+          <Link to="/" className="flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="home-button"><Home className="h-4 w-4" /> Home</Link>
         </div>
         <main className="p-5 sm:p-8 lg:p-10 max-w-[1400px]"><Outlet /></main>
       </div>

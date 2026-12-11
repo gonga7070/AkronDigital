@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { LogOut, Home } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
@@ -10,6 +10,11 @@ export default function OrderDesk() {
   const nav = useNavigate();
   const [data, setData] = useState(null);
   const [now, setNow] = useState(new Date());
+
+  const authLost = useCallback(() => {
+    clearToken("restaurant");
+    nav("/restaurant/login?next=/desk", { replace: true });
+  }, [nav]);
 
   const load = useCallback(async () => {
     try {
@@ -47,11 +52,12 @@ export default function OrderDesk() {
           <div className="text-xs text-[var(--muted)]">Order Desk · all tables</div>
         </div>
         <div className="text-3xl font-semibold tabular-nums">{now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
-        <button onClick={() => { clearToken("restaurant"); nav("/restaurant/login?next=/desk"); }} className="ml-4 flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="order-desk-logout-button">
+        <Link to="/" className="ml-4 flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="home-button"><Home className="h-4 w-4" /> Home</Link>
+        <button onClick={authLost} className="ml-4 flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="order-desk-logout-button">
           <LogOut className="h-4 w-4" /> Sign out
         </button>
       </header>
-      <main className="p-5"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} /></main>
+      <main className="p-5"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} onAuthLost={authLost} /></main>
     </div>
   );
 }

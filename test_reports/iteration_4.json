@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend E2E test of the Order Desk feature at 1180x820, run on a TEST_ restaurant (2 tables, food and drink items, a paired customer iPad), deleted afterwards. Passed: the home page shows only 3 cards (Owner console, Restaurant dashboard, Order Desk) with no 'Set up this iPad' card or /device link. Clicking Order Desk, or opening /desk directly while signed out, redirects to /restaurant/login?next=/desk with the eyebrow 'Order Desk'. Signing in with a password or with quick-enter lands on /desk. /restaurant/login without next (password or quick) lands on /restaurant, and next=https://evil.com is ignored (lands on /restaurant). The desk shows the restaurant name, clock and Live indicator. A device request (POST /api/device/requests) and a staff request (POST /api/staff/requests) both appeared in Waiting without a refresh, with toast and count updates. The table and category filters work. Delivered moves a card to the Delivered tab, cancel moves it to Cancelled, the sound toggle works, and sign out clears the token and returns to login?next=/desk. Suspend and reset-password both kick the desk to login, and signing in while suspended shows a 'suspended' toast. Issue: the kick takes ~28s, and RequestBoard throws an unhandled promise rejection (401/403) that brings up the dev error overlay.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "RequestBoard.load (components/RequestBoard.jsx)", "issue": "load() has no try/catch. When the token is revoked (restaurant suspended or password reset), the 20s interval or a WS-triggered load rejects with 403/401 as an unhandled promise rejection. In preview, the Emergent overlay 'Unhandled rejection: Request failed with status code 403/401' covers the login page and blocks clicks until dismissed. The same component is used by StaffApp (device).", "selector": "[data-testid='request-board']", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [
+      {"flow": "Suspend / reset password -> desk kick-out", "issue": "The backend closes the desk WebSocket with code 4401 right away, but useRealtime ignores the close code and keeps reconnecting with the dead token (repeated 403 handshakes). The desk only notices on the 30s OrderDesk poll of /staff/overview, so a suspended or reset desk keeps showing orders for up to ~30s (measured 28s). Suggestion: in useRealtime onclose, treat codes 4401/4403 as auth lost (stop retrying and call an onAuthLost callback, so OrderDesk can clear the token and redirect). Also catch 401/403 in RequestBoard.load and bubble them up.", "affected_selectors": ["[data-testid='order-desk']", "[data-testid='realtime-status']"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/desk_setup.py"],
+  "action_items": [
+    "Wrap RequestBoard.load in try/catch. On 401/403, call a prop such as onAuthLost so pages can redirect, with no unhandled rejection.",
+    "In lib/realtime.js useRealtime: on ws close code 4401/4403, stop reconnecting and signal auth loss, so the Order Desk redirects to /restaurant/login?next=/desk right away instead of after the 30s poll."
+  ],
+  "critical_code_review_comments": [
+    "RequestBoard: setStatus handles errors, but load() (used by useEffect, useInterval and the WS handler) does not.",
+    "useRealtime retries forever with exponential backoff on an invalid or revoked token. It should give up on the 44xx auth close codes."
+  ],
+  "updated_files": ["/app/tests/desk_setup.py (new helper: setup/teardown of TEST_ restaurant)"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "95% - all requested flows pass; kick-out is delayed ~28s and throws an unhandled rejection"},
+  "seed_data_creation": "Created TEST_T1Desk_iter4 restaurant (code 558372) with 2 tables, 2 categories, 2 items, 1 customer device and 2 requests; deleted it via POST /api/admin/restaurants/{id}/delete. A first TEST_Desk Bistro (606028) was deleted mid-run by someone else (probably a concurrent run). Demo 100001 and Ripley's Dinning 188497 were not touched (their updated_at values changed at 02:06/02:08, before my actions on them, which were none).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use /app/tests/desk_setup.py setup|teardown to create and delete a TEST_ restaurant with a paired device (state is saved in /tmp/desk_state.json). Playwright page.request.post needs data=dict (not a json string) or the API returns 422. Quick restaurant access is on. Desk kick-out currently relies on the 30s poll."
+}

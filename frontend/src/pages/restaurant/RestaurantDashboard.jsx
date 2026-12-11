@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { LogOut, Home } from "lucide-react";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { StaffOrder } from "@/components/StaffOrder";
@@ -43,15 +43,16 @@ export default function RestaurantDashboard() {
           <Logo r={r} size="h-11 w-11" />
           <div className="flex-1 min-w-0">
             <div className="font-display font-semibold text-xl truncate" data-testid="restaurant-dashboard-name">{r.name}</div>
-            <div className="text-xs text-[var(--muted)]">Restaurant ID <span className="font-mono-d">{r.code}</span></div>
+            {r.tagline && <div className="text-xs text-[var(--muted)]">{r.tagline}</div>}
           </div>
+          <Link to="/" className="flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="home-button"><Home className="h-4 w-4" /> Home</Link>
           <button onClick={() => { clearToken("restaurant"); nav("/restaurant/login"); }} className="flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="restaurant-logout-button">
             <LogOut className="h-4 w-4" /> Sign out
           </button>
         </div>
       </header>
       <main className="max-w-[1500px] mx-auto px-5 sm:px-8 py-8">
-        <StaffOrder api={restApi} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
+        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
       </main>
     </div>
   );

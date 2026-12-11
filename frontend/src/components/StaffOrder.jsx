@@ -1,14 +1,20 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Lock, BellRing } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Lock, BellRing, KeyRound } from "lucide-react";
 import { errMsg } from "@/lib/api";
+import { TableLockDialog } from "./TableLockDialog";
 import { MenuGrid } from "@/pages/device/MenuGrid";
 import { Cart } from "@/pages/device/ServicePanel";
 import { ServiceDialog } from "@/pages/device/ServiceDialog";
 
-export const StaffOrder = ({ api, menu, currency, tables, brand }) => {
-  const [tableId, setTableId] = useState("");
+export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand }) => {
+  const tableKey = `ts_table_${restaurantId}`;
+  const [tableId, setTableIdState] = useState(() => localStorage.getItem(tableKey) || "");
+  const [lockOpen, setLockOpen] = useState(false);
+  const setTableId = (id) => {
+    localStorage.setItem(tableKey, id);
+    setTableIdState(id);
+  };
   const [cart, setCart] = useState({});
   const [service, setService] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -17,7 +23,7 @@ export const StaffOrder = ({ api, menu, currency, tables, brand }) => {
 
   const send = async (body) => {
     if (!table) {
-      toast.error("Choose a table first");
+      toast.error("No table set. Please ask a member of staff.");
       return false;
     }
     setBusy(true);
@@ -46,11 +52,13 @@ export const StaffOrder = ({ api, menu, currency, tables, brand }) => {
   return (
     <div className="rounded-2xl bg-white border border-[var(--line)]" data-testid="staff-order">
       <div className="flex flex-wrap items-center gap-3 px-6 pt-5">
-        <span className="font-semibold">Ordering for</span>
-        <Select value={tableId} onValueChange={setTableId}>
-          <SelectTrigger className="w-44 h-11" data-testid="staff-order-table-select"><SelectValue placeholder="Choose table" /></SelectTrigger>
-          <SelectContent>{tables.map((t) => <SelectItem key={t.id} value={t.id}>Table {t.number}</SelectItem>)}</SelectContent>
-        </Select>
+        <span className="h-11 px-5 rounded-full bg-[var(--paper)] font-semibold text-lg grid place-items-center" data-testid="current-table">
+          {table ? `Table ${table.number}` : "No table set"}
+        </span>
+        <button onClick={() => setLockOpen(true)} data-testid="change-table-button"
+          className="h-11 px-4 rounded-full border border-[var(--line)] text-sm flex items-center gap-2">
+          <KeyRound className="h-4 w-4" /> {table ? "Change table" : "Set table"}
+        </button>
         <button onClick={() => send({ type: "waiter" })} disabled={busy} data-testid="request-waiter-button"
           className="h-11 px-5 rounded-full bg-[var(--ink)] text-white font-semibold flex items-center gap-2 active:scale-95 transition-transform disabled:opacity-50">
           <BellRing className="h-4 w-4" /> Request waiter
@@ -64,6 +72,7 @@ export const StaffOrder = ({ api, menu, currency, tables, brand }) => {
         </aside>
       </div>
       <ServiceDialog type={service} onClose={() => setService(null)} onSend={send} busy={busy} brand={brand} />
+      <TableLockDialog open={lockOpen} onOpenChange={setLockOpen} api={api} tables={tables} current={tableId} onPicked={setTableId} />
     </div>
   );
 };
