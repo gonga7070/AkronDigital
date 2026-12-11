@@ -1,4 +1,5 @@
 import { CheckCheck, X } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { clock, minutesAgo, money } from "@/lib/api";
 import { CATEGORIES, STATUS } from "@/lib/requestMeta";
 
@@ -16,6 +17,27 @@ const Lines = ({ req, currency }) => {
   }
   return <div className="text-base font-semibold">{req.title}</div>;
 };
+
+const CancelButton = ({ req, onConfirm }) => (
+  <AlertDialog>
+    <AlertDialogTrigger asChild>
+      <button data-testid={`cancel-${req.id}`} aria-label="Cancel request"
+        className="h-12 w-12 shrink-0 rounded-md border border-current grid place-items-center opacity-50 hover:opacity-100 transition-opacity">
+        <X className="h-4 w-4" />
+      </button>
+    </AlertDialogTrigger>
+    <AlertDialogContent data-testid={`cancel-confirm-dialog-${req.id}`}>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Cancel this request?</AlertDialogTitle>
+        <AlertDialogDescription>Table {req.table_number} · {req.title}. It will move to Cancelled.</AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel data-testid={`cancel-keep-${req.id}`}>Keep it</AlertDialogCancel>
+        <AlertDialogAction onClick={onConfirm} className="bg-red-600 hover:bg-red-700 text-white" data-testid={`cancel-confirm-${req.id}`}>Yes, cancel</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+);
 
 export const RequestCard = ({ req, onStatus, dark, currency }) => {
   const meta = CATEGORIES[req.category] || CATEGORIES.custom;
@@ -55,10 +77,7 @@ export const RequestCard = ({ req, onStatus, dark, currency }) => {
             className="flex-1 h-12 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-2 transition-colors active:scale-[0.98]">
             <CheckCheck className="h-5 w-5" /> Delivered
           </button>
-          <button onClick={() => window.confirm("Cancel this request?") && onStatus(req, "cancelled")} data-testid={`cancel-${req.id}`}
-            className="h-12 w-12 shrink-0 rounded-md border border-current grid place-items-center opacity-50 hover:opacity-100 transition-opacity">
-            <X className="h-4 w-4" />
-          </button>
+          <CancelButton req={req} onConfirm={() => onStatus(req, "cancelled")} />
         </div>
       )}
     </div>

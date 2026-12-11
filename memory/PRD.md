@@ -37,6 +37,8 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Cart button renamed Order -> Request; menu opens on first tab with items; new categories go to the end of the list.
 - 2026-12-11: Removed brand colours. Buttons/logo follow the theme only (--btn/--btn-fg: black in light mode, white in dark mode). Brand colour inputs removed from New restaurant and Profile; red kept only for SOLD OUT.
 - 2026-12-11: Add-dish + buttons: white in light mode, black in dark mode. Vegan toggle on dishes (ItemIn.vegan); green leaf beside the title on the menu and owner list. Tested (iteration_10).
+- 2026-12-11: Order Desk cancel (X) now opens an in-app confirm dialog ("Keep it" / "Yes, cancel") instead of the browser popup.
+
 
 
 
