@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { errMsg } from "@/lib/api";
 
-export const LockedSignOut = ({ api, onSignOut }) => {
+export const LockedSignOut = ({ api, onSignOut, className = "flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--accent)]" }) => {
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,7 @@ export const LockedSignOut = ({ api, onSignOut }) => {
 
   return (
     <>
-      <button onClick={() => { setCode(""); setOpen(true); }} className="flex items-center gap-1.5 text-xs text-[var(--muted)] hover:text-[var(--accent)]" data-testid="restaurant-logout-button">
+      <button onClick={() => { setCode(""); setOpen(true); }} className={className} data-testid="restaurant-logout-button">
         <LogOut className="h-3.5 w-3.5" /> Sign out
       </button>
       <Dialog open={open} onOpenChange={setOpen}>

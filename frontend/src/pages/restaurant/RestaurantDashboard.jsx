@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { LockedSignOut } from "@/components/LockedSignOut";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval, useRealtime } from "@/lib/realtime";
+import { Power } from "lucide-react";
 import { StaffOrder } from "@/components/StaffOrder";
 import { Logo } from "@/pages/admin/AdminHome";
 import { useMenuTheme } from "@/lib/theme";
@@ -34,13 +35,36 @@ export default function RestaurantDashboard() {
   useInterval(load, 30000);
   const [reqVersion, setReqVersion] = useState(0);
   const [menuTable, setMenuTable] = useState("");
+  const [off, setOffState] = useState(() => localStorage.getItem("menu_off") === "1");
+  const setOff = (v) => {
+    localStorage.setItem("menu_off", v ? "1" : "0");
+    setOffState(v);
+  };
   useRealtime("restaurant", useCallback((m) => {
     if (m.type === "menu.updated") load();
     if (m.type?.startsWith("request.")) setReqVersion((v) => v + 1);
-  }, [load]), !!data, load, `table:${menuTable}`);
+  }, [load]), !!data, load, off ? "table:" : `table:${menuTable}`);
 
   if (!data) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
   const r = data.restaurant;
+  const signOut = () => { clearToken("restaurant"); nav("/restaurant/login"); };
+
+  if (off) {
+    return (
+      <div className="min-h-screen glass-scene grid place-items-center px-6" style={{ "--tint": "var(--btn)" }} data-testid="menu-off-screen">
+        <div className="flex flex-col items-center gap-6 text-center">
+          <Logo r={r} size="h-14 w-14" />
+          <div className="text-sm text-[var(--muted)]" data-testid="menu-off-label">Menu is off</div>
+          <button onClick={() => setOff(false)} data-testid="menu-activate-button"
+            className="h-16 px-10 rounded-full glass text-lg font-semibold flex items-center gap-3 transition-transform active:scale-95">
+            <Power className="h-5 w-5" /> Activate
+          </button>
+          <LockedSignOut api={restApi} onSignOut={signOut}
+            className="h-11 px-5 rounded-full glass text-sm font-medium flex items-center gap-2 transition-transform active:scale-95" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen glass-scene" style={{ "--tint": "var(--btn)" }}>
@@ -54,10 +78,10 @@ export default function RestaurantDashboard() {
         </div>
       </header>
       <main className="max-w-[1500px] mx-auto px-5 sm:px-8 py-8">
-        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand="var(--btn)" reqVersion={reqVersion} onTable={setMenuTable} />
+        <StaffOrder api={restApi} restaurantId={r.id} menu={data.menu} currency={r.currency} tables={data.tables} brand="var(--btn)" reqVersion={reqVersion} onTable={setMenuTable} onTurnOff={() => setOff(true)} />
       </main>
       <footer className="max-w-[1500px] mx-auto px-5 sm:px-8 pb-8 flex justify-center">
-        <LockedSignOut api={restApi} onSignOut={() => { clearToken("restaurant"); nav("/restaurant/login"); }} />
+        <LockedSignOut api={restApi} onSignOut={signOut} />
       </footer>
     </div>
   );

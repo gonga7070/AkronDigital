@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Lock, BellRing, KeyRound } from "lucide-react";
+import { Lock, BellRing, KeyRound, Power } from "lucide-react";
 import { errMsg } from "@/lib/api";
 import { TableLockDialog } from "./TableLockDialog";
 import { MenuGrid } from "@/pages/device/MenuGrid";
@@ -9,7 +9,7 @@ import { ServiceDialog } from "@/pages/device/ServiceDialog";
 import { TableWaiting } from "./TableWaiting";
 import { useInterval } from "@/lib/realtime";
 
-export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, reqVersion, onTable }) => {
+export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, reqVersion, onTable, onTurnOff }) => {
   const tableKey = `ts_table_${restaurantId}`;
   const [tableId, setTableIdState] = useState(() => localStorage.getItem(tableKey) || "");
   const [lockOpen, setLockOpen] = useState(false);
@@ -84,6 +84,10 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, r
         <button onClick={() => send({ type: "waiter" })} disabled={busy} data-testid="request-waiter-button"
           className="h-11 px-5 rounded-full glass-ink font-semibold flex items-center gap-2 disabled:opacity-50">
           <BellRing className="h-4 w-4" /> Request waiter
+        </button>
+        <button onClick={onTurnOff} data-testid="menu-off-button" aria-label="Turn menu off"
+          className="h-11 px-4 rounded-full glass text-sm font-medium flex items-center gap-2">
+          <Power className="h-4 w-4" /> Off
         </button>
         <span className="hidden xl:flex items-center gap-1.5 text-xs text-[var(--muted)] ml-auto"><Lock className="h-3.5 w-3.5" /> Menu and prices are managed by your platform provider</span>
       </div>
