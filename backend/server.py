@@ -867,12 +867,13 @@ async def ws_endpoint(ws: WebSocket, token: str = ""):
     try:
         p = await principal_from_token(token)
     except HTTPException:
+        await ws.accept()
         await ws.close(code=4401)
         return
+    await ws.accept()
     if p["role"] == "admin":
         await ws.close(code=4403)
         return
-    await ws.accept()
     rid = p["restaurant_id"]
     hub.add(rid, ws, p["scope"], p["role"])
     try:

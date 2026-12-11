@@ -1,0 +1,31 @@
+{
+  "summary": "Tested the restaurant active/inactive toggle from start to finish on throwaway TEST_ restaurants, which were deleted afterwards. Backend: 4/4 pytest pass. Marking inactive works over PUT /api/admin/restaurants/{id}, and the owner list shows the change. While inactive: restaurant login returns 403 'This restaurant account is inactive...' (a wrong password still returns 401). An existing token gets 403 on /api/staff/overview, /staff/requests, /staff/history, POST /staff/requests and /auth/me. Quick-entry (enabled in this env) returns 403. A live websocket was closed with code 4401. A reconnect with the old token is refused at the handshake with HTTP 403. Invalid status returns 422. A staff token cannot change status (403). After reactivation, login, the old token and the websocket work again, and the tables are still there (3/3). Frontend: header toggle, confirm dialog, Cancel (no change), confirm (badge Inactive, banner shown, button reads 'Mark active', toast) all work. Profile & account card stays in sync. Clicking 'Save changes' on the profile while inactive does not reactivate. The restaurants list shows the Inactive badge. An open Order Desk was signed out right away and sent to /restaurant/login?next=/desk. Logging in again showed the inactive message. Reactivating at 390px and opening the Desk again works. Found 2 issues: (1) an open menu session (/restaurant) is NOT signed out right away, and (2) the mobile header overlaps.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "/api/ws", "issue": "When the token is rejected, ws.close(4401) is called before ws.accept(), so browsers see a failed handshake (HTTP 403, close code 1006), not 4401. Because of this, realtime.js never calls onAuthLost on reconnect and keeps retrying with backoff. A live kick (already-accepted socket) does send 4401 correctly. This is old behaviour; the REST 403 handling covers it."}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Kick open menu session when marked inactive", "issue": "RestaurantDashboard.jsx (/restaurant, the table menu) calls useRealtime with onAuthLost=undefined. The 4401 kick closes the socket, but the page stays on the menu (still on /restaurant 3s after the kick). It only signs out on the next 30s overview poll or the next API call. OrderDesk passes authLost and redirects right away.", "affected_selectors": ["restaurant-dashboard-name"]}
+    ],
+    "design_issues": [
+      {"screen": "Owner restaurant detail header at 390px", "issues": ["The 'Mark inactive/Mark active' button (restaurant-status-toggle) sits on the same row as the name block. The name/ID column (flex-1 min-w-0) gets squeezed, so 'TEST_UI Status Resto' wraps into 3 lines, and the 'Restaurant ID' text and the title overlap the toggle button. Fix: on mobile, make the title block full width (e.g. basis-full sm:basis-auto), or move the toggle and login link to their own row."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_restaurant_status_toggle.py", "/app/test_reports/pytest/pytest_status_toggle.xml"],
+  "action_items": [
+    "RestaurantDashboard.jsx: pass an onAuthLost callback to useRealtime (clearToken + nav('/restaurant/login')) so open menu sessions are signed out right away when the restaurant is marked inactive.",
+    "RestaurantDetail.jsx header: fix the 390px overlap between the title/ID block and the status toggle.",
+    "Optional: in ws_endpoint, accept() and then close(4401) for rejected tokens so clients get a proper 4401 on reconnect."
+  ],
+  "critical_code_review_comments": [
+    "The backend enforcement is in one place (principal_from_token), which covers every staff endpoint and the websocket. Good.",
+    "update_restaurant kicks every connection on inactive/suspended. That is correct."
+  ],
+  "updated_files": ["/app/backend/tests/test_restaurant_status_toggle.py"],
+  "success_rate": {"backend": "100%", "frontend": "90%"},
+  "seed_data_creation": "Created TEST_Status Resto (pytest fixture, auto-deleted) and TEST_UI Status Resto (c8f095d4..., code 472713) and deleted both by id. Demo 100001 and Grill House are still active and were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python -m pytest tests/test_restaurant_status_toggle.py -n 0. It creates its own TEST_ restaurant and cleans it up. Testids: restaurant-status-toggle, status-confirm-dialog/ok/cancel, restaurant-detail-status, restaurant-inactive-banner, account-status-value, account-status-toggle. QUICK_ACCESS is enabled in this env."
+}

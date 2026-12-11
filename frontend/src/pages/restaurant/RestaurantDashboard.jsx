@@ -37,7 +37,7 @@ export default function RestaurantDashboard() {
   useRealtime("restaurant", useCallback((m) => {
     if (m.type === "menu.updated") load();
     if (m.type?.startsWith("request.")) setReqVersion((v) => v + 1);
-  }, [load]), !!data, undefined, `table:${menuTable}`);
+  }, [load]), !!data, load, `table:${menuTable}`);
 
   if (!data) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
   const r = data.restaurant;

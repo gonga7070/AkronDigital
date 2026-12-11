@@ -35,7 +35,7 @@ export default function RestaurantDetail() {
       </Link>
       <div className="flex flex-wrap items-center gap-5 rise">
         <Logo r={r} size="h-16 w-16" />
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-[12rem]">
           <h1 className="font-display font-semibold text-3xl sm:text-4xl" data-testid="restaurant-detail-name">{r.name}</h1>
           <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-[var(--muted)]">
             <span>Restaurant ID <span className="font-mono-d text-[var(--ink)] font-bold" data-testid="restaurant-detail-code">{r.code}</span></span>
