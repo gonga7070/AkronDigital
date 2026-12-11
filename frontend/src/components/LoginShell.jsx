@@ -1,9 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
+import { undoSignOut } from "@/lib/api";
 
 export const LoginShell = ({ eyebrow, title, subtitle, children }) => {
   const nav = useNavigate();
-  const back = () => (window.history.length > 1 ? nav(-1) : nav("/"));
+  const back = () => {
+    const from = undoSignOut();
+    if (from) return nav(from, { replace: true });
+    return window.history.length > 1 ? nav(-1) : nav("/");
+  };
   return (
     <div className="min-h-screen grid place-items-center bg-[var(--paper)] p-6">
       <div className="w-full max-w-sm bg-white border border-[var(--line)] rounded-2xl p-8">

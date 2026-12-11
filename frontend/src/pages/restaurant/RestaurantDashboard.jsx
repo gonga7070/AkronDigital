@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LockedSignOut } from "@/components/LockedSignOut";
-import { restApi, clearToken, getToken } from "@/lib/api";
+import { restApi, clearToken, getToken, signOut as signOutWithUndo } from "@/lib/api";
 import { useInterval, useRealtime } from "@/lib/realtime";
 import { Power } from "lucide-react";
 import { StaffOrder } from "@/components/StaffOrder";
@@ -47,7 +47,7 @@ export default function RestaurantDashboard() {
 
   if (!data) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
   const r = data.restaurant;
-  const signOut = () => { clearToken("restaurant"); nav("/restaurant/login"); };
+  const signOut = () => { signOutWithUndo("restaurant"); nav("/restaurant/login"); };
 
   if (off) {
     return (

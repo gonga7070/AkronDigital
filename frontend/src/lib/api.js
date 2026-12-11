@@ -18,8 +18,19 @@ export const restApi = make("restaurant");
 export const publicApi = make(null);
 
 export const getToken = (kind) => localStorage.getItem(TOKENS[kind]);
-export const setToken = (kind, t) => localStorage.setItem(TOKENS[kind], t);
+export const setToken = (kind, t) => { sessionStorage.removeItem("undo_signout"); localStorage.setItem(TOKENS[kind], t); };
 export const clearToken = (kind) => localStorage.removeItem(TOKENS[kind]);
+export const signOut = (kind) => {
+  const token = getToken(kind);
+  if (token) sessionStorage.setItem("undo_signout", JSON.stringify({ kind, token, from: window.location.pathname + window.location.search }));
+  clearToken(kind);
+};
+export const undoSignOut = () => {
+  const s = JSON.parse(sessionStorage.getItem("undo_signout") || "null");
+  if (!s) return null;
+  setToken(s.kind, s.token);
+  return s.from;
+};
 
 export function errMsg(e) {
   const detail = e?.response?.data?.detail;
