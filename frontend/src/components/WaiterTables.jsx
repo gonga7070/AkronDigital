@@ -83,8 +83,9 @@ const WaiterEditor = ({ api, waiter, tables, owners, onChanged, onDone, dark }) 
       <div className="flex flex-wrap items-center gap-3">
         <UserRound className="h-5 w-5 opacity-60 shrink-0" />
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={waiter ? "" : "Waiter name"} maxLength={60}
-          className={`flex-1 min-w-[10rem] h-11 px-3 rounded-lg border bg-transparent font-semibold outline-none ${dark ? "border-white/15" : "border-[var(--line)]"}`}
+          className={`flex-1 basis-[calc(100%-2rem)] sm:basis-0 min-w-0 h-11 px-3 rounded-lg border bg-transparent font-semibold outline-none ${dark ? "border-white/15" : "border-[var(--line)]"}`}
           data-testid={`waiter-${wid}-name-input`} />
+        <div className="flex items-center gap-1 ml-8 sm:ml-0">
         <button onClick={save} disabled={busy || !dirty} data-testid={`waiter-${wid}-save-button`}
           className={`h-11 px-5 rounded-full border text-sm font-semibold transition-[opacity,transform] active:scale-95 disabled:opacity-40 ${dark ? "bg-[#2a2a2e] text-white border-white/15" : "bg-white text-[#18181b] border-[var(--line)]"}`}>
           {waiter ? <span className="flex items-center gap-1.5"><Check className="h-4 w-4" /> Save</span> : <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> Add waiter</span>}
@@ -101,6 +102,7 @@ const WaiterEditor = ({ api, waiter, tables, owners, onChanged, onDone, dark }) 
             </button>
           </>
         )}
+        </div>
       </div>
       <TableChips tables={tables} picked={picked} owners={owners} mine={waiter?.table_ids || []} onToggle={toggle} dark={dark} wid={wid} />
     </div>

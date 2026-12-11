@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only retest of the Order Desk > Tables waiter picker for demo restaurant 000000. Tested at 1366px and 390px, in light and dark mode. PASS: dark mode selected chip is rgb(250,250,250) with rgb(24,24,27) text. Light mode selected chip is rgb(24,24,27) with white text. The first chip is no longer clipped (strip has px-1, chip sits 4px in). Toggling chips (aria-pressed) works in Add waiter and in edit mode. Save starts disabled in edit mode. Deselecting and reselecting a table keeps Save disabled, so the dirty check no longer depends on order (checked on Bella without saving, and on TEST_Waiter with tables 24 and 25). Tables owned by another waiter stay hidden: after saving TEST_Waiter, 24 and 25 disappeared from the Add waiter picker and came back after deleting. Desktop edit row is on one line. FAIL: mobile 390px edit mode does not match the spec. The fix described in the brief is not in the code: the buttons are not grouped, only flex-wrap was added.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "WaiterEditor header row (edit mode, 390px)", "issue": "The name input is only 184px wide (x=65) and Save stays on the same row (x=261). Only delete and close wrap to the second row, and they sit at x=33, under the user icon, not under the input. Root cause: WaiterEditor.jsx line 83 is `flex flex-wrap items-center gap-3` and its children are separate flex items. The input is `flex-1 min-w-[10rem]`, so input plus Save (96px) fit on row 1. Fix: wrap Save, delete and close in one div, e.g. `<div className=\"flex items-center gap-2 w-full pl-8 sm:w-auto sm:pl-0\">`, and give the input `basis-[calc(100%-2rem-0.75rem)] sm:basis-auto` so it fills row 1 on mobile.", "selector": "[data-testid=waiter-{id}-name-input], [data-testid=waiter-{id}-save-button]", "priority": "HIGH"},
+      {"component": "WaiterEditor Add waiter row (390px)", "issue": "The Add waiter button wraps to row 2 at x=33, under the icon instead of under the input (input x=65). This is minor and is fixed by the same pl-8 button group.", "selector": "[data-testid=waiter-new-save-button]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "In WaiterTables.jsx WaiterEditor, group Save/Add waiter, delete and close in one wrapper div. On mobile, make the input fill row 1 and put the button group on row 2 with pl-8 so it lines up under the input. Keep everything on one row at sm and up."
+  ],
+  "critical_code_review_comments": [
+    "The sorted dirty check is correct. Compare `[...picked].sort().join()` with the waiter's sorted table_ids.",
+    "An early computed-style read right after a click returned the unselected colours because of transition-[background-color]. It was correct after 600ms, so this is not a bug."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "85%"},
+  "seed_data_creation": "Created TEST_Waiter (id 9b1de1cd-9353-47bc-808f-f4f480830070, tables 24 and 25) and deleted it through the UI. Bella (1-5) and Miguel (6-10) were never saved and are unchanged.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login: /restaurant/login?next=/desk, fill restaurant-login-id-input with 000000, click restaurant-quick-enter-button, then click desk-view-tables. Only the mobile edit-row layout needs retesting: at 390px, waiter-{id}-name-input should be about 300px wide and save, delete and cancel should share one row below it, left-aligned with the input (x around 65)."
+}
