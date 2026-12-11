@@ -587,7 +587,7 @@ async def delete_restaurant(rid: str, body: DeleteRestaurantIn, p=Depends(requir
     if body.restaurant_code.strip() != r["code"]:
         raise HTTPException(400, "Restaurant ID does not match. Nothing was deleted.")
     await hub.kick(rid)
-    for coll in ("categories", "menu_items", "tables", "devices", "requests"):
+    for coll in ("categories", "menu_items", "tables", "devices", "requests", "waiters"):
         await db[coll].delete_many({"restaurant_id": rid})
     await db.restaurants.delete_one({"id": rid})
     return {"ok": True}
@@ -803,7 +803,45 @@ async def staff_overview(p=Depends(require_staff)):
     rid = p["restaurant_id"]
     r = await db.restaurants.find_one({"id": rid}, RESTAURANT_PUBLIC)
     return {"restaurant": r, "menu": await load_menu(rid, only_available=False),
+            "waiters": await db.waiters.find({"restaurant_id": rid}, NO_ID).sort("created_at", 1).to_list(200),
             **(await tables_and_devices(rid, include_code=False))}
+
+
+class WaiterIn(BaseModel):
+    name: str = Field(min_length=1, max_length=60)
+    table_ids: List[str] = Field(default=[], max_length=500)
+
+
+async def save_waiter(rid: str, wid: str, body: WaiterIn):
+    valid = {t["id"] for t in await db.tables.find({"restaurant_id": rid, "id": {"$in": body.table_ids}}, {"id": 1}).to_list(500)}
+    tids = [t for t in dict.fromkeys(body.table_ids) if t in valid]
+    await db.waiters.update_many({"restaurant_id": rid, "id": {"$ne": wid}}, {"$pull": {"table_ids": {"$in": tids}}})
+    await db.waiters.update_one({"id": wid, "restaurant_id": rid},
+                                {"$set": {"name": body.name.strip(), "table_ids": tids, "updated_at": iso()},
+                                 "$setOnInsert": {"created_at": iso()}}, upsert=True)
+    await hub.broadcast(rid, {"type": "waiters.updated"}, "*")
+    return await db.waiters.find_one({"id": wid}, NO_ID)
+
+
+@api.post("/staff/waiters")
+async def create_waiter(body: WaiterIn, p=Depends(require_staff)):
+    return await save_waiter(p["restaurant_id"], new_id(), body)
+
+
+@api.put("/staff/waiters/{wid}")
+async def update_waiter(wid: str, body: WaiterIn, p=Depends(require_staff)):
+    if not await db.waiters.find_one({"id": wid, "restaurant_id": p["restaurant_id"]}):
+        raise HTTPException(404, "Waiter not found")
+    return await save_waiter(p["restaurant_id"], wid, body)
+
+
+@api.delete("/staff/waiters/{wid}")
+async def delete_waiter(wid: str, p=Depends(require_staff)):
+    res = await db.waiters.delete_one({"id": wid, "restaurant_id": p["restaurant_id"]})
+    if not res.deleted_count:
+        raise HTTPException(404, "Waiter not found")
+    await hub.broadcast(p["restaurant_id"], {"type": "waiters.updated"}, "*")
+    return {"ok": True}
 
 
 @api.get("/staff/requests")
@@ -949,7 +987,9 @@ async def insert_request(rid: str, table: dict, device_id, body: ServiceRequestI
     else:
         title = REQUEST_LABELS[body.type] + (f" — {body.details.strip()}" if body.details.strip() else "")
     t = iso()
+    waiter = await db.waiters.find_one({"restaurant_id": rid, "table_ids": table["id"]}, {"name": 1})
     doc = {"id": new_id(), "restaurant_id": rid, "table_id": table["id"], "table_number": table["number"],
+           "waiter_name": waiter["name"] if waiter else "",
            "device_id": device_id, "source": source, "type": body.type, "category": category, "title": title, "items": lines,
            "details": body.details.strip(), "note": body.note.strip(), "status": "pending",
            "created_at": t, "updated_at": t, "history": [{"status": "pending", "at": t}]}

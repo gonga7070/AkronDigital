@@ -26,7 +26,7 @@ const Filters = ({ tables, table, setTable, category, setCategory, dark }) => {
   );
 };
 
-export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuthLost, onMenuUpdated }) => {
+export const RequestBoard = ({ api, kind, tables, dark = false, currency, waiterByTable = {}, onAuthLost, onMenuUpdated }) => {
   const [scope, setScope] = useState("open");
   const [table, setTable] = useState("all");
   const [category, setCategory] = useState("all");
@@ -52,14 +52,15 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuth
   useInterval(() => { load(); tick((n) => n + 1); }, 20000);
 
   const connected = useRealtime(kind, useCallback((m) => {
-    if (m.type === "menu.updated") {
+    if (m.type === "menu.updated" || m.type === "waiters.updated") {
       onMenuUpdated?.();
       return;
     }
     if (m.type === "request.created") {
       const bill = m.request.type === "bill";
       if (sound) chime(bill);
-      toast(bill ? `Table ${m.request.table_number} wants the bill` : `Table ${m.request.table_number}: ${m.request.title}`);
+      const who = m.request.waiter_name ? ` (${m.request.waiter_name})` : "";
+      toast(bill ? `Table ${m.request.table_number}${who} wants the bill` : `Table ${m.request.table_number}${who}: ${m.request.title}`);
     }
     load();
   }, [load, sound, onMenuUpdated]), true, onAuthLost);
@@ -98,7 +99,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuth
         </button>
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start" data-testid={`list-${scope}`}>
-        {reqs.map((r) => <RequestCard key={r.id} req={r} onStatus={setStatus} dark={dark} currency={currency} />)}
+        {reqs.map((r) => <RequestCard key={r.id} req={r} waiter={r.waiter_name || waiterByTable[r.table_id]} onStatus={setStatus} dark={dark} currency={currency} />)}
         {!reqs.length && <div className="text-sm opacity-60 py-10">{scope === "open" ? "Nothing waiting. All delivered." : "Nothing here yet."}</div>}
       </div>
     </div>

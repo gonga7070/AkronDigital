@@ -39,7 +39,7 @@ const CancelButton = ({ req, onConfirm }) => (
   </AlertDialog>
 );
 
-export const RequestCard = ({ req, onStatus, dark, currency }) => {
+export const RequestCard = ({ req, waiter, onStatus, dark, currency }) => {
   const meta = CATEGORIES[req.category] || CATEGORIES.custom;
   const st = STATUS[req.status];
   const bill = req.type === "bill";
@@ -49,7 +49,7 @@ export const RequestCard = ({ req, onStatus, dark, currency }) => {
   return (
     <div data-testid={`request-card-${req.id}`} className={`border rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow ${paper}`}>
       <div className="flex items-center justify-between">
-        <span className="text-xl font-bold" data-testid={`request-table-${req.id}`}>Table {req.table_number}</span>
+        <span className="text-xl font-bold min-w-0 truncate" data-testid={`request-table-${req.id}`}>Table {req.table_number}{waiter && <span className="font-semibold opacity-60" data-testid={`request-waiter-${req.id}`}> · {waiter}</span>}</span>
         <span className="text-sm tabular-nums font-mono-d" data-testid={`request-time-${req.id}`}>{clock(req.created_at)}</span>
       </div>
       <div className="flex justify-between text-xs opacity-60 mt-2">

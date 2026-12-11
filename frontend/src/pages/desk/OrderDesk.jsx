@@ -6,6 +6,7 @@ import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
 import { StaffMenu } from "@/components/StaffMenu";
+import { WaiterTables } from "@/components/WaiterTables";
 import { Logo } from "@/pages/admin/AdminHome";
 
 export default function OrderDesk() {
@@ -52,6 +53,8 @@ export default function OrderDesk() {
 
   if (!data) return <div className="min-h-screen grid place-items-center text-[var(--muted)]">Loading…</div>;
   const r = data.restaurant;
+  const waiterByTable = {};
+  data.waiters.forEach((w) => w.table_ids.forEach((t) => { waiterByTable[t] = w.name; }));
 
   return (
     <div className="kiosk min-h-screen bg-[var(--paper)]" data-testid="order-desk">
@@ -72,7 +75,7 @@ export default function OrderDesk() {
       <main className="p-5">
         <div className="flex items-center gap-5 mb-5">
           <div className={`flex gap-1 p-1 rounded-full border border-[var(--line)] w-fit ${theme === "dark" ? "bg-black/30" : "bg-[#ececee]"}`}>
-            {[["orders", "Orders"], ["menu", "Menu"]].map(([k, l]) => (
+            {[["orders", "Orders"], ["menu", "Menu"], ["tables", "Tables"]].map(([k, l]) => (
               <button key={k} onClick={() => setView(k)} data-testid={`desk-view-${k}`}
                 className={`h-10 px-6 rounded-full text-sm font-semibold transition-colors ${view === k ? (theme === "dark" ? "bg-[#3a3a40] text-white ring-1 ring-white/10" : "bg-white text-[#18181b] ring-1 ring-black/10") : (theme === "dark" ? "text-stone-400 hover:text-white" : "text-[var(--muted)] hover:text-[#18181b]")}`}>{l}</button>
             ))}
@@ -80,9 +83,10 @@ export default function OrderDesk() {
           <span className="text-sm text-[var(--muted)]" data-testid="desk-restaurant-id">ID: <span className="font-semibold tabular-nums">{r.code}</span></span>
         </div>
         <div className={view === "orders" ? "" : "hidden"}>
-          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
+          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
         </div>
         {view === "menu" && <StaffMenu api={restApi} menu={data.menu} currency={r.currency} onChanged={load} dark={theme === "dark"} />}
+        {view === "tables" && <WaiterTables api={restApi} waiters={data.waiters} tables={data.tables} onChanged={load} dark={theme === "dark"} />}
       </main>
     </div>
   );
