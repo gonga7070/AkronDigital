@@ -68,7 +68,12 @@ export default function AdminHome() {
                 <tr key={r.id} onClick={() => nav(`/admin/restaurants/${r.id}`)} data-testid={`restaurant-row-${r.code}`}
                   className="border-t border-[var(--line)] hover:bg-[var(--paper)] cursor-pointer transition-colors">
                   <td className="px-5 py-4"><div className="flex items-center gap-3"><Logo r={r} /><div><div className="font-semibold">{r.name}</div><div className="text-xs text-[var(--muted)]">{r.tagline}</div></div></div></td>
-                  <td className="px-5 py-4 font-mono-d" data-testid={`restaurant-id-${r.code}`}>{r.code}</td>
+                  <td className="px-5 py-4 font-mono-d" data-testid={`restaurant-id-${r.code}`}>
+                    <span className="flex items-center gap-2">
+                      {r.code}
+                      <button onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(r.code); toast.success("ID number copied"); }} className="p-1.5 rounded hover:bg-[var(--paper)]" data-testid={`copy-id-${r.code}`}><Copy className="h-4 w-4" /></button>
+                    </span>
+                  </td>
                   <td className="px-5 py-4"><PasswordCell r={r} /></td>
                   <td className="px-5 py-4"><Badge variant="outline" className={`capitalize ${RESTAURANT_STATUS[r.status]}`}>{r.status}</Badge></td>
                   <td className="px-5 py-4">{r.tables}</td>
