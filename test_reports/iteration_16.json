@@ -1,0 +1,30 @@
+{
+  "summary": "Tested Order history feature end to end. Backend: 6/6 new pytest pass (GET /api/staff/history: 401 without token, 403 for owner token, scoped to the restaurant, sorted desc, no _id/expires_at, days capped at 45, TEST_ restaurant isolation both ways, new request gets expires_at = created+45d, websocket request.created broadcast works with no datetime serialization error, TTL index expires_at_1 expireAfterSeconds=0, 0 docs missing expires_at, 70 demo_history docs). Frontend: order-history-button sits next to the theme toggle and Sign out; icon-only on 390px, label shown at 820/1920. The dialog shows the summary (Requests / Food & drink orders / Delivered sales in CA$), 26 day groups newest first, ~110 rows with Delivered/Cancelled/Waiting chips, and scrolls internally on phone (dark), iPad and desktop. Regression: a new request appeared on the desk in realtime; Pending toggle, undo back to Waiting, Delivered, the Delivered tab and the waiter filter (Jessy/jjj) all work, and the new request showed up in history as Delivered. No console errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Order history dialog @390px", "issues": ["Sales value 'CA$4,450.27' (text-xl) is wider than its third summary card, so the dialog scrolls sideways by about 8px (scrollWidth 396 vs clientWidth 388). Use a smaller font on mobile (text-base sm:text-xl), break-all, or let the cards wrap."]},
+      {"screen": "Order history dialog", "issues": ["The header and close X are not sticky. Once you scroll the long list (about 9000px tall) the X is out of view; only Esc or tapping outside closes it. Make the header sticky or move overflow-y-auto into an inner list wrapper.", "The list is fetched only when the dialog opens, so it does not update live (acceptable)."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_order_history.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Fix the summary card overflow on phones (sales amount).",
+    "Optional: make the dialog header/close button sticky.",
+    "Stale regression suites (test_staff_order.py, test_menu_theme_delivered.py, test_waiters.py and others) still create iPad devices (pair_code KeyError) because device pairing was removed. Their fixtures crash after creating TEST_ restaurants, which leaves orphans. Update or delete these suites."
+  ],
+  "critical_code_review_comments": [
+    "seed_demo_history only runs when no demo_history doc exists, and the 70 orders are spread over 0.5-30 days before the first startup. As time passes the 30-day view drains, and new demo orders appear only after all of them expire (45 days) and the server restarts. Acceptable for a demo; reseeding on a rolling basis would keep it full.",
+    "staff_history uses to_list(5000) with no pagination. Fine for the demo, but busy restaurants could return a large payload.",
+    "The backfill loop in startup runs one update per doc. It is fine as a one-off, and it has run (0 docs missing expires_at)."
+  ],
+  "updated_files": ["/app/backend/tests/test_order_history.py"],
+  "success_rate": {"backend": "100% (6/6 new tests)", "frontend": "100% functional; 2 minor design issues"},
+  "seed_data_creation": "Created and deleted: the TEST_History Resto restaurant with its table and request (pytest teardown), and the TEST_history realtime request on 100001 table 3 (id a5fa107e..., deleted). Running the stale suites created 7 TEST_ restaurants (Theme/Second/Waiter Resto) plus 12 tables, 4 categories and 6 items. They were left behind when the fixtures crashed, and I deleted them all by id.",
+  "data_change_notice": "Between 18:14:31 and 18:14:36 UTC someone else (not my scripts, which sent no PATCH calls) marked the user's 5 open requests on 100001 as Delivered (tables 15, 10, 15, 1, 1). I did not revert them.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && python -m pytest tests/test_order_history.py -n 0. The suite logs in with the real restaurant and owner credentials, creates TEST_History Resto through the owner API, and cleans up by id. Demo restaurant id 41ac82c9-71ef-4706-9ff6-982401c6d5ae, currency CAD. Desk testids: order-history-button, order-history-dialog, order-history-summary, order-history-day, history-row-<id>, scope-open/in_progress/completed, pending-<id>, complete-<id>, filter-waiter-select. Do not run the old device-based suites; they leave orphan TEST_ restaurants."
+}

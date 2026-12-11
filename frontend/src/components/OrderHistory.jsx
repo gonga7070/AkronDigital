@@ -45,7 +45,7 @@ export const OrderHistory = ({ api, currency, open, onOpenChange }) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="kiosk sm:max-w-2xl max-h-[88vh] overflow-y-auto" data-testid="order-history-dialog">
+      <DialogContent className="kiosk sm:max-w-2xl max-h-[88vh] flex flex-col overflow-hidden" data-testid="order-history-dialog">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><History className="h-5 w-5" /> Order history</DialogTitle>
           <DialogDescription>Everything from the last 30 days. Orders are deleted automatically after 45 days.</DialogDescription>
@@ -54,9 +54,10 @@ export const OrderHistory = ({ api, currency, open, onOpenChange }) => {
           <div className="grid grid-cols-3 gap-2 text-center" data-testid="order-history-summary">
             <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-xl font-semibold">{rows.length}</div><div className="text-xs opacity-60">Requests</div></div>
             <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-xl font-semibold">{orders.length}</div><div className="text-xs opacity-60">Food & drink orders</div></div>
-            <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-xl font-semibold tabular-nums">{money(sales, currency)}</div><div className="text-xs opacity-60">Delivered orders</div></div>
+            <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-sm sm:text-xl font-semibold tabular-nums whitespace-nowrap leading-7">{money(sales, currency)}</div><div className="text-xs opacity-60">Delivered orders</div></div>
           </div>
         )}
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-6 px-6" data-testid="order-history-list">
         {error && <p className="text-sm text-red-600" data-testid="order-history-error">{error}</p>}
         {!rows && !error && <p className="text-sm opacity-60 py-8 text-center">Loading…</p>}
         {rows && !rows.length && <p className="text-sm opacity-60 py-8 text-center" data-testid="order-history-empty">No orders in the last 30 days.</p>}
@@ -66,6 +67,7 @@ export const OrderHistory = ({ api, currency, open, onOpenChange }) => {
             {d.rows.map((r) => <HistoryRow key={r.id} r={r} currency={currency} />)}
           </section>
         ))}
+        </div>
       </DialogContent>
     </Dialog>
   );
