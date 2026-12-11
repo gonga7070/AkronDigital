@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const BACKEND = process.env.REACT_APP_BACKEND_URL;
-export const TOKENS = { admin: "ts_admin_token", restaurant: "ts_restaurant_token" };
+export const TOKENS = { admin: "ts_admin_token", restaurant: "ts_restaurant_token", desk: "ts_desk_token" };
 
 const make = (kind) => {
   const inst = axios.create({ baseURL: `${BACKEND}/api` });
@@ -15,6 +15,7 @@ const make = (kind) => {
 
 export const adminApi = make("admin");
 export const restApi = make("restaurant");
+export const deskApi = make("desk");
 export const publicApi = make(null);
 
 export const getToken = (kind) => localStorage.getItem(TOKENS[kind]);

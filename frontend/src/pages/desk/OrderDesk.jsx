@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { History, LogOut, Sun, Moon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useMenuTheme } from "@/lib/theme";
-import { restApi, clearToken, getToken, signOut } from "@/lib/api";
+import { deskApi as restApi, clearToken, getToken, signOut } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
 import { RequestBoard } from "@/components/RequestBoard";
 import { StaffMenu } from "@/components/StaffMenu";
@@ -25,7 +25,7 @@ export default function OrderDesk() {
   };
 
   const authLost = useCallback(() => {
-    clearToken("restaurant");
+    clearToken("desk");
     nav("/restaurant/login?next=/desk", { replace: true });
   }, [nav]);
 
@@ -35,14 +35,14 @@ export default function OrderDesk() {
       setData(res.data);
     } catch (e) {
       if ([401, 403].includes(e?.response?.status)) {
-        clearToken("restaurant");
+        clearToken("desk");
         nav("/restaurant/login?next=/desk", { replace: true });
       }
     }
   }, [nav]);
 
   useEffect(() => {
-    if (!getToken("restaurant")) {
+    if (!getToken("desk")) {
       nav("/restaurant/login?next=/desk", { replace: true });
       return;
     }
@@ -74,7 +74,7 @@ export default function OrderDesk() {
         <button onClick={toggleTheme} className="sm:ml-2 h-10 w-10 shrink-0 rounded-full border border-[var(--line)] grid place-items-center hover:text-[var(--accent)]" data-testid="desk-theme-toggle" aria-label="Switch light or dark mode">
           {theme === "dark" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
         </button>
-        <button onClick={() => { signOut("restaurant"); nav("/restaurant/login?next=/desk"); }} aria-label="Sign out" className="sm:ml-2 shrink-0 h-10 px-2 sm:px-3 rounded-full flex items-center gap-2 text-sm whitespace-nowrap hover:text-[var(--accent)]" data-testid="order-desk-logout-button">
+        <button onClick={() => { signOut("desk"); nav("/restaurant/login?next=/desk"); }} aria-label="Sign out" className="sm:ml-2 shrink-0 h-10 px-2 sm:px-3 rounded-full flex items-center gap-2 text-sm whitespace-nowrap hover:text-[var(--accent)]" data-testid="order-desk-logout-button">
           <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sign out</span>
         </button>
       </header>
@@ -89,7 +89,7 @@ export default function OrderDesk() {
           <span className="text-sm text-[var(--muted)] whitespace-nowrap" data-testid="desk-restaurant-id">ID: <span className="font-semibold tabular-nums">{r.code}</span></span>
         </div>
         <div className={view === "orders" ? "" : "hidden"}>
-          <RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} waiters={data.waiters} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
+          <RequestBoard api={restApi} kind="desk" tables={data.tables} currency={r.currency} waiters={data.waiters} waiterByTable={waiterByTable} dark={theme === "dark"} onAuthLost={authLost} onMenuUpdated={load} />
         </div>
         {view === "menu" && <StaffMenu api={restApi} menu={data.menu} currency={r.currency} onChanged={load} dark={theme === "dark"} />}
         {view === "tables" && <WaiterTables api={restApi} waiters={data.waiters} tables={data.tables} activeIds={data.active_table_ids} onChanged={load} dark={theme === "dark"} />}

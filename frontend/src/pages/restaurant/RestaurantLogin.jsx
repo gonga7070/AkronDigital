@@ -20,7 +20,7 @@ export default function RestaurantLogin() {
     setBusy(true);
     try {
       const { data } = await publicApi.post("/auth/restaurant/login", { restaurant_code: code, password });
-      setToken("restaurant", data.token);
+      setToken(next === "/desk" ? "desk" : "restaurant", data.token);
       nav(next);
     } catch (err) {
       toast.error(errMsg(err));
@@ -30,7 +30,7 @@ export default function RestaurantLogin() {
   };
 
   return (
-    <LoginShell eyebrow={next === "/desk" ? "Order Desk" : "Restaurant Menu"} title="Sign in" subtitle="Use the Restaurant ID and password from your platform provider.">
+    <LoginShell eyebrow={next === "/desk" ? "Dashboard" : "Restaurant Menu"} title="Sign in" subtitle="Use the Restaurant ID and password from your platform provider.">
       <form onSubmit={submit} className="space-y-5" data-testid="restaurant-login-form">
         <div className="space-y-2">
           <Label htmlFor="rid">Restaurant ID</Label>
