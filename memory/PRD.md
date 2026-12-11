@@ -43,6 +43,8 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - 2026-12-11: Order Desk tabs (Orders/Menu and Waiting/Delivered/Cancelled): selected tab is white with black text on a light grey track (light mode); others grey text. Customer menu unchanged.
 - 2026-12-11: Order Desk Menu tab: "Mark all available (N sold out)" button (POST /api/staff/items/all-available) clears every sold-out item at once and updates all screens live.
 - 2026-12-11: Order Desk dark mode: selected tabs and Mark all available button are dark grey with white text (mirror of light mode's white buttons).
+- 2026-12-11: Order Desk "Tables" tab: waiters add their name + tap their tables (one waiter per table; taking a table moves it). Saved waiters show as a simple line "Name · Tables 1, 2" with a pencil to edit name/tables or delete. New orders store waiter_name; desk cards show "Table N · Waiter" and the toast includes the name. API: /api/staff/waiters (POST/PUT/DELETE), waiters in /staff/overview. Tested (iteration_11), stale-row bug fixed.
+
 
 
 

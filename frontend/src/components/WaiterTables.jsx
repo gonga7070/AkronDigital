@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2, UserRound } from "lucide-react";
+import { Check, Pencil, Plus, Trash2, UserRound, X } from "lucide-react";
 import { errMsg } from "@/lib/api";
 
 const TableChips = ({ tables, picked, owners, onToggle, dark, wid }) => (
@@ -11,7 +11,7 @@ const TableChips = ({ tables, picked, owners, onToggle, dark, wid }) => (
       return (
         <button key={t.id} onClick={() => onToggle(t.id)} data-testid={`waiter-${wid}-table-${t.number}`} title={other ? `Now with ${other}` : ""}
           className={`h-11 min-w-11 px-3 rounded-lg border text-sm font-semibold tabular-nums transition-[background-color,color,transform] active:scale-95 ${on
-            ? (dark ? "bg-[#3a3a40] text-white border-white/20" : "bg-white text-[#18181b] border-[#18181b]")
+            ? (dark ? "bg-[#3a3a40] text-white border-white/70 ring-1 ring-white/70" : "bg-[#ececee] text-[#18181b] border-[#18181b] ring-1 ring-[#18181b]")
             : other ? "opacity-35 border-transparent" : (dark ? "border-white/10 text-stone-400" : "border-[var(--line)] text-[var(--muted)]")}`}>
           {t.number}
         </button>
@@ -20,7 +20,25 @@ const TableChips = ({ tables, picked, owners, onToggle, dark, wid }) => (
   </div>
 );
 
-const WaiterRow = ({ api, waiter, tables, owners, onChanged, dark }) => {
+const WaiterSummary = ({ waiter, tables, onEdit, dark }) => {
+  const nums = tables.filter((t) => waiter.table_ids.includes(t.id)).map((t) => t.number);
+  const card = dark ? "bg-[#1c1d19] border-white/15" : "bg-white border-[var(--line)]";
+  return (
+    <div className={`rounded-lg border px-4 py-3 flex items-center gap-3 ${card}`} data-testid={`waiter-row-${waiter.id}`}>
+      <UserRound className="h-5 w-5 opacity-60 shrink-0" />
+      <div className="flex-1 min-w-0">
+        <div className="font-semibold truncate" data-testid={`waiter-${waiter.id}-name`}>{waiter.name}</div>
+        <div className="text-sm opacity-70" data-testid={`waiter-${waiter.id}-tables`}>{nums.length ? `Tables ${nums.join(", ")}` : "No tables yet"}</div>
+      </div>
+      <button onClick={onEdit} aria-label={`Edit ${waiter.name}`} data-testid={`waiter-${waiter.id}-edit-button`}
+        className={`h-11 w-11 rounded-full border grid place-items-center transition-transform active:scale-95 ${dark ? "border-white/15 hover:bg-white/10" : "border-[var(--line)] hover:bg-[#ececee]"}`}>
+        <Pencil className="h-4 w-4" />
+      </button>
+    </div>
+  );
+};
+
+const WaiterEditor = ({ api, waiter, tables, owners, onChanged, onDone, dark }) => {
   const [name, setName] = useState(waiter?.name || "");
   const [picked, setPicked] = useState(waiter?.table_ids || []);
   const [busy, setBusy] = useState(false);
@@ -38,6 +56,7 @@ const WaiterRow = ({ api, waiter, tables, owners, onChanged, dark }) => {
       toast.success(`${name.trim()} saved`);
       if (!waiter) { setName(""); setPicked([]); }
       onChanged();
+      onDone?.();
     } catch (e) {
       toast.error(errMsg(e));
     } finally {
@@ -49,6 +68,7 @@ const WaiterRow = ({ api, waiter, tables, owners, onChanged, dark }) => {
       await api.delete(`/staff/waiters/${waiter.id}`);
       toast.success(`${waiter.name} removed`);
       onChanged();
+      onDone?.();
     } catch (e) {
       toast.error(errMsg(e));
     }
@@ -56,7 +76,7 @@ const WaiterRow = ({ api, waiter, tables, owners, onChanged, dark }) => {
 
   const card = dark ? "bg-[#1c1d19] border-white/15" : "bg-white border-[var(--line)]";
   return (
-    <div className={`rounded-lg border p-4 space-y-3 ${card}`} data-testid={`waiter-row-${wid}`}>
+    <div className={`rounded-lg border p-4 space-y-3 ${card}`} data-testid={`waiter-${waiter ? "edit" : "row"}-${wid}`}>
       <div className="flex items-center gap-3">
         <UserRound className="h-5 w-5 opacity-60 shrink-0" />
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={waiter ? "" : "Waiter name"} maxLength={60}
@@ -64,13 +84,19 @@ const WaiterRow = ({ api, waiter, tables, owners, onChanged, dark }) => {
           data-testid={`waiter-${wid}-name-input`} />
         <button onClick={save} disabled={busy || !dirty} data-testid={`waiter-${wid}-save-button`}
           className={`h-11 px-5 rounded-full border text-sm font-semibold transition-[opacity,transform] active:scale-95 disabled:opacity-40 ${dark ? "bg-[#2a2a2e] text-white border-white/15" : "bg-white text-[#18181b] border-[var(--line)]"}`}>
-          {waiter ? "Save" : <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> Add waiter</span>}
+          {waiter ? <span className="flex items-center gap-1.5"><Check className="h-4 w-4" /> Save</span> : <span className="flex items-center gap-1.5"><Plus className="h-4 w-4" /> Add waiter</span>}
         </button>
         {waiter && (
-          <button onClick={remove} aria-label={`Remove ${waiter.name}`} data-testid={`waiter-${wid}-delete-button`}
-            className="h-11 w-11 rounded-full grid place-items-center opacity-50 hover:opacity-100 hover:text-red-600 transition-opacity">
-            <Trash2 className="h-4 w-4" />
-          </button>
+          <>
+            <button onClick={remove} aria-label={`Remove ${waiter.name}`} data-testid={`waiter-${wid}-delete-button`}
+              className="h-11 w-11 rounded-full grid place-items-center opacity-50 hover:opacity-100 hover:text-red-600 transition-opacity">
+              <Trash2 className="h-4 w-4" />
+            </button>
+            <button onClick={onDone} aria-label="Close without saving" data-testid={`waiter-${wid}-cancel-button`}
+              className="h-11 w-11 rounded-full grid place-items-center opacity-50 hover:opacity-100 transition-opacity">
+              <X className="h-4 w-4" />
+            </button>
+          </>
         )}
       </div>
       <TableChips tables={tables} picked={picked} owners={owners} onToggle={toggle} dark={dark} wid={wid} />
@@ -79,13 +105,16 @@ const WaiterRow = ({ api, waiter, tables, owners, onChanged, dark }) => {
 };
 
 export const WaiterTables = ({ api, waiters, tables, onChanged, dark }) => {
+  const [editing, setEditing] = useState(null);
   const owners = {};
   waiters.forEach((w) => w.table_ids.forEach((t) => { owners[t] = w.name; }));
   return (
-    <div className="space-y-4 max-w-4xl" data-testid="waiter-tables">
-      <p className="text-sm opacity-70">Add each waiter and tap the tables they're serving. New orders from those tables will show the waiter's name. A table can only have one waiter.</p>
-      {waiters.map((w) => <WaiterRow key={`${w.id}-${w.updated_at}`} api={api} waiter={w} tables={tables} owners={owners} onChanged={onChanged} dark={dark} />)}
-      <WaiterRow api={api} tables={tables} owners={owners} onChanged={onChanged} dark={dark} />
+    <div className="space-y-3 max-w-4xl" data-testid="waiter-tables">
+      <p className="text-sm opacity-70">Type your name and tap the tables you're serving. New orders from those tables will show your name. Tap the pencil to change it later.</p>
+      {waiters.map((w) => editing === w.id
+        ? <WaiterEditor key={w.id} api={api} waiter={w} tables={tables} owners={owners} onChanged={onChanged} onDone={() => setEditing(null)} dark={dark} />
+        : <WaiterSummary key={w.id} waiter={w} tables={tables} onEdit={() => setEditing(w.id)} dark={dark} />)}
+      <WaiterEditor api={api} tables={tables} owners={owners} onChanged={onChanged} dark={dark} />
     </div>
   );
 };

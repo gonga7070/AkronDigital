@@ -813,9 +813,12 @@ class WaiterIn(BaseModel):
 
 
 async def save_waiter(rid: str, wid: str, body: WaiterIn):
+    if not body.name.strip():
+        raise HTTPException(422, "Enter the waiter's name")
     valid = {t["id"] for t in await db.tables.find({"restaurant_id": rid, "id": {"$in": body.table_ids}}, {"id": 1}).to_list(500)}
     tids = [t for t in dict.fromkeys(body.table_ids) if t in valid]
-    await db.waiters.update_many({"restaurant_id": rid, "id": {"$ne": wid}}, {"$pull": {"table_ids": {"$in": tids}}})
+    await db.waiters.update_many({"restaurant_id": rid, "id": {"$ne": wid}, "table_ids": {"$in": tids}},
+                                 {"$pull": {"table_ids": {"$in": tids}}, "$set": {"updated_at": iso()}})
     await db.waiters.update_one({"id": wid, "restaurant_id": rid},
                                 {"$set": {"name": body.name.strip(), "table_ids": tids, "updated_at": iso()},
                                  "$setOnInsert": {"created_at": iso()}}, upsert=True)

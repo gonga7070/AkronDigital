@@ -1,0 +1,37 @@
+{
+  "summary": "Tested the Order Desk 'Tables' (waiter assignment) feature end to end. Backend: 14 pytest tests, 13 passed. Covered CRUD, dedupe, ignoring invalid or other-restaurant table ids, moving a table to another waiter, the 404 when another restaurant tries to edit, 403 for owner and customer-iPad tokens, staff iPad access, waiter_name on staff and customer-iPad requests, the stored waiter_name not changing on rename, and the waiters.updated WS broadcast. UI: login -> Tables tab, add/rename/save/delete, faded chips with a 'Now with X' title, the order card 'Table 4 · TEST_UI1b', a table with no waiter showing only 'Table 14', the toast 'Table 4 (TEST_UI1b): 1× Garden plate', and a second desk updating live. Dark mode is fine; no horizontal overflow at 390px. One real UI bug: after a table moves to another waiter, the first waiter's row still shows the old state.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST/PUT /api/staff/waiters", "issue": "A name of only spaces ('   ') passes min_length=1 and is saved as an empty string after strip() (200 OK, name=''). Add a validator that strips first and then rejects empty names."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "WaiterTables.jsx WaiterRow", "issue": "Stale state after a table moves: the row key is `${w.id}-${w.updated_at}` and the row state is seeded once with useState. When waiter B takes table 5, the backend removes it from A with $pull but does not bump A's updated_at, so A's row is not remounted. A still shows 5 as selected and its Save button turns on with no edit. Reproduced: TEST_UI1 [4,5], then TEST_UI2 takes [5,6]; UI1 still shows 4,5 with Save enabled. Then I renamed UI1 and pressed Save, which silently took table 5 back from UI2 (backend: UI1b [4,5], UI2 [6]) while UI2's row still showed 5. This happens on the same desk and on other desks via WS. Fix: in save_waiter, also set updated_at on the waiters losing tables (update_many with $set updated_at), or make the key include table_ids.join(), or re-sync picked/name with useEffect when the waiter prop changes.", "selector": "[data-testid=waiter-<id>-table-<N>], [data-testid=waiter-<id>-save-button]", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "WaiterTables", "issues": ["Delete (trash) removes a waiter in one tap with no confirmation or undo.", "A waiter's own table that they just unselected shows faded with the title 'Now with <their own name>', because the owners map includes the waiter's own tables. Exclude the current waiter when building the owners map for that row."]},
+      {"screen": "Order Desk header at 390px", "issues": ["The header is cramped: the restaurant name is squeezed out, the clock wraps to 2 lines and 'Order Desk · all tables' wraps word by word. This was already like this, not caused by the Tables feature."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_waiters.py", "/app/test_reports/pytest/pytest_waiters.xml"],
+  "action_items": [
+    "HIGH: Fix the stale WaiterRow state when a table moves to another waiter (bump updated_at for waiters losing tables in save_waiter, or re-sync row state). Otherwise a later Save can silently take tables back.",
+    "Reject names that are only spaces in WaiterIn (strip, then require min length 1).",
+    "Optional: confirm before deleting a waiter; don't show a waiter's own unselected table as 'Now with <self>'."
+  ],
+  "critical_code_review_comments": [
+    "RequestBoard falls back to the current waiterByTable[r.table_id] when r.waiter_name is empty. So an order created before any waiter was assigned shows whichever waiter is assigned now, while orders that have a waiter_name keep the name stored at creation. These behave differently; decide which one you want.",
+    "save_waiter is not atomic ($pull from other waiters, then upsert). Two desks saving at the same moment could leave one table on two waiters; find_one in insert_request would then pick one of them at random. Low risk.",
+    "hub.broadcast(..., '*') also sends waiters.updated to customer table iPads. It is harmless (only the type is sent) but not needed."
+  ],
+  "updated_files": ["/app/backend/tests/test_waiters.py"],
+  "success_rate": {"backend": "93% (13/14)", "frontend": "90%: all flows work except the stale row state after a table moves"},
+  "test_credentials": "Restaurant 100001 / demo-bistro-2026; QUICK_ACCESS is enabled (/api/auth/quick/admin, /api/auth/quick/restaurant)",
+  "seed_data_creation": "None left behind. Created a TEST_Waiter Resto restaurant (deleted through the admin delete endpoint), TEST_* waiters and TEST_ requests, all deleted by id. Also deleted the pre-existing TEST_Maria, as instructed. No TEST_ waiters remain. The Table 15 open order and Horta Billiard were not touched.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run with `pytest tests/test_waiters.py -n 0`; -n 0 is required because the tests share a module fixture. test_whitespace_only_name fails until the validation fix. To retest the UI bug: add waiter A with tables 4,5, add waiter B with table 5; A's row should then show only 4 and its Save button should stay disabled."
+}
