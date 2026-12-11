@@ -1,6 +1,6 @@
 import axios from "axios";
 
-export const BACKEND = process.env.REACT_APP_BACKEND_URL;
+export const BACKEND = process.env.REACT_APP_BACKEND_URL || window.location.origin;
 export const TOKENS = { admin: "ts_admin_token", restaurant: "ts_restaurant_token", desk: "ts_desk_token" };
 
 const make = (kind) => {

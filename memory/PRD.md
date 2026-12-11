@@ -50,3 +50,9 @@ Build a fully functional multi-restaurant restaurant service-request SaaS platfo
 ## 2026-12-11 — Owner console open access (temporary)
 - `OWNER_OPEN_ACCESS="true"` in backend/.env enables `POST /api/auth/admin/open`, which issues an admin token with no password. AdminLayout calls it automatically, so /admin opens without login. Sign out goes to home.
 - To require login again: set the flag to anything else and restart backend (endpoint returns 404, console falls back to /admin/login). MUST be turned off before real restaurants use the app.
+
+## 2026-12-11 — Vercel services config
+- Root `vercel.json`: services `backend` (FastAPI, entrypoint server:app, public on /api/*) and `frontend` (CRA, public on everything else, SPA rewrite). No bindings (browser is the only caller).
+- `frontend/src/lib/api.js`: BACKEND falls back to window.location.origin when REACT_APP_BACKEND_URL is unset.
+- Not deployed or run with `vercel dev`. Open risk: WebSocket /api/ws + in-memory connection list may not work on Vercel; polling fallback offered, not built.
+- Menu-off screen no longer shows the restaurant image.
