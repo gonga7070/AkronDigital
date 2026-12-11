@@ -555,6 +555,31 @@ async def reset_password(rid: str, p=Depends(require_admin)):
     return {"restaurant_code": r["code"], "password": password}
 
 
+class CredentialsIn(BaseModel):
+    code: Optional[str] = Field(default=None, pattern=r"^\d{4,12}$")
+    password: Optional[str] = Field(default=None, min_length=10, max_length=128)
+
+
+@api.put("/admin/restaurants/{rid}/credentials")
+async def update_credentials(rid: str, body: CredentialsIn, p=Depends(require_admin)):
+    r = await get_restaurant_or_404(rid)
+    upd, inc = {"updated_at": iso()}, {}
+    if body.code and body.code != r["code"]:
+        if await db.restaurants.find_one({"code": body.code, "id": {"$ne": rid}}):
+            raise HTTPException(409, "That ID number is already used by another restaurant")
+        upd["code"] = body.code
+    if body.password:
+        upd.update(password_hash=hash_pw(body.password), password_enc=enc_pw(body.password))
+        inc["password_version"] = 1
+    op = {"$set": upd}
+    if inc:
+        op["$inc"] = inc
+    await db.restaurants.update_one({"id": rid}, op)
+    if inc:
+        await hub.kick(rid, role="restaurant")
+    return await get_restaurant_or_404(rid)
+
+
 # ---------- Admin: menu ----------
 @api.get("/admin/restaurants/{rid}/menu")
 async def admin_menu(rid: str, p=Depends(require_admin)):

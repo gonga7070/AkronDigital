@@ -8,6 +8,7 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { CredentialsDialog } from "@/components/CredentialsDialog";
 import { DeleteRestaurant } from "./DeleteRestaurant";
 import { StatusToggle } from "./StatusToggle";
+import { CredentialsEditor } from "./CredentialsEditor";
 import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 
 const FIELDS = [["name", "Restaurant name"], ["tagline", "Tagline"], ["address", "Address"], ["phone", "Phone"], ["contact_email", "Contact email"]];
@@ -55,8 +56,9 @@ const AccountCard = ({ r, onSaved }) => {
         <p className="text-xs text-[var(--muted)]">Used on the restaurant menu.</p>
       </div>
       <div className="space-y-2">
-        <Label>Password</Label>
-        <Button variant="outline" className="w-full rounded-full" onClick={reset} data-testid="reset-password-button">Reset password</Button>
+        <Label>Sign-in details</Label>
+        <CredentialsEditor key={r.code} r={r} onSaved={onSaved} />
+        <Button variant="outline" className="w-full rounded-full" onClick={reset} data-testid="reset-password-button">Generate random password</Button>
       </div>
       <CredentialsDialog creds={creds} onClose={() => setCreds(null)} title="New password generated" />
       <DeleteRestaurant r={r} />
