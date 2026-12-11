@@ -55,7 +55,6 @@ export default function RestaurantDashboard() {
     return (
       <div className="min-h-screen glass-scene grid place-items-center px-6" style={{ "--tint": "var(--btn)" }} data-testid="menu-off-screen">
         <div className="flex flex-col items-center gap-6 text-center">
-          <Logo r={r} size="h-14 w-14" />
           <div className="text-sm text-[var(--muted)]" data-testid="menu-off-label">Menu is off</div>
           <button onClick={() => setOff(false)} data-testid="menu-activate-button"
             className="h-16 px-10 rounded-full glass text-lg font-semibold flex items-center gap-3 transition-transform active:scale-95">
