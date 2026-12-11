@@ -1,11 +1,42 @@
 import { useEffect, useMemo, useState } from "react";
-import { History } from "lucide-react";
+import { CalendarDays, History, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
 import { clock, errMsg, money } from "@/lib/api";
 import { STATUS } from "@/lib/requestMeta";
 
 const total = (r) => (r.items || []).reduce((s, i) => s + i.price * i.quantity, 0);
 const dayLabel = (iso) => new Date(iso).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+const dayKey = (d) => new Date(d).toDateString();
+
+const DayPicker = ({ available, picked, setPicked }) => {
+  const okDays = new Set(available);
+  const label = picked.length ? `${picked.length} day${picked.length > 1 ? "s" : ""} selected` : "All days";
+  return (
+    <div className="flex items-center gap-2">
+      <Popover>
+        <PopoverTrigger asChild>
+          <button className="h-10 px-4 rounded-full border border-[var(--line)] flex items-center gap-2 text-sm font-medium" data-testid="history-calendar-button">
+            <CalendarDays className="h-4 w-4" /> {label}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto p-0" data-testid="history-calendar">
+          <Calendar mode="multiple" selected={picked} onSelect={(days) => setPicked(days || [])}
+            fromDate={new Date(Date.now() - 45 * 86400000)} toDate={new Date()}
+            disabled={(d) => !okDays.has(dayKey(d))} modifiers={{ hasOrders: (d) => okDays.has(dayKey(d)) }}
+            modifiersClassNames={{ hasOrders: "font-bold" }} />
+          <p className="px-3 pb-3 text-xs opacity-60 max-w-[17rem]">Only days with orders can be picked. Tap several days to compare them.</p>
+        </PopoverContent>
+      </Popover>
+      {picked.length > 0 && (
+        <button onClick={() => setPicked([])} className="h-10 px-3 rounded-full text-sm flex items-center gap-1 opacity-70 hover:opacity-100" data-testid="history-calendar-clear">
+          <X className="h-4 w-4" /> Show all
+        </button>
+      )}
+    </div>
+  );
+};
 
 const HistoryRow = ({ r, currency }) => (
   <div className="flex items-start gap-3 py-3 border-t border-[var(--line)] first:border-t-0" data-testid={`history-row-${r.id}`}>
@@ -24,23 +55,31 @@ const HistoryRow = ({ r, currency }) => (
 export const OrderHistory = ({ api, currency, open, onOpenChange }) => {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState("");
+  const [picked, setPicked] = useState([]);
   useEffect(() => {
     if (!open) return;
     setRows(null);
     setError("");
+    setPicked([]);
     api.get("/staff/history", { params: { days: 30 } }).then((res) => setRows(res.data)).catch((e) => setError(errMsg(e)));
   }, [open, api]);
 
+  const available = useMemo(() => [...new Set((rows || []).map((r) => dayKey(r.created_at)))], [rows]);
+  const shownRows = useMemo(() => {
+    if (!picked.length) return rows || [];
+    const keys = new Set(picked.map(dayKey));
+    return (rows || []).filter((r) => keys.has(dayKey(r.created_at)));
+  }, [rows, picked]);
   const days = useMemo(() => {
     const out = [];
-    (rows || []).forEach((r) => {
+    shownRows.forEach((r) => {
       const label = dayLabel(r.created_at);
       if (out.length && out[out.length - 1].label === label) out[out.length - 1].rows.push(r);
       else out.push({ label, rows: [r] });
     });
     return out;
-  }, [rows]);
-  const orders = (rows || []).filter((r) => r.type === "order");
+  }, [shownRows]);
+  const orders = shownRows.filter((r) => r.type === "order");
   const sales = orders.filter((r) => r.status === "completed").reduce((s, r) => s + total(r), 0);
 
   return (
@@ -50,9 +89,10 @@ export const OrderHistory = ({ api, currency, open, onOpenChange }) => {
           <DialogTitle className="flex items-center gap-2"><History className="h-5 w-5" /> Order history</DialogTitle>
           <DialogDescription>Everything from the last 30 days. Orders are deleted automatically after 45 days.</DialogDescription>
         </DialogHeader>
+        {rows && rows.length > 0 && <DayPicker available={available} picked={picked} setPicked={setPicked} />}
         {rows && (
           <div className="grid grid-cols-3 gap-2 text-center" data-testid="order-history-summary">
-            <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-xl font-semibold">{rows.length}</div><div className="text-xs opacity-60">Requests</div></div>
+            <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-xl font-semibold">{shownRows.length}</div><div className="text-xs opacity-60">Requests</div></div>
             <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-xl font-semibold">{orders.length}</div><div className="text-xs opacity-60">Food & drink orders</div></div>
             <div className="rounded-lg border border-[var(--line)] p-3"><div className="text-sm sm:text-xl font-semibold tabular-nums whitespace-nowrap leading-7">{money(sales, currency)}</div><div className="text-xs opacity-60">Delivered orders</div></div>
           </div>
