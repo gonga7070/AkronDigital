@@ -75,7 +75,7 @@ export const RequestCard = ({ req, waiter, onStatus, dark, currency }) => {
         <div className="flex gap-2 mt-3">
           <button onClick={() => onStatus(req, req.status === "in_progress" ? "pending" : "in_progress")} aria-pressed={req.status === "in_progress"} data-testid={`pending-${req.id}`}
             className={`h-12 px-4 rounded-md border font-semibold flex items-center justify-center gap-2 transition-colors active:scale-[0.98] ${req.status === "in_progress"
-              ? "bg-sky-600 border-sky-600 text-white" : "border-current opacity-70 hover:opacity-100"}`}>
+              ? "bg-emerald-600 border-emerald-600 text-white" : "border-current opacity-70 hover:opacity-100"}`}>
             <Hourglass className="h-4 w-4" /> Pending
           </button>
           <button onClick={() => onStatus(req, "completed")} data-testid={`complete-${req.id}`}

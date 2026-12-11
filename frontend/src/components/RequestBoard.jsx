@@ -105,7 +105,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, waiter
           {connected ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}{connected ? "Live" : "Reconnecting"}
         </span>
         <button onClick={sound ? () => setSound(false) : enableSound} data-testid="sound-toggle-button"
-          className={`flex items-center gap-2 h-10 px-4 rounded-full text-sm font-semibold ${sound ? (dark ? "bg-white/10" : "bg-white border border-[var(--line)]") : "bg-[var(--accent)] text-white"}`}>
+          className={`flex items-center gap-2 h-10 px-4 rounded-full text-sm font-semibold border transition-transform active:scale-95 ${dark ? "bg-[#2a2a2e] text-white border-white/15" : "bg-white text-[#18181b] border-[var(--line)]"}`}>
           {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}{sound ? "Sound on" : "Tap to enable sound"}
         </button>
       </div>
