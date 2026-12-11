@@ -8,27 +8,18 @@ import { adminApi, imgSrc } from "@/lib/api";
 import { RESTAURANT_STATUS } from "@/lib/requestMeta";
 import { CreateRestaurantDialog } from "./CreateRestaurantDialog";
 
-const Stat = ({ label, value, id }) => (
-  <div className="rounded-2xl border border-[var(--line)] bg-white p-5">
-    <div className="text-xs uppercase tracking-[0.15em] text-[var(--muted)]">{label}</div>
-    <div className="font-display font-semibold text-3xl mt-3" data-testid={id}>{value ?? "—"}</div>
-  </div>
-);
-
 export const Logo = ({ r, size = "h-10 w-10" }) => r.logo_url
   ? <img src={imgSrc(r.logo_url)} alt="" className={`${size} rounded-lg object-cover bg-white border border-[var(--line)]`} />
   : <div className={`${size} rounded-lg grid place-items-center text-white font-display font-semibold`} style={{ background: r.brand_color || "#B4532A" }}>{r.name?.[0]}</div>;
 
 export default function AdminHome() {
   const nav = useNavigate();
-  const [stats, setStats] = useState(null);
   const [rows, setRows] = useState([]);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
 
   const load = useCallback(async () => {
-    const [s, r] = await Promise.all([adminApi.get("/admin/stats"), adminApi.get("/admin/restaurants")]);
-    setStats(s.data);
+    const r = await adminApi.get("/admin/restaurants");
     setRows(r.data);
   }, []);
 
@@ -48,11 +39,6 @@ export default function AdminHome() {
         <Button onClick={() => setOpen(true)} className="rounded-full h-11 px-5 bg-[var(--ink)] hover:bg-black" data-testid="new-restaurant-button">
           <Plus className="h-4 w-4 mr-1" /> New restaurant
         </Button>
-      </div>
-      <div className="grid grid-cols-3 gap-4">
-        <Stat label="Restaurants" value={stats?.restaurants} id="stat-restaurants" />
-        <Stat label="Active" value={stats?.active_restaurants} id="stat-active" />
-        <Stat label="iPads online" value={stats && `${stats.online_devices}/${stats.devices}`} id="stat-devices" />
       </div>
       <div className="rounded-2xl border border-[var(--line)] bg-white overflow-hidden">
         <div className="p-4 border-b border-[var(--line)] flex items-center gap-2">
