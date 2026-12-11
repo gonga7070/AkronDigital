@@ -1,0 +1,24 @@
+{
+  "summary": "Iteration 5: tested the table-lock (Restaurant ID) flow, hiding the Restaurant ID on /restaurant, the Home buttons and the Order Desk kick-out. Backend: 8/8 pytest passed for POST /api/staff/verify-code: 200 for the correct ID (also with spaces around it), 400 'Incorrect Restaurant ID', 403 with a customer device token, 401 without auth, 422 with an empty body, 429 lockout after 8 wrong tries, and a staff request reaching the chosen table. Frontend at 1180x820: on demo 100001, the dashboard shows the name and tagline and the text '100001' is not anywhere in the page HTML. current-table shows 'No table set', and Request waiter or sending an order without a table shows the toast 'No table set. Please ask a member of staff.'. The lock dialog input is masked (type=password). A wrong ID shows a toast and the dialog stays locked. 100001 unlocks a grid of 8 tables, and picking Table 2 sets current-table and changes the button to 'Change table'. The choice survives a reload, and reopening the dialog asks for the ID again. On a TEST_ restaurant, Request waiter (Table 1) and a food order (Table 2) appeared live on /desk with the right table numbers. Suspending the restaurant and resetting its password each sent /desk to /restaurant/login?next=/desk almost at once (the WebSocket 4401 path), with no page errors and no dev overlay. The home-button is at the top right on /admin, /restaurant and /desk and goes to '/', which shows the 3 cards.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "TableLockDialog", "issues": ["After a wrong try and then a correct one, the 'Incorrect Restaurant ID' toast stays on screen over the table grid. Cosmetic: call toast.dismiss() when unlock succeeds."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_table_lock_verify.py", "/app/test_reports/pytest/pytest_iter5.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The verify-code lockout key is restaurant + client IP. All iPads in one restaurant usually share one public IP, so 8 wrong tries from any device locks table changes on every device for 15 minutes. This is acceptable, but think about a clearer message in the UI.",
+    "The table choice is kept only in localStorage on the browser. That fits the kiosk use, but clearing site data resets it to 'No table set', which fails safe.",
+    "/restaurant (the menu at the table) still shows 'Sign out' and 'Home' in the header, so a customer can leave the menu. This matches the user's request, but maybe hide them behind the same Restaurant ID lock."
+  ],
+  "updated_files": ["/app/backend/tests/test_table_lock_verify.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Made TEST_T1Desk_iter4 twice with /app/tests/desk_setup.py (once in the pytest fixture, once for the UI tests) and deleted it both times. Deleted the login_attempts records I caused: verify:<test rid>:* and my one wrong try on demo (verify:<demo rid>:*). No requests were sent to demo 100001. Ripley's Dinning was not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Table selection key: localStorage ts_table_<restaurant_id>. The restaurant token is in localStorage ts_restaurant_token and the admin token in ts_admin_token. Use /app/tests/desk_setup.py setup|teardown for TEST_ restaurants. Desk kick-out now uses the WebSocket 4401 path and happens right away. Cart testids: add-item-<id>, send-order-button, cart-total."
+}

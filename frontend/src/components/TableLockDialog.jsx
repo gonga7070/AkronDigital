@@ -22,6 +22,7 @@ export const TableLockDialog = ({ open, onOpenChange, api, tables, current, onPi
     setBusy(true);
     try {
       await api.post("/staff/verify-code", { restaurant_code: code });
+      toast.dismiss();
       setUnlocked(true);
     } catch (err) {
       toast.error(errMsg(err));
