@@ -22,7 +22,7 @@ const CancelButton = ({ req, onConfirm }) => (
   <AlertDialog>
     <AlertDialogTrigger asChild>
       <button data-testid={`cancel-${req.id}`} aria-label="Cancel request"
-        className="h-12 w-12 shrink-0 rounded-md border border-current grid place-items-center opacity-50 hover:opacity-100 transition-opacity">
+        className="h-12 w-11 shrink-0 rounded-md border border-current grid place-items-center opacity-50 hover:opacity-100 transition-opacity">
         <X className="h-4 w-4" />
       </button>
     </AlertDialogTrigger>
@@ -74,13 +74,13 @@ export const RequestCard = ({ req, waiter, onStatus, dark, currency }) => {
       {open && (
         <div className="flex gap-2 mt-3">
           <button onClick={() => onStatus(req, req.status === "in_progress" ? "pending" : "in_progress")} aria-pressed={req.status === "in_progress"} data-testid={`pending-${req.id}`}
-            className={`h-12 px-4 rounded-md border font-semibold flex items-center justify-center gap-2 transition-colors active:scale-[0.98] ${req.status === "in_progress"
+            className={`flex-1 min-w-0 h-12 px-2 rounded-md border font-semibold text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors active:scale-[0.98] ${req.status === "in_progress"
               ? "bg-emerald-600 border-emerald-600 text-white" : "border-current opacity-70 hover:opacity-100"}`}>
-            <Hourglass className="h-4 w-4" /> Pending
+            <Hourglass className="h-4 w-4 shrink-0" /> Pending
           </button>
           <button onClick={() => onStatus(req, "completed")} data-testid={`complete-${req.id}`}
-            className="flex-1 h-12 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-2 transition-colors active:scale-[0.98]">
-            <CheckCheck className="h-5 w-5" /> Delivered
+            className="flex-1 min-w-0 h-12 px-2 rounded-md border border-emerald-600 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors active:scale-[0.98]">
+            <CheckCheck className="h-4 w-4 shrink-0" /> Delivered
           </button>
           <CancelButton req={req} onConfirm={() => onStatus(req, "cancelled")} />
         </div>
