@@ -93,7 +93,7 @@ export const RequestBoard = ({ api, kind, tables, dark = false, currency, onAuth
           {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}{sound ? "Sound on" : "Tap to enable sound"}
         </button>
       </div>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" data-testid={`list-${scope}`}>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-start" data-testid={`list-${scope}`}>
         {reqs.map((r) => <RequestCard key={r.id} req={r} onStatus={setStatus} dark={dark} currency={currency} />)}
         {!reqs.length && <div className="text-sm opacity-60 py-10">{scope === "open" ? "Nothing waiting. All delivered." : "Nothing here yet."}</div>}
       </div>
