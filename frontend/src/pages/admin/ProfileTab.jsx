@@ -9,12 +9,14 @@ import { CredentialsDialog } from "@/components/CredentialsDialog";
 import { DeleteRestaurant } from "./DeleteRestaurant";
 import { StatusToggle } from "./StatusToggle";
 import { CredentialsEditor } from "./CredentialsEditor";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { adminApi, errMsg, CURRENCIES } from "@/lib/api";
 
 const FIELDS = [["name", "Restaurant name"], ["tagline", "Tagline"], ["address", "Address"], ["phone", "Phone"], ["contact_email", "Contact email"]];
 
 const AccountCard = ({ r, onSaved }) => {
   const [creds, setCreds] = useState(null);
+  const [askReset, setAskReset] = useState(false);
   const setTheme = async (menu_theme) => {
     try {
       const { data } = await adminApi.put(`/admin/restaurants/${r.id}`, { menu_theme });
@@ -25,7 +27,6 @@ const AccountCard = ({ r, onSaved }) => {
     }
   };
   const reset = async () => {
-    if (!window.confirm("Generate a new password? The old one stops working and the restaurant is signed out.")) return;
     try {
       const { data } = await adminApi.post(`/admin/restaurants/${r.id}/reset-password`);
       setCreds(data);
@@ -58,7 +59,9 @@ const AccountCard = ({ r, onSaved }) => {
       <div className="space-y-2">
         <Label>Sign-in details</Label>
         <CredentialsEditor key={r.code} r={r} onSaved={onSaved} />
-        <Button variant="outline" className="w-full rounded-full" onClick={reset} data-testid="reset-password-button">Generate random password</Button>
+        <Button variant="outline" className="w-full rounded-full" onClick={() => setAskReset(true)} data-testid="reset-password-button">Generate random password</Button>
+        <ConfirmDialog open={askReset} onOpenChange={setAskReset} onConfirm={reset} confirmLabel="Generate password" testid="reset-confirm"
+          title="Generate a new password?" description="The old password stops working and everyone signed in at this restaurant is signed out." />
       </div>
       <CredentialsDialog creds={creds} onClose={() => setCreds(null)} title="New password generated" />
       <DeleteRestaurant r={r} />

@@ -1,18 +1,14 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, Shuffle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { adminApi, errMsg } from "@/lib/api";
 
-export const CredentialsEditor = ({ r, onSaved }) => {
-  const [code, setCode] = useState(r.code);
-  const [pw, setPw] = useState("");
-  const [show, setShow] = useState(false);
-  const [busy, setBusy] = useState(false);
+const useTaken = (r, code, codeOk) => {
   const [taken, setTaken] = useState(false);
-  const codeOk = /^\d{6,12}$/.test(code);
   useEffect(() => {
     setTaken(false);
     if (!codeOk || code === r.code) return;
@@ -22,13 +18,32 @@ export const CredentialsEditor = ({ r, onSaved }) => {
     }, 300);
     return () => clearTimeout(t);
   }, [code, codeOk, r.id, r.code]);
+  return taken;
+};
+
+export const CredentialsEditor = ({ r, onSaved }) => {
+  const [code, setCode] = useState(r.code);
+  const [pw, setPw] = useState("");
+  const [show, setShow] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const codeOk = /^\d{6}$/.test(code);
+  const taken = useTaken(r, code, codeOk);
   const pwOk = pw === "" || pw.length >= 10;
-  const changed = code !== r.code || pw !== "";
+  const codeChanged = code !== r.code;
+  const changed = codeChanged || pw !== "";
+  const randomId = async () => {
+    try {
+      const { data } = await adminApi.get(`/admin/restaurants/${r.id}/random-code`);
+      setCode(data.code);
+    } catch (err) {
+      toast.error(errMsg(err));
+    }
+  };
   const save = async () => {
-    if (pw && !window.confirm("Change the password? The restaurant is signed out and must use the new password.")) return;
     setBusy(true);
     try {
-      const body = { ...(code !== r.code && { code }), ...(pw && { password: pw }) };
+      const body = { ...(codeChanged && { code }), ...(pw && { password: pw }) };
       const { data } = await adminApi.put(`/admin/restaurants/${r.id}/credentials`, body);
       onSaved(data);
       setPw("");
@@ -43,8 +58,13 @@ export const CredentialsEditor = ({ r, onSaved }) => {
     <div className="space-y-3" data-testid="credentials-editor">
       <div className="space-y-2">
         <Label htmlFor="cred-code">ID number</Label>
-        <Input id="cred-code" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} maxLength={12} className="font-mono-d" data-testid="cred-code-input" />
-        {!codeOk && <p className="text-xs text-red-600" data-testid="cred-code-error">Use 6 to 12 digits.</p>}
+        <div className="flex gap-2">
+          <Input id="cred-code" inputMode="numeric" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} className="font-mono-d" data-testid="cred-code-input" />
+          <Button type="button" variant="outline" className="rounded-full shrink-0 gap-1.5" onClick={randomId} data-testid="cred-random-id-button">
+            <Shuffle className="h-4 w-4" /> Random
+          </Button>
+        </div>
+        {!codeOk && <p className="text-xs text-red-600" data-testid="cred-code-error">ID number must be exactly 6 digits.</p>}
         {codeOk && taken && <p className="text-xs text-red-600" data-testid="cred-code-taken">That ID number is already used by another restaurant.</p>}
       </div>
       <div className="space-y-2">
@@ -57,9 +77,15 @@ export const CredentialsEditor = ({ r, onSaved }) => {
         </div>
         <p className={`text-xs ${pwOk ? "text-[var(--muted)]" : "text-red-600"}`} data-testid="cred-password-hint">At least 10 characters{pw ? ` (${pw.length}/10)` : ""}.</p>
       </div>
-      <Button className="w-full rounded-full" disabled={!changed || !codeOk || taken || !pwOk || busy} onClick={save} data-testid="cred-save-button">
+      <Button className="w-full rounded-full" disabled={!changed || !codeOk || taken || !pwOk || busy} onClick={() => setConfirm(true)} data-testid="cred-save-button">
         {busy ? "Saving…" : "Save sign-in details"}
       </Button>
+      <ConfirmDialog open={confirm} onOpenChange={setConfirm} onConfirm={save} confirmLabel="Save changes" testid="cred-confirm"
+        title="Save new sign-in details?"
+        description={<ul className="list-disc pl-5 space-y-1">
+          {codeChanged && <li>ID number changes from <b>{r.code}</b> to <b>{code}</b>. Staff must use the new ID to sign in.</li>}
+          {pw && <li>Password changes. Everyone signed in at this restaurant is signed out.</li>}
+        </ul>} />
     </div>
   );
 };

@@ -556,8 +556,13 @@ async def reset_password(rid: str, p=Depends(require_admin)):
 
 
 class CredentialsIn(BaseModel):
-    code: Optional[str] = Field(default=None, pattern=r"^\d{6,12}$")
+    code: Optional[str] = Field(default=None, pattern=r"^\d{6}$")
     password: Optional[str] = Field(default=None, min_length=10, max_length=128)
+
+
+@api.get("/admin/restaurants/{rid}/random-code")
+async def random_code(rid: str, p=Depends(require_admin)):
+    return {"code": await unique_code()}
 
 
 @api.get("/admin/restaurants/{rid}/code-available")
