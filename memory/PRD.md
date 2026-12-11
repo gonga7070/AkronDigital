@@ -19,6 +19,7 @@ User choices: login with ID number + password; owner = goncaloc007@gmail.com; la
 - Seeded labeled sample restaurant "Maison Demo (sample)" (ID 100001)
 - Tested end-to-end by testing agent (iteration_1); fixed WS revocation, lockout keys (now IP+identifier), blocked-device retry, minor UI
 - 2026-12-10: Restaurant dashboard "Menu & Table Order" tab — staff pick a table, tap +, Table Order list, Order notifies the desk (POST /api/staff/requests, marked "placed by staff"); table iPad ordering unchanged. Tested (iteration_2).
+- 2026-12-10: Restaurant dashboard simplified to menu-only (Live requests and Tables & iPads tabs removed; live board remains on staff iPad) + "Request waiter" button for the chosen table.
 - 2026-12-10: Temporary password-free entry ("Enter without password" on /admin/login and /restaurant/login), controlled by QUICK_ACCESS="true" in backend/.env (endpoints /api/auth/quick-access, /api/auth/quick/admin, /api/auth/quick/restaurant). Turn off before going live.
 
 ## Backlog

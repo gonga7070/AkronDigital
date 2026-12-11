@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { restApi, clearToken, getToken } from "@/lib/api";
 import { useInterval } from "@/lib/realtime";
-import { RequestBoard } from "@/components/RequestBoard";
 import { StaffOrder } from "@/components/StaffOrder";
-import { DevicesReadOnly } from "@/components/DevicesReadOnly";
 import { Logo } from "@/pages/admin/AdminHome";
 
 export default function RestaurantDashboard() {
@@ -52,18 +49,7 @@ export default function RestaurantDashboard() {
         </div>
       </header>
       <main className="max-w-[1500px] mx-auto px-5 sm:px-8 py-8">
-        <Tabs defaultValue="requests">
-          <TabsList className="bg-white border border-[var(--line)] h-11 p-1 rounded-full">
-            <TabsTrigger value="requests" className="rounded-full px-5" data-testid="rest-tab-requests">Live requests</TabsTrigger>
-            <TabsTrigger value="menu" className="rounded-full px-5" data-testid="rest-tab-menu">Menu & Table Order</TabsTrigger>
-            <TabsTrigger value="devices" className="rounded-full px-5" data-testid="rest-tab-devices">Tables & iPads</TabsTrigger>
-          </TabsList>
-          <TabsContent value="requests" className="mt-6"><RequestBoard api={restApi} kind="restaurant" tables={data.tables} currency={r.currency} /></TabsContent>
-          <TabsContent value="menu" forceMount className="mt-6 data-[state=inactive]:hidden">
-            <StaffOrder api={restApi} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
-          </TabsContent>
-          <TabsContent value="devices" className="mt-6"><DevicesReadOnly tables={data.tables} devices={data.devices} /></TabsContent>
-        </Tabs>
+        <StaffOrder api={restApi} menu={data.menu} currency={r.currency} tables={data.tables} brand={r.brand_color || "#B4532A"} />
       </main>
     </div>
   );

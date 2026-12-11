@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Lock } from "lucide-react";
+import { Lock, BellRing } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { errMsg } from "@/lib/api";
 import { MenuGrid } from "@/pages/device/MenuGrid";
@@ -51,6 +51,10 @@ export const StaffOrder = ({ api, menu, currency, tables, brand }) => {
           <SelectTrigger className="w-44 h-11" data-testid="staff-order-table-select"><SelectValue placeholder="Choose table" /></SelectTrigger>
           <SelectContent>{tables.map((t) => <SelectItem key={t.id} value={t.id}>Table {t.number}</SelectItem>)}</SelectContent>
         </Select>
+        <button onClick={() => send({ type: "waiter" })} disabled={busy} data-testid="request-waiter-button"
+          className="h-11 px-5 rounded-full bg-[var(--ink)] text-white font-semibold flex items-center gap-2 active:scale-95 transition-transform disabled:opacity-50">
+          <BellRing className="h-4 w-4" /> Request waiter
+        </button>
         <span className="flex items-center gap-1.5 text-xs text-[var(--muted)] ml-auto"><Lock className="h-3.5 w-3.5" /> Menu and prices are managed by your platform provider</span>
       </div>
       <div className="grid lg:grid-cols-[1fr_340px]">
