@@ -82,9 +82,11 @@ export const StaffOrder = ({ api, restaurantId, menu, currency, tables, brand, r
         </button>
         <span className="flex items-center gap-1.5 text-xs text-[var(--muted)] ml-auto"><Lock className="h-3.5 w-3.5" /> Menu and prices are managed by your platform provider</span>
       </div>
-      <div className="grid lg:grid-cols-[1fr_340px]">
-        <MenuGrid menu={available} currency={currency} cart={cart} setCart={setCart} brand={brand} onService={setService} />
-        <aside className="p-6 lg:pl-0 lg:sticky lg:top-4 h-fit">
+      <div className="grid lg:grid-cols-[1fr_340px] lg:grid-rows-[minmax(0,1fr)] lg:h-[calc(100dvh-260px)] lg:min-h-[480px]">
+        <div className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain no-scrollbar" data-testid="menu-scroll">
+          <MenuGrid menu={available} currency={currency} cart={cart} setCart={setCart} brand={brand} onService={setService} />
+        </div>
+        <aside className="p-6 lg:pl-0 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain no-scrollbar" data-testid="orders-scroll">
           <Cart menu={available} currency={currency} cart={cart} setCart={setCart} onSendOrder={sendOrder} busy={busy} brand={brand} />
           <TableWaiting reqs={waiting} currency={currency} />
         </aside>

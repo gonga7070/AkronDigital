@@ -1,0 +1,24 @@
+{
+  "summary": "I tested the frontend only for the menu 'Waiting' panel, on the demo restaurant 100001 using tables 3 and 4. Everything in the brief passed: (1) After an order is sent, the table-waiting panel appears under the cart. Each order shows qty × name, price, time and a 'Waiting' badge, and the panel has no buttons or inputs (read-only). (2) The cart empties after sending, and a second order can be sent right away. Both orders are listed oldest first. (3) 'Request waiter' and Other -> Napkins also show as waiting cards with their titles. (4) In a second tab on the Order Desk, marking an order Delivered removed it from the menu in 0.22s, and cancelling one removed it in 0.63s, with no reload (websocket). When everything was delivered the panel was hidden. (5) Switching to table 4 showed only table 4's orders, and switching back to table 3 showed only table 3's. (6) The panel looks right at 390px mobile, with no horizontal overflow, and with body.menu-dark (I added the class with JS; the amber badge stays readable). There were no page errors.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Menu on mobile 390px", "issues": ["The Waiting panel sits below the whole menu and the cart, so on a phone or narrow iPad the customer has to scroll to the very bottom to see it. Consider a small sticky 'N waiting' chip near the table pill, or showing the panel above the menu on small screens. This is optional."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "StaffOrder.loadWaiting can show the wrong table briefly: if you switch tables while a fetch for the old table is still loading, its reply can land after the new table's reply and overwrite the list until the next refresh (20s interval or a websocket event). Fix: ignore replies whose tableId no longer matches the current one, using a ref or an abort.",
+    "TableWaiting uses i.item_id as the React key for order lines. If the same item ever appears twice in one order this gives a duplicate-key warning. Low risk.",
+    "The badge always says 'Waiting', even for accepted/in_progress requests. That is fine for this feature; just noting it."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "100%"},
+  "seed_data_creation": "I created 5 requests: aaf1c363 (T3 order, delivered), aa64ce94 (T3 order, cancelled), 4af9568f (T3 call waiter), 91f57b1e (T3 napkins) and e8306850 (T4 order). All 5 were deleted afterwards by exact id from db.requests. Table 15 and Horta Billiard were not touched. Note: requests on Table 15 were completed at 15:46:58 and 15:47:09, between my runs, and a new pending '3× Sea bass' was created on Table 15 at 15:48:06. None of this was done by my scripts, which only clicked complete/cancel buttons for my own ids, so someone else is using the app.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Order Desk buttons are complete-<id> and cancel-<id> -> cancel-confirm-<id>. Napkins is under section-other -> other-napkins-button -> service-send-button. The menu and desk can share one browser context, since the restaurant token is in localStorage. There is no API to delete requests; clean up by id in Mongo (db.requests)."
+}
