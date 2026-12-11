@@ -62,7 +62,7 @@ export default function AdminLayout() {
       <div className="flex-1 min-w-0">
         <div className="md:hidden flex items-center justify-between px-5 py-4 bg-white border-b border-[var(--line)]">
           <span className="font-display font-semibold">Tableside</span>
-          <span className="flex items-center gap-4"><Link to="/admin/settings" data-testid="settings-mobile-button"><Settings className="h-4 w-4" /></Link><Link to="/" data-testid="home-mobile-button"><Home className="h-4 w-4" /></Link><button onClick={logout} data-testid="admin-logout-mobile-button"><LogOut className="h-4 w-4" /></button></span>
+          <span className="flex items-center gap-1"><Link to="/admin/settings" aria-label="Settings" className="h-10 w-10 grid place-items-center" data-testid="settings-mobile-button"><Settings className="h-4 w-4" /></Link><Link to="/" aria-label="Home" className="h-10 w-10 grid place-items-center" data-testid="home-mobile-button"><Home className="h-4 w-4" /></Link><button onClick={logout} aria-label="Sign out" className="h-10 w-10 grid place-items-center" data-testid="admin-logout-mobile-button"><LogOut className="h-4 w-4" /></button></span>
         </div>
         <div className="hidden md:flex justify-end px-10 pt-6">
           <Link to="/" className="flex items-center gap-2 text-sm hover:text-[var(--accent)]" data-testid="home-button"><Home className="h-4 w-4" /> Home</Link>

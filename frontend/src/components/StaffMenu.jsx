@@ -57,9 +57,9 @@ export const StaffMenu = ({ api, menu, currency, onChanged, dark }) => {
                     <div className="text-xs opacity-70 font-mono-d">{money(i.price, currency)}</div>
                   </div>
                   {i.sold_out && <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-red-600 text-white" data-testid={`staff-sold-out-badge-${i.id}`}>Sold out</span>}
-                  <label className="flex items-center gap-2 text-sm">
-                    Sold out
-                    <Switch checked={!!i.sold_out} disabled={busyId === i.id} onCheckedChange={(v) => toggle(i, v)} data-testid={`sold-out-switch-${i.id}`} />
+                  <label className="flex items-center gap-2 text-sm shrink-0">
+                    <span className="hidden sm:inline">Sold out</span>
+                    <Switch checked={!!i.sold_out} disabled={busyId === i.id} onCheckedChange={(v) => toggle(i, v)} aria-label={`Sold out: ${i.name}`} className="data-[state=checked]:bg-red-600" data-testid={`sold-out-switch-${i.id}`} />
                   </label>
                 </div>
               ))}

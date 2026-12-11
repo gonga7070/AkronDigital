@@ -1,0 +1,47 @@
+{
+  "summary": "Frontend-only responsive audit at 390x844, 820x1180, 1180x820 and 1920x1080. I checked these screens: landing, /admin/login, /restaurant/login, the owner console (list, New restaurant dialog, detail Menu/Tables/Profile tabs, Settings), the restaurant menu in light and dark (tabs, chips, item cards, cart, receipt dialog, table picker, Waiting panel, Other tiles, service dialog, sign-out lock dialog) and the Order Desk in light and dark (Orders with scope tabs, filters and cards, filter dropdown, cancel confirm dialog with Keep it clicked, Menu sold-out list, Tables waiters and status). Dark mode on /restaurant was simulated by adding the body class menu-dark. No horizontal page overflow on any screen at any viewport (scrollWidth == viewport width every time). No page errors. No data was created or changed. The Order Desk header fixes work on phones: the name truncates, the clock is smaller and sign-out shows as an icon only. The toolbar wraps, the menu grid fits, and the owner Menu/Profile tabs fit on phones. Remaining issues: (1) the owner restaurant list table still needs sideways scrolling on phone AND iPad portrait to reach the Status column and Edit button; (2) the desk sold-out switch is invisible when ON in dark mode; (3) many tap targets are smaller than 40px.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Owner console restaurant list (AdminHome table)", "issue": "On 390 and 820 (iPad portrait) the table is wider than its box (scrollWidth 843 vs clientWidth 348 on phone and 514 on iPad portrait). The Password, Status and Edit columns are cut off. edit-restaurant-<code> sits at x=1096 while the container ends at x=787 on iPad portrait, so owners must scroll sideways inside the table to edit a restaurant. The name column is squeezed so 'Grill House' wraps onto 2 lines. 1180 and 1920 are fine. Fix: on screens below lg, show stacked cards or hide or merge columns.", "selector": "[data-testid='edit-restaurant-100001']", "priority": "HIGH"},
+      {"component": "Order Desk Menu tab (StaffMenu) dark mode", "issue": "The sold-out Switch when checked has background rgb(23,23,23) on a row of rgb(28,29,25) with row opacity 0.6. The ON state is practically invisible in dark mode (all viewports), so staff can't see which items are switched off. Give the checked state a visible colour (e.g. red or white) when dark.", "selector": "[data-testid^='sold-out-switch-'][data-state='checked']", "priority": "MEDIUM"},
+      {"component": "Order Desk Menu tab phone", "issue": "At 390 a sold-out row shows the badge 'SOLD OUT' plus the label 'Sold out' plus the switch. This squeezes the item name to 'Market …'. Hide the 'Sold out' text label on phones, or drop the duplicate badge.", "selector": "[data-testid^='staff-menu-item-']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Tap targets < 40px (all viewports unless noted)", "issues": [
+        "Order Desk sign-out: 16x16 on phone (icon only, no padding) and 76x20 on wider screens (order-desk-logout-button)",
+        "Order Desk scope tabs scope-open/in_progress/completed are 36px tall (h-9); filter-waiter/table/category-select are 36px tall",
+        "Desk sold-out-switch is 36x20; cancel dialog buttons cancel-keep/cancel-confirm are 36px tall",
+        "Restaurant menu footer restaurant-logout-button is 66x16 (text-xs link)",
+        "All shadcn Dialog close X buttons are 16x16",
+        "Owner mobile nav icons settings-mobile-button, home-mobile-button and admin-logout-mobile-button are 16x16 on phone",
+        "Owner list copy-id, toggle-password and copy-password icon buttons are 28x28",
+        "Owner detail: tab-menu/tab-tables/tab-profile are 28px tall; rename-category and delete-category are 14x14; delete-table-N is 18x18; edit-item and delete-item are 32x32; back-to-restaurants and open-restaurant-login-link are 20px tall",
+        "Owner forms: inputs and selects are 36px tall (shadcn default h-9); preset-category chips are 32px tall"
+      ]},
+      {"screen": "Dialogs on phone (390)", "issues": ["Receipt, table picker, service, sign-out lock, cancel confirm and New restaurant dialogs run edge-to-edge with no side margin (shadcn default below sm). Consider w-[calc(100%-2rem)] with rounded corners."]},
+      {"screen": "Restaurant menu iPad portrait (820)", "issues": ["Below lg (1024) the layout is a single column, so the Table Order cart and Waiting panel sit below the whole menu. On an iPad held portrait the cart is only reachable by scrolling past every item. Consider a sticky cart bar or 2 columns from md."]},
+      {"screen": "New restaurant dialog", "issues": ["custom-category-kind is a native <select> (browser chevron), which doesn't match the shadcn Selects around it."]},
+      {"screen": "Order Desk Tables tab phone/iPad portrait", "issues": ["The table status strip and the waiter table strip scroll sideways and are clipped mid-chip with no scroll cue (e.g. '4' and '15' cut at the right edge). Acceptable, but a fade or wrap would be clearer."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Make the owner restaurant list responsive below lg (cards or fewer columns) so Status and Edit show without sideways scrolling at 390 and 820",
+    "Give the desk sold-out Switch a visible checked colour in dark mode",
+    "Raise tap targets to at least 40px: desk sign-out (add h-10 w-10 padding), desk scope tabs and filters (h-10), menu footer Sign out link, dialog close X, owner mobile nav icons, delete-table and category rename/delete icons",
+    "Optional: dialog side margins on phones; sticky or visible cart on iPad portrait"
+  ],
+  "critical_code_review_comments": [
+    "StaffMenu.jsx: the Switch uses default bg-primary for checked, with no dark variant, and the parent row has opacity-60 when sold out, which compounds the contrast loss",
+    "OrderDesk.jsx: the sign-out button has no h-/px- sizing, so its tap area is just the icon on phones",
+    "RequestBoard.jsx: scope buttons use h-9; Filters SelectTriggers keep the shadcn h-9 default"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~85% - no overflow or overlap anywhere; 3 layout bugs + small tap targets"},
+  "seed_data_creation": "None. No orders sent (Request and Request waiter were not clicked). The table chosen in the menu's table picker is stored only in the browser's localStorage and was restored. ts_desk_theme in localStorage was restored to unset. No restaurant settings changed. Waiters Jessy and jjj and the open requests on tables 1, 10 and 15 were untouched (cancel dialog closed with 'Keep it').",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The responsive check used a JS helper: compare document.documentElement.scrollWidth with clientWidth, flag visible buttons/inputs smaller than 40px, and flag elements past the right edge that are not inside a scrollable or clipped parent. Maison Demo id 41ac82c9-71ef-4706-9ff6-982401c6d5ae, menu_theme light; simulate the dark menu with document.body.classList.add('menu-dark'). Set desk theme via localStorage ts_desk_theme. The open requests on 100001 (tables 1, 10, 15) exist, so the cancel dialog can be opened with button[aria-label='Cancel request'] and closed via cancel-keep-<id>."
+}

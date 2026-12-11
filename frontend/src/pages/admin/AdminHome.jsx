@@ -13,17 +13,43 @@ export const Logo = ({ r, size = "h-10 w-10" }) => (r.logo_url
   ? <img src={imgSrc(r.logo_url)} alt="" className={`${size} shrink-0 rounded-lg object-cover bg-white border border-[var(--line)]`} data-testid="restaurant-logo" />
   : null);
 
-const PasswordCell = ({ r }) => {
+const PasswordCell = ({ r, sfx = "" }) => {
   const [show, setShow] = useState(false);
   if (!r.password) return <span className="text-xs text-[var(--muted)]">Reset password to see it</span>;
   return (
-    <span className="flex items-center gap-2">
-      <span className="font-mono-d whitespace-nowrap" data-testid={`restaurant-password-${r.code}`}>{show ? r.password : "••••••••"}</span>
-      <button onClick={(e) => { e.stopPropagation(); setShow(!show); }} className="p-1.5 rounded hover:bg-[var(--paper)]" data-testid={`toggle-password-${r.code}`}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
-      <button onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(r.password); toast.success("Password copied"); }} className="p-1.5 rounded hover:bg-[var(--paper)]" data-testid={`copy-password-${r.code}`}><Copy className="h-4 w-4" /></button>
+    <span className="flex items-center gap-1">
+      <span className="font-mono-d whitespace-nowrap" data-testid={`restaurant-password-${r.code}${sfx}`}>{show ? r.password : "••••••••"}</span>
+      <button onClick={(e) => { e.stopPropagation(); setShow(!show); }} aria-label="Show password" className="h-10 w-10 grid place-items-center rounded hover:bg-[var(--paper)]" data-testid={`toggle-password-${r.code}${sfx}`}>{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+      <button onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(r.password); toast.success("Password copied"); }} aria-label="Copy password" className="h-10 w-10 grid place-items-center rounded hover:bg-[var(--paper)]" data-testid={`copy-password-${r.code}${sfx}`}><Copy className="h-4 w-4" /></button>
     </span>
   );
 };
+
+const RestaurantCard = ({ r, nav }) => (
+  <div onClick={() => nav(`/admin/restaurants/${r.id}`)} className="p-4 border-t border-[var(--line)] first:border-t-0 space-y-3 cursor-pointer active:bg-[var(--paper)]" data-testid={`restaurant-card-${r.code}`}>
+    <div className="flex items-center gap-3">
+      <Logo r={r} />
+      <div className="flex-1 min-w-0">
+        <div className="font-semibold truncate">{r.name}</div>
+        <div className="text-xs text-[var(--muted)] truncate">{r.tagline}</div>
+      </div>
+      <Badge variant="outline" className={`capitalize ${RESTAURANT_STATUS[r.status]}`}>{r.status}</Badge>
+    </div>
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+      <span className="flex items-center gap-1"><span className="text-xs text-[var(--muted)]">ID</span> <span className="font-mono-d">{r.code}</span>
+        <button onClick={(e) => { e.stopPropagation(); navigator.clipboard?.writeText(r.code); toast.success("ID number copied"); }} aria-label="Copy ID" className="h-10 w-10 grid place-items-center rounded hover:bg-[var(--paper)]" data-testid={`copy-id-${r.code}-m`}><Copy className="h-4 w-4" /></button>
+      </span>
+      <span className="flex items-center gap-1"><span className="text-xs text-[var(--muted)]">Password</span> <PasswordCell r={r} sfx="-m" /></span>
+    </div>
+    <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+      <span>{r.tables} tables · {r.menu_items} menu items</span>
+      <button onClick={(e) => { e.stopPropagation(); nav(`/admin/restaurants/${r.id}?tab=profile`); }} aria-label={`Edit ${r.name}`}
+        className="h-10 px-4 rounded-full border border-[var(--line)] bg-white inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ink)]" data-testid={`edit-restaurant-${r.code}-m`}>
+        <Pencil className="h-3.5 w-3.5" /> Edit
+      </button>
+    </div>
+  </div>
+);
 
 export default function AdminHome() {
   const nav = useNavigate();
@@ -58,7 +84,11 @@ export default function AdminHome() {
           <Search className="h-4 w-4 text-[var(--muted)]" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name or Restaurant ID" className="border-0 shadow-none focus-visible:ring-0" data-testid="restaurant-search-input" />
         </div>
-        <div className="overflow-x-auto">
+        <div className="lg:hidden" data-testid="restaurant-cards">
+          {filtered.map((r) => <RestaurantCard key={r.id} r={r} nav={nav} />)}
+          {!filtered.length && <div className="px-5 py-14 text-center text-[var(--muted)]">No restaurants yet.</div>}
+        </div>
+        <div className="hidden lg:block overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs uppercase tracking-wider text-[var(--muted)]">
               <tr>{["Restaurant", "ID number", "Password", "Status", "Tables", "Menu items", ""].map((h, i) => <th key={i} className="px-5 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr>
