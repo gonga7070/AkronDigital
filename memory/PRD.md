@@ -56,3 +56,4 @@ Build a fully functional multi-restaurant restaurant service-request SaaS platfo
 - `frontend/src/lib/api.js`: BACKEND falls back to window.location.origin when REACT_APP_BACKEND_URL is unset.
 - Not deployed or run with `vercel dev`. Open risk: WebSocket /api/ws + in-memory connection list may not work on Vercel; polling fallback offered, not built.
 - Menu-off screen no longer shows the restaurant image.
+- Vercel blocker fixed: full backend/requirements.txt unpacks to ~719 MB (Vercel Python limit 500 MB). Added backend/pyproject.toml with only the 10 packages server.py imports (~77 MB); Vercel prefers pyproject.toml over requirements.txt. requirements.txt untouched for Emergent. If a new backend import is added, add it to pyproject.toml too.
