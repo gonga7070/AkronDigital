@@ -12,9 +12,11 @@ import bcrypt
 import jwt
 import requests
 from dotenv import load_dotenv
+from diagnose import explain
 from fastapi import (FastAPI, APIRouter, HTTPException, Depends, UploadFile, File,
                      WebSocket, WebSocketDisconnect, Response, Request)
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
@@ -23,7 +25,7 @@ from cryptography.fernet import Fernet, InvalidToken
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
 
-client = AsyncIOMotorClient(os.environ["MONGO_URL"])
+client = AsyncIOMotorClient(os.environ["MONGO_URL"], serverSelectionTimeoutMS=8000)
 db = client[os.environ["DB_NAME"]]
 JWT_SECRET = os.environ["JWT_SECRET"]
 APP_NAME = os.environ.get("APP_NAME", "tableside")
@@ -984,8 +986,7 @@ async def seed_demo():
     await db.meta.insert_one({"_id": "demo_seed", "at": iso()})
 
 
-@app.on_event("startup")
-async def startup():
+async def run_startup():
     await db.restaurants.create_index("code", unique=True)
     await db.restaurants.create_index("id", unique=True)
     for coll in ("categories", "menu_items", "tables"):
@@ -1010,6 +1011,28 @@ async def startup():
         await asyncio.to_thread(init_storage)
     except Exception as e:
         logger.error(f"Storage init failed: {e}")
+
+
+@app.on_event("startup")
+async def startup():
+    try:
+        await run_startup()
+        app.state.startup_error = None
+    except Exception as e:
+        logger.exception("Startup failed")
+        app.state.startup_error = explain(e)
+
+
+@app.middleware("http")
+async def startup_guard(request: Request, call_next):
+    if getattr(app.state, "startup_error", None):
+        try:
+            await run_startup()
+            app.state.startup_error = None
+        except Exception as e:
+            app.state.startup_error = explain(e)
+            return JSONResponse({"detail": app.state.startup_error}, status_code=503)
+    return await call_next(request)
 
 
 app.include_router(api)
