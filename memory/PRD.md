@@ -57,3 +57,9 @@ Build a fully functional multi-restaurant restaurant service-request SaaS platfo
 - Not deployed or run with `vercel dev`. Open risk: WebSocket /api/ws + in-memory connection list may not work on Vercel; polling fallback offered, not built.
 - Menu-off screen no longer shows the restaurant image.
 - Vercel blocker fixed: full backend/requirements.txt unpacks to ~719 MB (Vercel Python limit 500 MB). Added backend/pyproject.toml with only the 10 packages server.py imports (~77 MB); Vercel prefers pyproject.toml over requirements.txt. requirements.txt untouched for Emergent. If a new backend import is added, add it to pyproject.toml too.
+
+## 2026-12-12 — Owner console sign-in (username + password)
+- Open access removed (`/api/auth/admin/open` deleted, OWNER_OPEN_ACCESS gone). Single admin signs in with username + password at /admin/login.
+- Admin doc: username, username_key (lowercase), password_hash, password_enc (Fernet, so the owner can view it). GET/PUT /api/admin/credentials; Settings → "Sign-in details" card shows and edits both with confirm dialog. Old /admin/change-password removed.
+- seed_admin only runs when no admin exists; uses ADMIN_USERNAME + ADMIN_PASSWORD env. ADMIN_EMAIL no longer used. A fresh database (new deployment) seeds the password from ADMIN_PASSWORD, which still holds the OLD value — update that secret or change the password in Settings after first login.
+- Older backend tests that log in with email need updating.

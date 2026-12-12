@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toast } from "sonner";
-import { Sun, Moon } from "lucide-react";
+import { Sun, Moon, Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { adminApi, errMsg } from "@/lib/api";
 
 const Card = ({ title, desc, children }) => (
@@ -45,7 +46,6 @@ const Profile = ({ admin, setAdmin }) => {
   return (
     <Card title="Your profile">
       <form onSubmit={save} className="space-y-4 max-w-md" data-testid="owner-profile-form">
-        <div className="space-y-2"><Label>Email</Label><Input value={admin.email} disabled /></div>
         <div className="space-y-2"><Label>Display name</Label><Input value={name} onChange={(e) => setName(e.target.value)} required data-testid="owner-name-input" /></div>
         <Button type="submit" className="rounded-full bg-[var(--accent)] hover:bg-[#3d9a5d] text-white" data-testid="owner-name-save-button">Save</Button>
       </form>
@@ -53,31 +53,53 @@ const Profile = ({ admin, setAdmin }) => {
   );
 };
 
-const Password = () => {
-  const [form, setForm] = useState({ current_password: "", new_password: "", confirm: "" });
+const SignIn = ({ admin, setAdmin }) => {
+  const [saved, setSaved] = useState(null);
+  const [form, setForm] = useState({ username: "", password: "" });
+  const [show, setShow] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    adminApi.get("/admin/credentials").then(({ data }) => {
+      const d = { username: data.username, password: data.password || "" };
+      setSaved(d);
+      setForm(d);
+    }).catch((err) => toast.error(errMsg(err)));
+  }, []);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
-  const save = async (e) => {
-    e.preventDefault();
-    if (form.new_password !== form.confirm) {
-      toast.error("New passwords don't match");
-      return;
-    }
+  const dirty = saved && (form.username !== saved.username || form.password !== saved.password);
+  const save = async () => {
     try {
-      await adminApi.post("/admin/change-password", { current_password: form.current_password, new_password: form.new_password });
-      setForm({ current_password: "", new_password: "", confirm: "" });
-      toast.success("Password changed");
+      const { data } = await adminApi.put("/admin/credentials", form);
+      setSaved(data);
+      setForm(data);
+      setAdmin({ ...admin, username: data.username });
+      toast.success("Sign-in details saved");
     } catch (err) {
       toast.error(errMsg(err));
     }
   };
   return (
-    <Card title="Change password" desc="At least 8 characters.">
-      <form onSubmit={save} className="space-y-4 max-w-md" data-testid="owner-password-form">
-        <div className="space-y-2"><Label>Current password</Label><Input type="password" required value={form.current_password} onChange={set("current_password")} data-testid="owner-current-password-input" /></div>
-        <div className="space-y-2"><Label>New password</Label><Input type="password" required minLength={8} value={form.new_password} onChange={set("new_password")} data-testid="owner-new-password-input" /></div>
-        <div className="space-y-2"><Label>Repeat new password</Label><Input type="password" required minLength={8} value={form.confirm} onChange={set("confirm")} data-testid="owner-confirm-password-input" /></div>
-        <Button type="submit" className="rounded-full bg-[var(--accent)] hover:bg-[#3d9a5d] text-white" data-testid="owner-password-save-button">Change password</Button>
+    <Card title="Sign-in details" desc="The username and password you use to open the owner console.">
+      <form onSubmit={(e) => { e.preventDefault(); setConfirm(true); }} className="space-y-4 max-w-md" data-testid="owner-signin-form">
+        <div className="space-y-2"><Label>Username</Label><Input required minLength={3} maxLength={40} pattern="[A-Za-z0-9_.\-]+" title="Letters, numbers, _ . -" autoCapitalize="none" value={form.username} onChange={set("username")} data-testid="owner-username-input" /></div>
+        <div className="space-y-2">
+          <Label>Password</Label>
+          <div className="flex gap-2">
+            <Input type={show ? "text" : "password"} required minLength={8} maxLength={128} value={form.password} onChange={set("password")} data-testid="owner-password-input" />
+            <Button type="button" variant="outline" size="icon" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"} data-testid="owner-password-toggle">
+              {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </Button>
+          </div>
+          <p className="text-xs text-[var(--muted)]">At least 8 characters.</p>
+        </div>
+        <Button type="submit" disabled={!dirty} className="rounded-full bg-[var(--accent)] hover:bg-[#3d9a5d] text-white" data-testid="owner-signin-save-button">Save sign-in details</Button>
       </form>
+      <ConfirmDialog open={confirm} onOpenChange={setConfirm} onConfirm={save} confirmLabel="Save changes" testid="owner-signin-confirm"
+        title="Save new sign-in details?"
+        description={<ul className="list-disc pl-5 space-y-1">
+          {saved && form.username !== saved.username && <li>Username changes from <b>{saved.username}</b> to <b>{form.username}</b>.</li>}
+          {saved && form.password !== saved.password && <li>Password changes. Use the new one next time you sign in.</li>}
+        </ul>} />
     </Card>
   );
 };
@@ -92,7 +114,7 @@ export default function OwnerSettings() {
       </div>
       <Appearance theme={theme} setTheme={setTheme} />
       <Profile admin={admin} setAdmin={setAdmin} />
-      <Password />
+      <SignIn admin={admin} setAdmin={setAdmin} />
     </div>
   );
 }

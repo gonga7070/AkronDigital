@@ -82,6 +82,7 @@ def is_online(last_seen: Optional[str]) -> bool:
 NO_ID = {"_id": 0}
 REQ_FIELDS = {"_id": 0, "expires_at": 0}
 HISTORY_KEEP_DAYS = 45
+ADMIN_PUBLIC = {"_id": 0, "password_hash": 0, "password_enc": 0, "username_key": 0}
 RESTAURANT_PUBLIC = {"_id": 0, "password_hash": 0, "password_version": 0, "password_enc": 0}
 fernet = Fernet(os.environ["PASSWORD_ENC_KEY"].encode())
 
@@ -189,7 +190,7 @@ async def principal_from_token(token: str) -> dict:
         raise HTTPException(401, "Session expired. Please sign in again.")
     role = data.get("role")
     if role == "admin":
-        admin = await db.admins.find_one({"id": data["sub"]}, {"_id": 0, "password_hash": 0})
+        admin = await db.admins.find_one({"id": data["sub"]}, ADMIN_PUBLIC)
         if not admin:
             raise HTTPException(401, "Invalid session")
         return {"role": "admin", "admin": admin}
@@ -239,7 +240,7 @@ async def record_fail(identifier: str):
 
 # ---------- Models ----------
 class AdminLogin(BaseModel):
-    email: str
+    username: str
     password: str
 
 
@@ -316,25 +317,15 @@ class StatusIn(BaseModel):
 # ---------- Auth routes ----------
 @api.post("/auth/admin/login")
 async def admin_login(body: AdminLogin, request: Request):
-    email = body.email.strip().lower()
-    key = f"admin:{email}:{client_ip(request)}"
+    username = body.username.strip()
+    key = f"admin:{username.lower()}:{client_ip(request)}"
     await check_lockout(key)
-    admin = await db.admins.find_one({"email": email})
+    admin = await db.admins.find_one({"username_key": username.lower()})
     if not admin or not verify_pw(body.password, admin["password_hash"]):
         await record_fail(key)
-        raise HTTPException(401, "Incorrect email or password")
+        raise HTTPException(401, "Incorrect username or password")
     return {"token": make_token({"sub": admin["id"], "role": "admin"}, 7),
-            "admin": {"id": admin["id"], "email": admin["email"], "name": admin.get("name", "Owner")}}
-
-
-@api.post("/auth/admin/open")
-async def admin_open():
-    if os.environ.get("OWNER_OPEN_ACCESS") != "true":
-        raise HTTPException(404, "Not found")
-    admin = await db.admins.find_one({}, sort=[("created_at", 1)])
-    if not admin:
-        raise HTTPException(404, "Not found")
-    return {"token": make_token({"sub": admin["id"], "role": "admin"}, 7)}
+            "admin": {"id": admin["id"], "username": admin["username"], "name": admin.get("name", "Owner")}}
 
 
 @api.post("/auth/restaurant/login")
@@ -414,27 +405,29 @@ class AdminMeIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
 
 
-class ChangePasswordIn(BaseModel):
-    current_password: str
-    new_password: str = Field(min_length=8, max_length=128)
+class AdminCredentialsIn(BaseModel):
+    username: str = Field(min_length=3, max_length=40, pattern=r"^[A-Za-z0-9_.-]+$")
+    password: str = Field(min_length=8, max_length=128)
 
 
 @api.put("/admin/me")
 async def update_admin_me(body: AdminMeIn, p=Depends(require_admin)):
     await db.admins.update_one({"id": p["admin"]["id"]}, {"$set": {"name": body.name.strip()}})
-    return await db.admins.find_one({"id": p["admin"]["id"]}, {"_id": 0, "password_hash": 0})
+    return await db.admins.find_one({"id": p["admin"]["id"]}, ADMIN_PUBLIC)
 
 
-@api.post("/admin/change-password")
-async def change_admin_password(body: ChangePasswordIn, request: Request, p=Depends(require_admin)):
-    key = f"adminpw:{p['admin']['id']}:{client_ip(request)}"
-    await check_lockout(key)
+@api.get("/admin/credentials")
+async def get_admin_credentials(p=Depends(require_admin)):
     admin = await db.admins.find_one({"id": p["admin"]["id"]})
-    if not verify_pw(body.current_password, admin["password_hash"]):
-        await record_fail(key)
-        raise HTTPException(400, "Current password is incorrect")
-    await db.admins.update_one({"id": admin["id"]}, {"$set": {"password_hash": hash_pw(body.new_password)}})
-    return {"ok": True}
+    return {"username": admin["username"], "password": dec_pw(admin.get("password_enc"))}
+
+
+@api.put("/admin/credentials")
+async def update_admin_credentials(body: AdminCredentialsIn, p=Depends(require_admin)):
+    await db.admins.update_one({"id": p["admin"]["id"]}, {"$set": {
+        "username": body.username, "username_key": body.username.lower(),
+        "password_hash": hash_pw(body.password), "password_enc": enc_pw(body.password)}})
+    return {"username": body.username, "password": body.password}
 
 
 @api.get("/admin/stats")
@@ -907,10 +900,11 @@ async def ws_endpoint(ws: WebSocket, token: str = ""):
 
 # ---------- Startup / seed ----------
 async def seed_admin():
-    email = os.environ["ADMIN_EMAIL"].strip().lower()
-    if not await db.admins.find_one({"email": email}):
-        await db.admins.insert_one({"id": new_id(), "email": email, "name": "Platform Owner",
-                                    "password_hash": hash_pw(os.environ["ADMIN_PASSWORD"]), "created_at": iso()})
+    if await db.admins.find_one({}):
+        return
+    username, password = os.environ["ADMIN_USERNAME"].strip(), os.environ["ADMIN_PASSWORD"]
+    await db.admins.insert_one({"id": new_id(), "username": username, "username_key": username.lower(), "name": "Platform Owner",
+                                "password_hash": hash_pw(password), "password_enc": enc_pw(password), "created_at": iso()})
 
 
 async def seed_demo_history():
