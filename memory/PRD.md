@@ -63,3 +63,4 @@ Build a fully functional multi-restaurant restaurant service-request SaaS platfo
 - Admin doc: username, username_key (lowercase), password_hash, password_enc (Fernet, so the owner can view it). GET/PUT /api/admin/credentials; Settings → "Sign-in details" card shows and edits both with confirm dialog. Old /admin/change-password removed.
 - seed_admin only runs when no admin exists; uses ADMIN_USERNAME + ADMIN_PASSWORD env. ADMIN_EMAIL no longer used. A fresh database (new deployment) seeds the password from ADMIN_PASSWORD, which still holds the OLD value — update that secret or change the password in Settings after first login.
 - Older backend tests that log in with email need updating.
+- 2026-12-12: Landing (home) page clears all tokens (admin, restaurant, desk) on load, so every mode asks for login again after visiting home. Refresh inside a mode keeps the session. seed_admin also migrates a pre-existing admin without username to ADMIN_USERNAME/ADMIN_PASSWORD.

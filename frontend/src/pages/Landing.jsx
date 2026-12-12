@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
+import { TOKENS } from "@/lib/api";
 import { LayoutDashboard, Store, ConciergeBell } from "lucide-react";
 
 const entries = [
@@ -8,6 +10,10 @@ const entries = [
 ];
 
 export default function Landing() {
+  useEffect(() => {
+    Object.values(TOKENS).forEach((k) => localStorage.removeItem(k));
+    sessionStorage.removeItem("undo_signout");
+  }, []);
   return (
     <div className="min-h-screen bg-[var(--paper)] grid place-items-center p-6">
       <div className="w-full max-w-3xl">

@@ -900,11 +900,14 @@ async def ws_endpoint(ws: WebSocket, token: str = ""):
 
 # ---------- Startup / seed ----------
 async def seed_admin():
-    if await db.admins.find_one({}):
-        return
     username, password = os.environ["ADMIN_USERNAME"].strip(), os.environ["ADMIN_PASSWORD"]
-    await db.admins.insert_one({"id": new_id(), "username": username, "username_key": username.lower(), "name": "Platform Owner",
-                                "password_hash": hash_pw(password), "password_enc": enc_pw(password), "created_at": iso()})
+    creds = {"username": username, "username_key": username.lower(),
+             "password_hash": hash_pw(password), "password_enc": enc_pw(password)}
+    admin = await db.admins.find_one({})
+    if not admin:
+        await db.admins.insert_one({"id": new_id(), "name": "Platform Owner", "created_at": iso(), **creds})
+    elif not admin.get("username_key"):
+        await db.admins.update_one({"id": admin["id"]}, {"$set": creds})
 
 
 async def seed_demo_history():
